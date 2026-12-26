@@ -14,6 +14,13 @@ export type OfferingId =
   | "xconnect-zero"
   | "open-platform";
 
+const HERO_PRODUCT_POSITIONS: Record<OfferingId, string> = {
+  xworkmate: "right-[5%] top-[20%]",
+  xconnect: "left-[9%] top-[19%]",
+  "xconnect-zero": "left-0 top-[59%]",
+  "open-platform": "right-0 top-[62%]",
+};
+
 const PRODUCT_MARKS: Partial<Record<OfferingId, string>> = {
   xworkmate: "/marketing/xworkmate/brand-mark.png",
   xconnect: "/marketing/xconnect/brand-mark.png",
@@ -756,6 +763,21 @@ export default function GuidedHomeSections({
                 className="absolute inset-x-0 bottom-0 hidden h-20 bg-gradient-to-t from-white to-transparent md:block"
               />
             </div>
+            <ul className="pointer-events-none absolute inset-y-0 right-[3%] z-10 hidden w-[53%] lg:block">
+              {t.items.map((item) => (
+                <li
+                  key={item.id}
+                  className={`absolute ${HERO_PRODUCT_POSITIONS[item.id]}`}
+                >
+                  <BoundaryLink
+                    href={`/products/${item.id}`}
+                    className="pointer-events-auto block rounded-xl border border-white/90 bg-white/95 px-3 py-2 text-sm font-bold text-slate-900 shadow-sm transition-colors hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                  >
+                    {item.name}
+                  </BoundaryLink>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
         <div className="mx-auto max-w-6xl px-6 pb-8 sm:pb-10 lg:px-8">
