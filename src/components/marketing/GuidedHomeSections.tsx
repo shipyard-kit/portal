@@ -18,9 +18,9 @@ const HERO_PRODUCT_POSITIONS: Record<
   Exclude<OfferingId, "open-platform">,
   string
 > = {
-  xworkmate: "lg:absolute lg:right-[15%] lg:top-[20%]",
-  xconnect: "lg:absolute lg:left-[9%] lg:top-[14%]",
-  "xconnect-zero": "lg:absolute lg:left-[2%] lg:top-[64%]",
+  xworkmate: "absolute right-[9%] top-[17%]",
+  xconnect: "absolute left-[18%] top-[16%]",
+  "xconnect-zero": "absolute left-0 top-[58%]",
 };
 
 const PRODUCT_MARKS: Partial<Record<OfferingId, string>> = {
@@ -107,8 +107,8 @@ const GUIDED_CONTENT: Record<Language, GuidedLocaleContent> = {
     hero: {
       title: (
         <>
-          开放的 <span className={AI_GRADIENT_CLASS}>AI</span>{" "}
-          工作空间与互联工具
+          开放的 <span className={AI_GRADIENT_CLASS}>AI</span> 工作空间
+          <span className="md:block">与互联工具</span>
         </>
       ),
       subtitle: "从 AI 协同、AI 加速到私有部署，按目标找到合适的产品。",
@@ -722,7 +722,7 @@ export default function GuidedHomeSections({
       <section id="finder">
         <div className="relative isolate md:overflow-hidden md:bg-[#eef2ff]">
           <div className="mx-auto grid max-w-6xl gap-7 px-6 pt-10 md:min-h-[500px] md:items-center md:pt-0 lg:min-h-[560px] lg:px-8">
-            <div className="relative z-10 md:max-w-[46%] md:py-16">
+            <div className="relative z-10 md:max-w-[46%] md:py-16 min-[900px]:max-w-[43%]">
               <BoundaryLink
                 href="/about"
                 data-testid="hero-company-attribution"
@@ -730,10 +730,10 @@ export default function GuidedHomeSections({
               >
                 {COMPANY_LEGAL_NAME}
               </BoundaryLink>
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-balance text-[#0F172A] sm:text-4xl lg:text-5xl">
+              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl lg:text-[clamp(2.4rem,4vw,3.5rem)] lg:leading-[1.12]">
                 {t.hero.title}
               </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              <p className="mt-5 max-w-[34ch] text-base leading-relaxed text-slate-600 sm:text-lg">
                 {t.hero.subtitle}
               </p>
               <div className="mt-6 flex flex-wrap gap-4">
@@ -755,7 +755,7 @@ export default function GuidedHomeSections({
               <img
                 src="/marketing/home-hero/workspace-scene.webp"
                 alt=""
-                className="aspect-[3/2] w-full object-cover md:h-full md:object-[center_66%]"
+                className="aspect-[3/2] w-full object-cover md:h-full md:object-[center_58%]"
                 fetchPriority="high"
               />
               <div
@@ -767,14 +767,14 @@ export default function GuidedHomeSections({
                 className="absolute inset-x-0 bottom-0 hidden h-20 bg-gradient-to-t from-white to-transparent md:block"
               />
             </div>
-            <ul className="pointer-events-none absolute inset-y-0 right-[3%] z-10 hidden w-[53%] lg:block">
+            <ul className="pointer-events-none absolute inset-y-0 right-[5%] z-10 hidden w-[57%] min-[900px]:block">
               {t.items.map((item) => {
                 if (item.id === "open-platform") return null;
                 return (
                   <li key={item.id} className={HERO_PRODUCT_POSITIONS[item.id]}>
                     <BoundaryLink
                       href={`/products/${item.id}`}
-                      className="pointer-events-auto block rounded-xl bg-white/85 px-3 py-2 text-sm font-bold leading-tight text-slate-900 backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                      className="pointer-events-auto block rounded-lg bg-white/35 px-2 py-1 text-base font-bold leading-tight text-slate-900 transition-colors hover:bg-white/90 lg:text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
                     >
                       {item.name}
                       <span className="mt-1 block text-xs font-medium leading-snug text-slate-600">
@@ -788,7 +788,7 @@ export default function GuidedHomeSections({
             {platform && (
               <BoundaryLink
                 href="/products/open-platform"
-                className="relative z-10 mb-2 w-fit justify-self-center rounded-full border border-indigo-200 bg-indigo-50/95 px-5 py-2 text-center text-sm font-bold text-indigo-950 transition-colors hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 md:absolute md:bottom-5 md:left-[64%] md:mb-0 md:-translate-x-1/2"
+                className="relative z-10 mb-2 w-fit justify-self-center rounded-full border border-white/90 bg-indigo-50/85 px-6 py-2 backdrop-blur-sm text-center text-sm font-bold text-indigo-950 transition-colors hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 md:absolute md:bottom-5 md:left-[57%] md:mb-0 md:-translate-x-1/2"
               >
                 {platform.name}
                 <span className="mt-0.5 block text-xs font-medium text-indigo-900">

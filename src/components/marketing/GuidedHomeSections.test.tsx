@@ -102,7 +102,10 @@ describe.each(["zh", "en"] as const)("GuidedHomeSections (%s)", (locale) => {
       "XWork Technologies LLC",
     );
     expect(
-      screen.getByRole("heading", { level: 1, name: copy.h1 }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: new RegExp(copy.h1.replace("空间与", "空间\\s*与")),
+      }),
     ).toBeInTheDocument();
 
     const h1 = screen.getByRole("heading", { level: 1 });
