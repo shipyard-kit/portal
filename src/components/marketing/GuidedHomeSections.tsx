@@ -4,12 +4,36 @@ import { Suspense, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 
-import HeroWorkspacePreview from "./HeroWorkspacePreview";
 import BoundaryLink from "@/components/common/BoundaryLink";
 import { useLanguage, type Language } from "@/i18n/LanguageProvider";
 import { COMPANY_LEGAL_NAME } from "@/lib/company";
 
-export type OfferingId = "xworkmate" | "xconnect" | "xconnect-zero" | "open-platform";
+export type OfferingId =
+  | "xworkmate"
+  | "xconnect"
+  | "xconnect-zero"
+  | "open-platform";
+
+const PRODUCT_MARKS: Partial<Record<OfferingId, string>> = {
+  xworkmate: "/marketing/xworkmate/brand-mark.png",
+  xconnect: "/marketing/xconnect/brand-mark.png",
+  "xconnect-zero": "/marketing/xconnect-zero/brand-mark.png",
+  "open-platform": "/marketing/open-platform-marks/brand-mark.png",
+};
+
+function ProductMark({ id, size = 40 }: { id: OfferingId; size?: number }) {
+  const src = PRODUCT_MARKS[id];
+  if (!src) return <GoalIcon id={id} size={size * 0.6} />;
+  return (
+    <img
+      src={src}
+      alt=""
+      width={size}
+      height={size}
+      className="shrink-0 rounded-xl"
+    />
+  );
+}
 
 type GuidedOffering = {
   id: OfferingId;
@@ -74,7 +98,8 @@ const GUIDED_CONTENT: Record<Language, GuidedLocaleContent> = {
     hero: {
       title: (
         <>
-          开放的 <span className={AI_GRADIENT_CLASS}>AI</span> 工作空间与互联工具
+          开放的 <span className={AI_GRADIENT_CLASS}>AI</span>{" "}
+          工作空间与互联工具
         </>
       ),
       subtitle: "从 AI 协同、AI 加速到私有部署，按目标找到合适的产品。",
@@ -107,7 +132,8 @@ const GUIDED_CONTENT: Record<Language, GuidedLocaleContent> = {
         summary:
           "面向五大主流终端的开源 AI 加速客户端，支持线路选择与实时网络质量检测。",
         short: "为常用 AI 服务选择合适的加速线路。",
-        platforms: "iOS · Android (Google Play) · Windows (Store) · macOS · Linux",
+        platforms:
+          "iOS · Android (Google Play) · Windows (Store) · macOS · Linux",
         repo: "shipyard-products/xconnect-app",
         license: "Apache-2.0",
         guideLabel: "查看 XConnect 指南",
@@ -145,7 +171,8 @@ const GUIDED_CONTENT: Record<Language, GuidedLocaleContent> = {
         summary:
           "把开放 AI 工作台与零信任底座完整部署到自己的基础设施，整合 IaC、GitOps、Vault 与可观测性。",
         short: "基于开放架构构建企业级 AI 工作平台，灵活扩展与集成。",
-        platforms: "Kubernetes / K3s · Terraform / OpenTofu · Flux + Flagger · Vault",
+        platforms:
+          "Kubernetes / K3s · Terraform / OpenTofu · Flux + Flagger · Vault",
         repo: "shipyard-platform/platform-ops-toolkit",
         license: "Open Source",
         guideLabel: "查看 Open Platform 指南",
@@ -169,7 +196,8 @@ const GUIDED_CONTENT: Record<Language, GuidedLocaleContent> = {
     },
     products: {
       title: "三个核心产品与一套开源方案",
-      subtitle: "既可单独选用任一工具解决眼前问题，也可随团队成长组合成完整技术栈。",
+      subtitle:
+        "既可单独选用任一工具解决眼前问题，也可随团队成长组合成完整技术栈。",
       platformsKey: "支持环境",
       sourceKey: "开源仓库",
     },
@@ -234,7 +262,10 @@ const GUIDED_CONTENT: Record<Language, GuidedLocaleContent> = {
         guideLabel: "Read XWorkmate Guide",
         downloadLabel: "Download App",
         steps: [
-          { title: "Download the client", caption: "Get the desktop or mobile app" },
+          {
+            title: "Download the client",
+            caption: "Get the desktop or mobile app",
+          },
           {
             title: "Connect models & tools",
             caption: "Link common model APIs and local tools",
@@ -252,19 +283,27 @@ const GUIDED_CONTENT: Record<Language, GuidedLocaleContent> = {
         role: "Cross-platform AI Acceleration",
         summary:
           "Open-source cross-platform AI acceleration client with route selection and live network quality checks.",
-        short: "Check and troubleshoot model access, network, and service reachability.",
-        platforms: "iOS · Android (Google Play) · Windows (Store) · macOS · Linux",
+        short:
+          "Check and troubleshoot model access, network, and service reachability.",
+        platforms:
+          "iOS · Android (Google Play) · Windows (Store) · macOS · Linux",
         repo: "shipyard-products/xconnect-app",
         license: "Apache-2.0",
         guideLabel: "Read XConnect Guide",
         downloadLabel: "Open Downloads",
         steps: [
-          { title: "Install the client", caption: "Pick your store or installer" },
+          {
+            title: "Install the client",
+            caption: "Pick your store or installer",
+          },
           {
             title: "Choose an acceleration route",
             caption: "Measure handshake latency, jitter, loss",
           },
-          { title: "Follow the fixes", caption: "Guided steps keep AI responses smooth" },
+          {
+            title: "Follow the fixes",
+            caption: "Guided steps keep AI responses smooth",
+          },
         ],
       },
       {
@@ -282,9 +321,15 @@ const GUIDED_CONTENT: Record<Language, GuidedLocaleContent> = {
         guideLabel: "Read XConnect Zero Guide",
         downloadLabel: "Download Endpoint",
         steps: [
-          { title: "Deploy a gateway", caption: "Start the relay on your Linux node" },
+          {
+            title: "Deploy a gateway",
+            caption: "Start the relay on your Linux node",
+          },
           { title: "Enroll devices", caption: "Register identity with One" },
-          { title: "Open the tunnel", caption: "Least-privilege access to private resources" },
+          {
+            title: "Open the tunnel",
+            caption: "Least-privilege access to private resources",
+          },
         ],
       },
       {
@@ -296,15 +341,25 @@ const GUIDED_CONTENT: Record<Language, GuidedLocaleContent> = {
           "Deploy the open AI workspace and zero-trust foundation on your own infrastructure with IaC, GitOps, Vault, and observability.",
         short:
           "Build an enterprise AI workspace platform on an open architecture, extensible and integrable.",
-        platforms: "Kubernetes / K3s · Terraform / OpenTofu · Flux + Flagger · Vault",
+        platforms:
+          "Kubernetes / K3s · Terraform / OpenTofu · Flux + Flagger · Vault",
         repo: "shipyard-platform/platform-ops-toolkit",
         license: "Open Source",
         guideLabel: "Read Open Platform Guide",
         downloadLabel: "Get Deployment Resources",
         steps: [
-          { title: "Declare topology", caption: "Define environments with IaC and GitOps" },
-          { title: "Wire identity & telemetry", caption: "Set up Vault and alerting" },
-          { title: "Release progressively", caption: "Canary delivery with metric gates" },
+          {
+            title: "Declare topology",
+            caption: "Define environments with IaC and GitOps",
+          },
+          {
+            title: "Wire identity & telemetry",
+            caption: "Set up Vault and alerting",
+          },
+          {
+            title: "Release progressively",
+            caption: "Canary delivery with metric gates",
+          },
         ],
       },
     ],
@@ -315,7 +370,11 @@ const GUIDED_CONTENT: Record<Language, GuidedLocaleContent> = {
         { id: "model", name: "Model Layer", desc: "Connect diverse LLMs" },
         { id: "agent", name: "Agent Layer", desc: "Orchestrate & run tasks" },
         { id: "tool", name: "Tool Layer", desc: "Integrate enterprise tools" },
-        { id: "platform", name: "Platform Layer", desc: "Open, extensible AI platform" },
+        {
+          id: "platform",
+          name: "Platform Layer",
+          desc: "Open, extensible AI platform",
+        },
       ],
     },
     products: {
@@ -508,11 +567,7 @@ function Hexagon({ highlighted }: { highlighted: boolean }) {
   );
 }
 
-function IntentQuerySync({
-  onSelect,
-}: {
-  onSelect: (id: OfferingId) => void;
-}) {
+function IntentQuerySync({ onSelect }: { onSelect: (id: OfferingId) => void }) {
   const searchParams = useSearchParams();
   const intent = searchParams.get("intent") || searchParams.get("focus");
 
@@ -558,9 +613,6 @@ function ExpandedGoal({
       />
       <div className="grid gap-6 ">
         <div className="flex items-start gap-4">
-          <span className="mt-0.5 shrink-0">
-            <GoalIcon id={item.id} />
-          </span>
           <div className="min-w-0">
             <h3 className="text-lg font-bold tracking-tight text-[#0F172A]">
               <GoalTitle goal={item.goal} name={item.name} />
@@ -657,46 +709,90 @@ export default function GuidedHomeSections({
 
       {/* Hero + goal accordion */}
       <section id="finder">
-        <div className="mx-auto max-w-6xl px-6 pb-8 pt-12 sm:pb-10 sm:pt-16 lg:px-8">
-          <div className="grid items-center gap-6 md:grid-cols-2">
-          <div>
-          <BoundaryLink
-            href="/about"
-            data-testid="hero-company-attribution"
-            className="inline-flex items-center text-xs font-semibold uppercase tracking-[0.15em] text-[#3B49DF] transition-colors hover:text-[#2835C3]"
+        <div className="relative isolate md:overflow-hidden md:bg-[#eef2ff]">
+          <div className="mx-auto grid max-w-6xl gap-7 px-6 pt-10 md:min-h-[500px] md:items-center md:pt-0 lg:min-h-[560px] lg:px-8">
+            <div className="relative z-10 md:max-w-[46%] md:py-16">
+              <BoundaryLink
+                href="/about"
+                data-testid="hero-company-attribution"
+                className="inline-flex items-center text-xs font-semibold uppercase tracking-[0.15em] text-[#3B49DF] transition-colors hover:text-[#2835C3]"
+              >
+                {COMPANY_LEGAL_NAME}
+              </BoundaryLink>
+              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-balance text-[#0F172A] sm:text-4xl lg:text-5xl">
+                {t.hero.title}
+              </h1>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                {t.hero.subtitle}
+              </p>
+              <div className="mt-6 flex flex-wrap gap-4">
+                <a
+                  href="#goal-choices"
+                  className="inline-flex min-h-11 items-center rounded-lg bg-[#352CE5] px-5 py-2 font-semibold text-white transition-colors hover:bg-[#2835C3]"
+                >
+                  {t.finder.title}
+                </a>
+                <a
+                  href="#products"
+                  className="inline-flex min-h-11 items-center px-2 font-semibold text-[#352CE5] underline underline-offset-4"
+                >
+                  {locale === "zh" ? "查看产品" : "View products"}
+                </a>
+              </div>
+            </div>
+            <div className="relative overflow-hidden rounded-2xl bg-[#eef2ff] md:absolute md:inset-0 md:rounded-none">
+              <img
+                src="/marketing/home-hero/workspace-scene.webp"
+                alt=""
+                className="aspect-[3/2] w-full object-cover md:h-full md:object-[center_66%]"
+                fetchPriority="high"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 hidden bg-[linear-gradient(90deg,white_0%,rgba(255,255,255,0.94)_21%,rgba(255,255,255,0.73)_36%,transparent_60%)] md:block"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 hidden h-20 bg-gradient-to-t from-white to-transparent md:block"
+              />
+            </div>
+          </div>
+        </div>
+        <div className="mx-auto max-w-6xl px-6 pb-8 sm:pb-10 lg:px-8">
+          <h2
+            id="goal-choices"
+            className="mb-5 mt-8 scroll-mt-24 text-2xl font-bold tracking-tight"
           >
-            {COMPANY_LEGAL_NAME}
-          </BoundaryLink>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl lg:text-5xl">
-            {t.hero.title}
-          </h1>
-          <p className="mt-4 max-w-3xl text-base text-slate-600 sm:text-lg">
-            {t.hero.subtitle}
-          </p>
-
-          <div className="mt-5 flex flex-wrap gap-4">
-            <a href="#goal-choices" className="rounded-lg bg-[#352CE5] px-4 py-2 font-semibold text-white">{t.finder.title}</a>
-            <a href="#products" className="px-2 py-2 font-semibold text-[#352CE5] underline">{locale === "zh" ? "查看产品" : "View products"}</a>
-          </div>
-          </div>
-          <div className="guided-home-diagram mx-auto w-full max-w-[300px] rounded-2xl bg-indigo-50 p-2 md:max-w-[460px]">
-            <HeroWorkspacePreview />
-          </div>
-          </div>
-          <h2 id="goal-choices" className="mb-4 mt-8 text-xl font-bold">{t.finder.title}</h2>
+            {t.finder.title}
+          </h2>
           <div className="grid overflow-hidden rounded-2xl border border-slate-200 md:grid-cols-[minmax(210px,1fr)_2.5fr]">
             <div className="grid grid-cols-2 bg-slate-50 md:grid-cols-1">
               {t.items.map((item) => (
-                <button key={item.id} type="button" aria-pressed={item.id === selectedId}
-                  aria-controls="guided-result" onClick={() => setSelectedId(item.id)}
-                  className="flex min-h-12 items-center gap-2 border-b border-slate-200 px-3 py-3 text-left text-sm font-semibold hover:bg-indigo-50 focus-visible:outline focus-visible:-outline-offset-2 aria-pressed:border-l-4 aria-pressed:border-l-indigo-600 aria-pressed:bg-indigo-100 md:px-5">
-                  <GoalIcon id={item.id} size={21} />{item.goal}<span className="sr-only"> — {item.name}</span>
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={item.id === selectedId}
+                  aria-controls="guided-result"
+                  onClick={() => setSelectedId(item.id)}
+                  className="flex min-h-12 items-center gap-2 border-b border-slate-200 px-3 py-3 text-left text-sm font-semibold hover:bg-indigo-50 focus-visible:outline focus-visible:-outline-offset-2 aria-pressed:shadow-[inset_3px_0_0_#4f46e5] aria-pressed:bg-indigo-100 md:px-5"
+                >
+                  <ProductMark id={item.id} size={28} />
+                  <span className="min-w-0">
+                    {item.goal}
+                    <span className="block break-words text-xs font-medium text-slate-600">
+                      <span className="sr-only"> — </span>
+                      {item.name}
+                    </span>
+                  </span>
                 </button>
               ))}
             </div>
             <div id="guided-result" aria-live="polite">
-              <ExpandedGoal item={selected} stepsLabel={t.finder.stepsLabel}
-                guideHref={`/products/${selected.id}${campaign ? "?" + campaign : ""}`} />
+              <ExpandedGoal
+                item={selected}
+                stepsLabel={t.finder.stepsLabel}
+                guideHref={`/products/${selected.id}${campaign ? "?" + campaign : ""}`}
+              />
             </div>
           </div>
         </div>
@@ -760,10 +856,7 @@ export default function GuidedHomeSections({
                 key={item.id}
                 className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 transition-colors hover:border-[#C7D2FE] hover:bg-[#FAFBFF]"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF2FF]">
-                    <GoalIcon id={item.id} size={24} />
-                  </span>
+                <div className="flex items-start justify-end">
                   <span className="rounded-full border border-[#DCE3FF] bg-[#F3F5FF] px-2 py-0.5 text-xs font-medium text-[#3B49DF]">
                     {item.license}
                   </span>
@@ -782,7 +875,9 @@ export default function GuidedHomeSections({
                 </p>
                 <dl className="mt-4 space-y-2 text-xs">
                   <div>
-                    <dt className="text-slate-500">{t.products.platformsKey}</dt>
+                    <dt className="text-slate-500">
+                      {t.products.platformsKey}
+                    </dt>
                     <dd className="mt-0.5 font-medium text-slate-700">
                       {item.platforms}
                     </dd>
