@@ -20,7 +20,7 @@ const HERO_PRODUCT_POSITIONS: Record<
 > = {
   xworkmate: "absolute right-[9%] top-[17%]",
   xconnect: "absolute left-[18%] top-[16%]",
-  "xconnect-zero": "absolute left-0 top-[58%]",
+  "xconnect-zero": "absolute -left-[10%] top-[49%]",
 };
 
 const PRODUCT_MARKS: Partial<Record<OfferingId, string>> = {
@@ -108,7 +108,7 @@ const GUIDED_CONTENT: Record<Language, GuidedLocaleContent> = {
       title: (
         <>
           开放的 <span className={AI_GRADIENT_CLASS}>AI</span> 工作空间
-          <span className="md:block">与互联工具</span>
+          <span className="block">与互联工具</span>
         </>
       ),
       subtitle: "从 AI 协同、AI 加速到私有部署，按目标找到合适的产品。",
@@ -157,7 +157,7 @@ const GUIDED_CONTENT: Record<Language, GuidedLocaleContent> = {
         id: "xconnect-zero",
         goal: "连接私有内网",
         name: "XConnect Zero",
-        role: "可自建零信任内网互联",
+        role: "私有内网互联",
         summary:
           "基于单二进制终端与 Linux 中继的私有零信任内网隧道，支持全链路私有化部署。",
         short: "在企业内网安全接入模型与工具，满足合规与数据边界要求。",
@@ -176,7 +176,7 @@ const GUIDED_CONTENT: Record<Language, GuidedLocaleContent> = {
         id: "open-platform",
         goal: "自建整套平台",
         name: "Open Platform",
-        role: "自主部署与多云治理方案",
+        role: "自建开放平台",
         summary:
           "把开放 AI 工作台与零信任底座完整部署到自己的基础设施，整合 IaC、GitOps、Vault 与可观测性。",
         short: "基于开放架构构建企业级 AI 工作平台，灵活扩展与集成。",
@@ -721,22 +721,22 @@ export default function GuidedHomeSections({
       {/* Hero + goal accordion */}
       <section id="finder">
         <div className="relative isolate md:overflow-hidden md:bg-[#eef2ff]">
-          <div className="mx-auto grid max-w-6xl gap-7 px-6 pt-10 md:min-h-[500px] md:items-center md:pt-0 lg:min-h-[560px] lg:px-8">
-            <div className="relative z-10 md:max-w-[46%] md:py-16 min-[900px]:max-w-[43%]">
+          <div className="mx-auto grid gap-7 px-6 pt-10 md:min-h-[56vw] md:items-start md:px-[4%] md:pt-[8vw]">
+            <div className="relative z-10 md:max-w-[40%]">
               <BoundaryLink
                 href="/about"
                 data-testid="hero-company-attribution"
                 className="inline-flex items-center text-xs font-semibold uppercase tracking-[0.15em] text-[#3B49DF] transition-colors hover:text-[#2835C3]"
               >
-                {COMPANY_LEGAL_NAME}
+                XWork Technologies<span className="sr-only"> LLC</span>
               </BoundaryLink>
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl lg:text-[clamp(2.4rem,4vw,3.5rem)] lg:leading-[1.12]">
+              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl md:text-[3.8vw] md:leading-[1.25] md:mt-[3vw]">
                 {t.hero.title}
               </h1>
-              <p className="mt-5 max-w-[34ch] text-base leading-relaxed text-slate-600 sm:text-lg">
+              <p className="mt-5 max-w-[34ch] text-base leading-relaxed text-slate-600 sm:text-lg md:sr-only">
                 {t.hero.subtitle}
               </p>
-              <div className="mt-6 flex flex-wrap gap-4">
+              <div className="mt-6 flex flex-wrap gap-4 md:mt-[5vw] md:text-[1.5vw] md:gap-1 lg:gap-4">
                 <a
                   href="#goal-choices"
                   className="inline-flex min-h-11 items-center rounded-lg bg-[#352CE5] px-5 py-2 font-semibold text-white transition-colors hover:bg-[#2835C3]"
@@ -767,17 +767,17 @@ export default function GuidedHomeSections({
                 className="absolute inset-x-0 bottom-0 hidden h-20 bg-gradient-to-t from-white to-transparent md:block"
               />
             </div>
-            <ul className="pointer-events-none absolute inset-y-0 right-[5%] z-10 hidden w-[57%] min-[900px]:block">
+            <ul className="pointer-events-none absolute inset-y-0 right-[5%] z-10 hidden w-[57%] md:block">
               {t.items.map((item) => {
                 if (item.id === "open-platform") return null;
                 return (
                   <li key={item.id} className={HERO_PRODUCT_POSITIONS[item.id]}>
                     <BoundaryLink
                       href={`/products/${item.id}`}
-                      className="pointer-events-auto block rounded-lg bg-white/35 px-2 py-1 text-base font-bold leading-tight text-slate-900 transition-colors hover:bg-white/90 lg:text-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                      className="pointer-events-auto block rounded-lg px-1 py-1 text-[1.7vw] font-bold leading-tight text-slate-900 transition-colors hover:bg-white/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
                     >
                       {item.name}
-                      <span className="mt-1 block text-xs font-medium leading-snug text-slate-600">
+                      <span className="mt-1 block text-[1.25vw] font-medium leading-snug text-slate-600">
                         {item.role}
                       </span>
                     </BoundaryLink>
@@ -788,12 +788,9 @@ export default function GuidedHomeSections({
             {platform && (
               <BoundaryLink
                 href="/products/open-platform"
-                className="relative z-10 mb-2 w-fit justify-self-center rounded-full border border-white/90 bg-indigo-50/85 px-6 py-2 backdrop-blur-sm text-center text-sm font-bold text-indigo-950 transition-colors hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 md:absolute md:bottom-5 md:left-[57%] md:mb-0 md:-translate-x-1/2"
+                className="relative z-10 mb-2 w-fit justify-self-center rounded-full border border-white/90 bg-indigo-50/85 px-6 py-2 backdrop-blur-sm text-center text-sm font-bold text-indigo-950 transition-colors hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 md:absolute md:left-1/2 md:text-[1.65vw] md:bottom-[6%] md:mb-0 md:-translate-x-1/2"
               >
                 {platform.name}
-                <span className="mt-0.5 block text-xs font-medium text-indigo-900">
-                  {platform.role}
-                </span>
               </BoundaryLink>
             )}
           </div>
