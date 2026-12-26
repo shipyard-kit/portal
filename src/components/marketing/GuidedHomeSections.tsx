@@ -14,11 +14,13 @@ export type OfferingId =
   | "xconnect-zero"
   | "open-platform";
 
-const HERO_PRODUCT_POSITIONS: Record<OfferingId, string> = {
-  xworkmate: "lg:absolute lg:right-[5%] lg:top-[20%]",
+const HERO_PRODUCT_POSITIONS: Record<
+  Exclude<OfferingId, "open-platform">,
+  string
+> = {
+  xworkmate: "lg:absolute lg:right-[15%] lg:top-[20%]",
   xconnect: "lg:absolute lg:left-[9%] lg:top-[14%]",
   "xconnect-zero": "lg:absolute lg:left-[2%] lg:top-[64%]",
-  "open-platform": "lg:absolute lg:right-0 lg:top-[62%]",
 };
 
 const PRODUCT_MARKS: Partial<Record<OfferingId, string>> = {
@@ -685,6 +687,8 @@ export default function GuidedHomeSections({
 
   const selected = t.items.find((item) => item.id === selectedId) ?? t.items[0];
 
+  const platform = t.items.find((item) => item.id === "open-platform");
+
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -764,20 +768,34 @@ export default function GuidedHomeSections({
               />
             </div>
             <ul className="pointer-events-none absolute inset-y-0 right-[3%] z-10 hidden w-[53%] lg:block">
-              {t.items.map((item) => (
-                <li key={item.id} className={HERO_PRODUCT_POSITIONS[item.id]}>
-                  <BoundaryLink
-                    href={`/products/${item.id}`}
-                    className="pointer-events-auto block rounded-2xl border border-white/90 bg-white/85 backdrop-blur-sm px-3 py-2 text-sm font-bold leading-tight text-slate-900 shadow-sm lg:max-w-52 transition-colors hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
-                  >
-                    {item.name}
-                    <span className="mt-1 block text-xs font-medium leading-snug text-slate-600">
-                      {item.role}
-                    </span>
-                  </BoundaryLink>
-                </li>
-              ))}
+              {t.items.map((item) => {
+                if (item.id === "open-platform") return null;
+                return (
+                  <li key={item.id} className={HERO_PRODUCT_POSITIONS[item.id]}>
+                    <BoundaryLink
+                      href={`/products/${item.id}`}
+                      className="pointer-events-auto block rounded-xl bg-white/85 px-3 py-2 text-sm font-bold leading-tight text-slate-900 backdrop-blur-sm transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                    >
+                      {item.name}
+                      <span className="mt-1 block text-xs font-medium leading-snug text-slate-600">
+                        {item.role}
+                      </span>
+                    </BoundaryLink>
+                  </li>
+                );
+              })}
             </ul>
+            {platform && (
+              <BoundaryLink
+                href="/products/open-platform"
+                className="relative z-10 mb-2 w-fit justify-self-center rounded-full border border-indigo-200 bg-indigo-50/95 px-5 py-2 text-center text-sm font-bold text-indigo-950 transition-colors hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 md:absolute md:bottom-5 md:left-[64%] md:mb-0 md:-translate-x-1/2"
+              >
+                {platform.name}
+                <span className="mt-0.5 block text-xs font-medium text-indigo-900">
+                  {platform.role}
+                </span>
+              </BoundaryLink>
+            )}
           </div>
         </div>
         <div className="mx-auto max-w-6xl px-6 pb-8 sm:pb-10 lg:px-8">
