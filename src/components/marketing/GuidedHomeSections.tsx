@@ -763,16 +763,16 @@ export default function GuidedHomeSections({
                 className="absolute inset-x-0 bottom-0 hidden h-20 bg-gradient-to-t from-white to-transparent md:block"
               />
             </div>
-            <ul className="grid grid-cols-2 gap-2 pb-4 md:relative md:z-10 md:mb-4 md:max-w-lg lg:pointer-events-none lg:absolute lg:inset-y-0 lg:right-[3%] lg:mb-0 lg:block lg:w-[53%] lg:max-w-none lg:pb-0">
+            <ul className="pointer-events-none absolute inset-y-0 right-[3%] z-10 hidden w-[53%] lg:block">
               {t.items.map((item) => (
                 <li key={item.id} className={HERO_PRODUCT_POSITIONS[item.id]}>
                   <BoundaryLink
                     href={`/products/${item.id}`}
-                    className="pointer-events-auto block h-full rounded-xl border border-indigo-100 bg-white/95 px-3 py-2 text-sm font-bold leading-tight text-slate-900 shadow-sm lg:max-w-52 transition-colors hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                    className="pointer-events-auto block rounded-2xl border border-white/90 bg-white/85 backdrop-blur-sm px-3 py-2 text-sm font-bold leading-tight text-slate-900 shadow-sm lg:max-w-52 transition-colors hover:bg-indigo-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
                   >
                     {item.name}
                     <span className="mt-1 block text-xs font-medium leading-snug text-slate-600">
-                      {item.goal}
+                      {item.role}
                     </span>
                   </BoundaryLink>
                 </li>
