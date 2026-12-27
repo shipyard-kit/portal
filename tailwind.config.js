@@ -20,6 +20,7 @@ const tailwindConfig = {
       path.join(projectRoot, 'src/**/*.{js,ts,jsx,tsx,mdx}'),
       path.join(projectRoot, 'app/**/*.{js,ts,jsx,tsx,mdx}'),
       path.join(projectRoot, 'components/**/*.{js,ts,jsx,tsx,mdx}'),
+      path.join(projectRoot, 'templates/**/*.json'),
     ],
   },
 

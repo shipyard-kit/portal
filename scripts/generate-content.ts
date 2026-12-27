@@ -395,10 +395,6 @@ async function main() {
     path.join(OUTPUT_ROOT, 'homepage.ts'),
     'const content = ' + JSON.stringify(homepageContent, null, 2) + ';\n\nexport default content;\n',
   )
-  await fs.writeFile(
-    path.join(OUTPUT_ROOT, 'homepage.json'),
-    JSON.stringify(homepageContent, null, 2),
-  )
 
   console.log('Generating home marketing content...')
   const homeMarketingContent = await generateHomeMarketingContent()

@@ -1,16 +1,16 @@
-import type { OfferingId } from "@/components/marketing/GuidedHomeSections";
+const SAFE_INTENT_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 export function parseHomeQuery(
   query: Record<string, string | string[] | undefined>,
-): { initialIntent?: OfferingId; campaign: string } {
+  allowedIntents?: readonly string[],
+): { initialIntent?: string; campaign: string } {
   const intent = query.intent || query.focus;
-  const initialIntent =
-    intent === "xworkmate" ||
-    intent === "xconnect" ||
-    intent === "xconnect-zero" ||
-    intent === "open-platform"
-      ? intent
-      : undefined;
+  let initialIntent: string | undefined;
+  if (typeof intent === "string" && SAFE_INTENT_PATTERN.test(intent)) {
+    if (!allowedIntents || allowedIntents.includes(intent)) {
+      initialIntent = intent;
+    }
+  }
   const campaign = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (
