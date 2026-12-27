@@ -620,6 +620,7 @@ type UserCenterTranslation = {
     "products-global-mesh"?: string
     ops?: string
     "ops-accounts"?: string
+    "ops-ai-gateway"?: string
     "ops-billing-plans"?: string
     "ops-billing-ledger"?: string
     "ops-audit"?: string
@@ -1203,6 +1204,7 @@ export const translations: Record<'en' | 'zh', Translation> = {
         'products-global-mesh': cloudHubCopy.en.navProduct,
         ops: 'Operations Workbench',
         'ops-accounts': 'Account Triage',
+        'ops-ai-gateway': 'AI Gateway Admin',
         'ops-billing-plans': 'Plans & Subscriptions',
         'ops-billing-ledger': 'Billing & Ledger',
         'ops-audit': 'Audit Logs',
@@ -2139,6 +2141,7 @@ export const translations: Record<'en' | 'zh', Translation> = {
         'products-global-mesh': cloudHubCopy.zh.navProduct,
         ops: '运营工作台',
         'ops-accounts': '账号处置台',
+        'ops-ai-gateway': 'AI Gateway 管理',
         'ops-billing-plans': '套餐与订阅',
         'ops-billing-ledger': '账单与对账',
         'ops-audit': '审计与系统',

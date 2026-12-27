@@ -3,6 +3,7 @@ import {
   Bug,
   CreditCard,
   FileClock,
+  KeyRound,
   LayoutDashboard,
   Package,
   Server,
@@ -185,6 +186,25 @@ export const opsPlugin: UserCenterFeaturePlugin = {
       redirect: { unauthenticated: "/login", forbidden: "/panel" },
       sidebar: { section: "admin", order: 12 + index },
     })),
+    {
+      id: "ops-ai-gateway",
+      path: "/panel/ops/ai-gateway",
+      label: "AI Gateway 管理",
+      labels: {
+        zh: "AI Gateway 管理",
+        en: "AI Gateway Admin",
+      },
+      description: "集中管理 litellm-rs 上游池、多租户虚拟 Key 与硬配额（No Claude）",
+      icon: KeyRound,
+      loader: () => import("../routes/ai-gateway-admin"),
+      match: "startsWith",
+      guard: {
+        requireLogin: true,
+        roles: ["admin", "operator"] as Array<"admin" | "operator">,
+      },
+      redirect: { unauthenticated: "/login", forbidden: "/panel" },
+      sidebar: { section: "admin", order: 19 },
+    },
   ],
   sidebarFooterActions: [
     {

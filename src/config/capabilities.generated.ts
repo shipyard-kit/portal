@@ -648,6 +648,28 @@ export const capabilities = {
             "section": "admin",
             "order": 18
           }
+        },
+        {
+          "id": "ops-ai-gateway",
+          "path": "/panel/ops/ai-gateway",
+          "label": "AI Gateway 管理",
+          "description": "集中管理 litellm-rs 上游池、多租户虚拟 Key 与硬配额（No Claude）",
+          "match": "startsWith",
+          "guard": {
+            "require_login": true,
+            "roles": [
+              "admin",
+              "operator"
+            ]
+          },
+          "redirect": {
+            "unauthenticated": "/login",
+            "forbidden": "/panel"
+          },
+          "sidebar": {
+            "section": "admin",
+            "order": 19
+          }
         }
       ]
     },
@@ -1519,6 +1541,28 @@ export const capabilities = {
         "sidebar": {
           "section": "admin",
           "order": 18
+        }
+      },
+      {
+        "id": "ops-ai-gateway",
+        "path": "/panel/ops/ai-gateway",
+        "label": "AI Gateway 管理",
+        "description": "集中管理 litellm-rs 上游池、多租户虚拟 Key 与硬配额（No Claude）",
+        "match": "startsWith",
+        "guard": {
+          "requireLogin": true,
+          "roles": [
+            "admin",
+            "operator"
+          ]
+        },
+        "redirect": {
+          "unauthenticated": "/login",
+          "forbidden": "/panel"
+        },
+        "sidebar": {
+          "section": "admin",
+          "order": 19
         }
       }
     ],
