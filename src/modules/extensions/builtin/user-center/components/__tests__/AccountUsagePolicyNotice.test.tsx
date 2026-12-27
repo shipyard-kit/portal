@@ -13,7 +13,7 @@ describe("AccountUsagePolicyNotice", () => {
       screen.getByText(/导入自建配置永久免费、无需登录。/),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/切勿绑定中国大陆区商店账号（App Store 订阅请使用国际版 \/ 非中国大陆 Apple 账户）/),
+      screen.getByText(/通过 Apple 订阅 Plus Go、Plus 或 Pro/),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/3 天或 5\.00 GB（十进制 5,000,000,000 bytes）/),
@@ -33,7 +33,7 @@ describe("AccountUsagePolicyNotice", () => {
       screen.getByText(/always free and does not require signing in/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/do not bind a Mainland China store account/i),
+      screen.getByText(/subscribe to Plus Go, Plus or Pro through Apple/i),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/3 days or 5\.00 GB \(decimal 5,000,000,000 bytes\)/i),

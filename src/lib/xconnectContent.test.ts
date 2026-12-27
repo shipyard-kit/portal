@@ -22,6 +22,16 @@ describe("XConnect website content", () => {
       ]);
     });
   }
+  it("requires purchase and VPN disclosures in both languages", () => {
+    for (const locale of ["zh", "en"] as const) {
+      const copy = contentWithCurrentServiceNames(locale);
+      expect(copy.apple.subscriptions).toContain("Apple");
+      expect(copy.apple.vpnData).toContain("VPN");
+      expect(copy.guide.note).toContain("Plus Go");
+      copy.apple.accountData = "";
+      expect(() => validateXConnectLocale(copy, locale)).toThrow("apple.accountData");
+    }
+  });
   it("rejects missing section copy", () => {
     const copy = contentWithCurrentServiceNames("zh");
     copy.diagnostics.privacyNote = "";

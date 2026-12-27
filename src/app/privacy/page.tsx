@@ -1,5 +1,7 @@
 "use client";
 
+import xconnect from "@/data/content/xconnect.json";
+
 import React from "react";
 import Footer from "../../components/Footer";
 import MarketingNav from "@/components/marketing/MarketingNav";
@@ -27,7 +29,7 @@ const enContent: PolicyContent = {
   title: "Privacy Policy",
   subtitle: "This Privacy Policy explains how XWork Technologies LLC collects, uses, and protects your information across the SVC+ XWork Tech Platform, our AI-native workspaces, and developer infrastructure.",
   effective: "Effective Date: October 1, 2026",
-  updated: "Last Updated: October 1, 2026",
+  updated: xconnect.en.apple.updated,
   overview: [
     "XWork Technologies LLC (\"we\", \"our\", \"us\") is committed to protecting your privacy and ensuring you have a positive experience on our website and in using our software products and services.",
     "This Privacy Policy applies to our website and any platform, developer tools, or services that link to this policy.",
@@ -85,7 +87,8 @@ const enContent: PolicyContent = {
       bullets: [
         "Transient Traffic Only: Network packets are encrypted and forwarded transiently; we do not inspect, log, or store browsing history, destination URLs, DNS query payloads, or packet contents.",
         "Local Client State: Connection status, session duration, real-time throughput, latency, and imported profiles are processed and stored locally on your device.",
-        "Optional Account Sync: If you sign in to sync nodes or check subscription quotas, only account identifiers, device enrollment metadata, and aggregate quota usage are processed on first-party servers. We never sell or share VPN traffic with advertisers or data brokers."
+        xconnect.en.apple.accountData,
+        xconnect.en.apple.vpnData,
       ]
     },
     {
@@ -134,7 +137,7 @@ const zhContent: PolicyContent = {
   title: "隐私政策",
   subtitle: "本隐私政策说明了 XWork Technologies LLC 如何在 SVC+ XWork Tech Platform、AI 原生工作区和开发者基础设施中收集、使用和保护您的信息。",
   effective: "生效日期：2026年10月1日",
-  updated: "最后更新：2026年10月1日",
+  updated: xconnect.zh.apple.updated,
   overview: [
     "XWork Technologies LLC（“我们”）致力于保护您的隐私，确保您在使用我们的网站、软件产品和服务时获得良好的体验。",
     "本隐私政策适用于链接至本政策的网站及任何平台、开发者工具或服务。",
@@ -192,7 +195,8 @@ const zhContent: PolicyContent = {
       bullets: [
         "仅瞬时转发（Transient Only）：网络数据包仅作加密瞬时转发，我们不检查、不记录、不存储您的浏览历史、访问 URL、DNS 查询内容或数据包载荷。",
         "本地客户端状态：连接状态、连接时长、实时速率、延迟与导入配置仅在您的设备本地处理和存储。",
-        "可选账号同步：仅当您登录同步节点配置或查询订阅配额时，第一方服务端才处理必要的账号标识、设备授权元数据与汇总流量配额；我们绝不向任何广告商或数据中介出售或共享网络流量。"
+        xconnect.zh.apple.accountData,
+        xconnect.zh.apple.vpnData,
       ]
     },
     {

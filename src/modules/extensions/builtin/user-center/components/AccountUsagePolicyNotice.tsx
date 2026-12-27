@@ -1,5 +1,6 @@
 "use client";
 
+import xconnect from "@/data/content/xconnect.json";
 import { useState } from "react";
 import { ChevronDown, ShieldCheck } from "lucide-react";
 
@@ -22,9 +23,7 @@ export default function AccountUsagePolicyNotice({
     ? "账号、试用与跨端订阅说明"
     : "Account, Trial & Cross-Platform Subscription Notes";
 
-  const summary = zh
-    ? "自建配置永久免费 · 商店订阅请用国际版账号 · 试用 3 天或 5.00 GB · 跨五端自动同步"
-    : "Self-hosted free · Use non-CN store accounts · Trial 3 days or 5.00 GB · Auto-syncs across 5 platforms";
+  const summary = xconnect[zh ? "zh" : "en"].apple.overview;
 
   const items = zh
     ? [
@@ -34,7 +33,7 @@ export default function AccountUsagePolicyNotice({
         },
         {
           label: "账号与商店区域：",
-          text: "请使用邮箱账号登录与管理，切勿绑定中国大陆区商店账号（App Store 订阅请使用国际版 / 非中国大陆 Apple 账户）。",
+          text: xconnect.zh.guide.note,
         },
         {
           label: "试用规则：",
@@ -52,7 +51,7 @@ export default function AccountUsagePolicyNotice({
         },
         {
           label: "Account & store region: ",
-          text: "Manage your account by email and do not bind a Mainland China store account (for App Store subscriptions, use an international / non-Mainland China Apple account).",
+          text: xconnect.en.guide.note,
         },
         {
           label: "Trial policy: ",

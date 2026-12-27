@@ -1,5 +1,12 @@
 {
   "zh": {
+    "apple": {
+      "overview": "免费导入自建配置，或登录同步托管节点。iOS 支持 Apple 应用内订阅。",
+      "accountData": "账号与订阅：登录时，我们通过账号标识、邮箱及设备授权信息验证访问权限。自营节点使用连接日志维护服务，并按账号汇总流量以计算剩余额度。通过 Apple 购买时，我们使用账号标识和 Apple 签名交易验证、开通及恢复订阅。",
+      "vpnData": "我们不出售 VPN 用户数据，不将其用于广告、用户画像或其他与服务无关的目的，也不向第三方披露 VPN 流量或连接日志。下节所述的一般服务商安排不适用于 VPN 流量和连接日志。连接时，所选服务器负责转发流量，DNS 解析器处理查询，连通性检测会访问外部站点。",
+      "subscriptions": "在 iPhone 或 iPad 上，打开 XConnect 的「连接器」，登录默认工作区后通过 Apple 购买月订阅。订阅按月自动续费，价格以确认页为准。请在当前周期结束前至少 24 小时在 Apple 账户中取消续费。恢复购买需使用原 Apple 账户和原 XConnect 账号。删除 XConnect 账号不会取消 Apple 订阅。",
+      "updated": "最后更新：2026年12月27日"
+    },
     "navigation": {
       "label": "XConnect 导航",
       "links": [
@@ -30,7 +37,7 @@
       "badge": "OPEN SOURCE · AI ACCELERATION",
       "title": "XConnect",
       "headline": ["AI 加速，", "三步开始。"],
-      "subtitle": "开源、全平台，连接状态实时可见。",
+      "subtitle": "免费导入自建配置，无需登录。也可登录同步托管节点。",
       "description": "开源 AI 加速客户端，支持 Android、iOS、macOS、Windows 和 Linux。",
       "cta": {
         "label": "注册并开始",
@@ -51,8 +58,8 @@
       "names": ["ChatGPT", "Claude", "Gemini", "Grok", "GitHub"]
     },
     "wizard": {
-      "title": "注册。下载。登录。",
-      "description": "注册、下载、登录，三步开始。连接状态实时可见。",
+      "title": "使用托管节点",
+      "description": "自建连接可直接导入配置。需要托管节点时，按以下三步同步。",
       "steps": [
         {
           "step": 1,
@@ -69,7 +76,7 @@
         {
           "step": 3,
           "title": "登录",
-          "description": "登录客户端，启动 AI 加速。",
+          "description": "在「连接器」登录，选择节点后连接。",
           "link": "/download?product=xconnect"
         }
       ]
@@ -96,7 +103,7 @@
         "label": "阅读使用攻略",
         "href": "https://github.com/shipyard-kit/knowledge/blob/main/docs/get-started/overseas-ai-service-access-guide.zh.md"
       },
-      "note": "网络连接与第三方账号注册是独立环节。",
+      "note": "iPhone 和 iPad 用户可在「连接器」中通过 Apple 订阅 Plus Go、Plus 或 Pro。价格和可用方案以 App Store 为准。",
       "image": "/marketing/xconnect/ai-service-guide.png",
       "imageAlt": "XConnect AI 加速使用攻略"
     },
@@ -116,11 +123,11 @@
         "label": "查看价格",
         "href": "/prices"
       },
-      "availability": "全平台安装包可在下载页获取，先注册账号再开始使用。"
+      "availability": "自建连接免费，无需账号。使用托管节点时，请登录客户端同步配置。"
     },
     "sharing": {
       "title": "XConnect — 开源 AI 加速客户端",
-      "description": "注册、下载、登录，三步开始。连接状态实时可见。",
+      "description": "自建配置免费使用。iOS 用户可在应用内通过 Apple 订阅托管服务。",
       "image": "/marketing/xconnect/ai-connectivity-hero.png"
     },
     "team": {
@@ -227,6 +234,13 @@
     }
   },
   "en": {
+    "apple": {
+      "overview": "Import your own configuration for free or sign in to sync hosted nodes. Apple in-app subscriptions are available on iOS.",
+      "accountData": "Accounts and subscriptions: We verify access using your account ID, email and device authorization details. We use connection logs to maintain hosted nodes and aggregate traffic by account to calculate remaining allowances. For Apple purchases, we use your account ID and Apple-signed transactions to verify, activate and restore subscriptions.",
+      "vpnData": "We do not sell VPN user data, use it for advertising, profiling or unrelated purposes, or disclose VPN traffic or connection logs to third parties. The general service-provider provisions below do not apply to VPN traffic or connection logs. Your selected server forwards traffic, DNS resolvers process queries and connectivity checks contact external sites.",
+      "subscriptions": "On iPhone or iPad, sign in to the default workspace in Connectors and subscribe through Apple. Plans renew monthly at the price shown at confirmation. Cancel renewal in your Apple Account at least 24 hours before the current period ends. Restore purchases with the original Apple and XConnect accounts. Deleting your XConnect account does not cancel an Apple subscription.",
+      "updated": "Last updated December 27, 2026"
+    },
     "navigation": {
       "label": "XConnect navigation",
       "links": [
@@ -257,7 +271,7 @@
       "badge": "OPEN SOURCE · AI ACCELERATION",
       "title": "XConnect",
       "headline": ["AI acceleration.", "Three steps to start."],
-      "subtitle": "Open source. All platforms. Connection status at a glance.",
+      "subtitle": "Import your own configuration for free without signing in, or sign in to sync hosted nodes.",
       "description": "Open-source AI acceleration client for Android, iOS, macOS, Windows, and Linux.",
       "cta": {
         "label": "Sign up and start",
@@ -278,8 +292,8 @@
       "names": ["ChatGPT", "Claude", "Gemini", "Grok", "GitHub"]
     },
     "wizard": {
-      "title": "Sign up. Download. Sign in.",
-      "description": "Sign up, download, and sign in. Three steps to start. Connection status stays visible.",
+      "title": "Set up hosted nodes",
+      "description": "Import your own configuration directly. For hosted nodes, follow these three steps.",
       "steps": [
         {
           "step": 1,
@@ -296,7 +310,7 @@
         {
           "step": 3,
           "title": "Sign in",
-          "description": "Sign in to the app and start AI acceleration.",
+          "description": "Sign in under Connectors, choose a node and connect.",
           "link": "/download?product=xconnect"
         }
       ]
@@ -323,7 +337,7 @@
         "label": "Read the guide",
         "href": "https://github.com/shipyard-kit/knowledge/blob/main/docs/get-started/overseas-ai-service-access-guide.zh.md"
       },
-      "note": "Network connectivity and third-party account registration are separate steps. The linked guide is in Chinese.",
+      "note": "On iPhone and iPad, subscribe to Plus Go, Plus or Pro through Apple in Connectors. Prices and available plans depend on your App Store storefront.",
       "image": "/marketing/xconnect/ai-service-guide.png",
       "imageAlt": "XConnect AI acceleration guide"
     },
@@ -343,11 +357,11 @@
         "label": "View pricing",
         "href": "/prices"
       },
-      "availability": "All-platform installers are on the download page. Create an account first, then start."
+      "availability": "Self-hosted connections are free without an account. Sign in to sync hosted nodes."
     },
     "sharing": {
       "title": "XConnect — Open-source AI acceleration client",
-      "description": "Sign up, download, and sign in. Three steps to start. Connection status stays visible.",
+      "description": "Use your own configuration for free. On iOS, subscribe to hosted service through Apple in the app.",
       "image": "/marketing/xconnect/ai-connectivity-hero.png"
     },
     "team": {
