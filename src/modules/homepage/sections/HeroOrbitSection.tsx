@@ -13,13 +13,13 @@ import {
 } from "../schema";
 import { AI_GRADIENT_CLASS } from "./shared";
 
-export interface HeroTitleSegment {
+interface HeroTitleSegment {
   readonly text: string;
   readonly highlight?: boolean;
   readonly block?: boolean;
 }
 
-export interface HeroOrbitItem {
+interface HeroOrbitItem {
   readonly id: string;
   readonly name: string;
   readonly role: LocalizedText;
@@ -27,12 +27,12 @@ export interface HeroOrbitItem {
   readonly positionClass: string;
 }
 
-export interface HeroOrbitAnchor {
+interface HeroOrbitAnchor {
   readonly label: string;
   readonly href: string;
 }
 
-export interface HeroCtaLink {
+interface HeroCtaLink {
   readonly label: LocalizedText;
   readonly href: string;
 }
@@ -78,7 +78,7 @@ function validateTitleSegments(value: unknown, path: string): string[] {
   return errors;
 }
 
-export function validateHeroOrbitProps(
+function validateHeroOrbitProps(
   raw: unknown,
   path: string,
 ): ValidationResult<HeroOrbitProps> {

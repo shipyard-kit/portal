@@ -2,7 +2,7 @@ export const USER_CENTER_PATH = "/panel";
 
 export const XCONNECT_RETURN_NOTICE_PENDING_KEY =
   "xconnect_return_notice_pending";
-export const XCONNECT_RETURN_NOTICE_SHOWN_KEY = "xconnect_return_notice_shown";
+const XCONNECT_RETURN_NOTICE_SHOWN_KEY = "xconnect_return_notice_shown";
 
 function readStorage(
   storage: Storage | undefined,

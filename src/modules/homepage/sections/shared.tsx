@@ -10,7 +10,7 @@ import {
   validateOptionalString,
 } from "../schema";
 
-export const ICON_COLOR = "#3B49DF";
+const ICON_COLOR = "#3B49DF";
 
 export const AI_GRADIENT_CLASS =
   "bg-gradient-to-r from-[#2F45E6] to-[#4F46E5] bg-clip-text text-transparent";
@@ -32,13 +32,13 @@ export const VALID_ICON_KEYS: readonly SectionIconKey[] = [
   "wrench",
 ];
 
-export interface RichTitlePart {
+interface RichTitlePart {
   readonly text: LocalizedText;
   readonly highlight?: boolean;
   readonly block?: boolean;
 }
 
-export interface GoalStepItem {
+interface GoalStepItem {
   readonly title: LocalizedText;
   readonly caption: LocalizedText;
 }
@@ -246,7 +246,7 @@ export function Hexagon({ highlighted }: { highlighted: boolean }) {
   );
 }
 
-export function renderRichTitleParts(
+function renderRichTitleParts(
   parts: readonly RichTitlePart[],
   locale: "zh" | "en",
 ): ReactNode {

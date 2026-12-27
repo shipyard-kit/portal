@@ -27,7 +27,7 @@ interface SortablePlacement {
   sortLabel: string
 }
 
-export function resolveLocalizedText(
+function resolveLocalizedText(
   localized: LocalizedText | undefined,
   fallback: string,
   language: ExtensionLanguage,

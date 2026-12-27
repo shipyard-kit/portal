@@ -23,7 +23,7 @@ export interface ProductCatalogProps {
   readonly items: readonly OfferingCatalogItem[];
 }
 
-export function validateProductCatalogProps(
+function validateProductCatalogProps(
   raw: unknown,
   path: string,
 ): ValidationResult<ProductCatalogProps> {

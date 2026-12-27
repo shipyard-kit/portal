@@ -25,7 +25,7 @@ export interface GoalFinderProps {
   readonly items: readonly OfferingCatalogItem[];
 }
 
-export function validateGoalFinderProps(
+function validateGoalFinderProps(
   raw: unknown,
   path: string,
 ): ValidationResult<GoalFinderProps> {

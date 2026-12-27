@@ -17,7 +17,7 @@ export interface FaqHairlineProps {
   readonly emitJsonLd?: boolean;
 }
 
-export function validateFaqHairlineProps(
+function validateFaqHairlineProps(
   raw: unknown,
   path: string,
 ): ValidationResult<FaqHairlineProps> {

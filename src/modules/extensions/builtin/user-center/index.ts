@@ -8,14 +8,6 @@ import { subscriptionPlugin } from "./plugins/subscription";
 import type { UserCenterFeaturePlugin } from "./plugins/types";
 import { workspacePlugin } from "./plugins/workspace";
 
-export {
-  accountsPlugin,
-  opsPlugin,
-  preferencesPlugin,
-  productivityPlugin,
-  subscriptionPlugin,
-  workspacePlugin,
-};
 export { SUBSCRIPTION_SECTION_EVENT } from "./plugins/subscription";
 export type { UserCenterFeaturePlugin } from "./plugins/types";
 

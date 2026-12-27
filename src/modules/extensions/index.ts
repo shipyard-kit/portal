@@ -33,7 +33,6 @@ export {
   buildSidebarSections,
   isSidebarItemActive,
   mergeSidebarSectionDefinitions,
-  resolveLocalizedText,
   resolveSidebarFooterAction,
   resolveSidebarSections,
   resolveSubNavActiveKey,
