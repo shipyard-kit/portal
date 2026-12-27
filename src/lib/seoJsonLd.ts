@@ -104,7 +104,7 @@ export function buildJsonLdGraph(profile: SiteHostProfile, siteUrl: string) {
                 name: "Open Platform",
                 url: `${BRAND_ORIGIN}/products/open-platform`,
                 codeRepository:
-                  "https://github.com/shipyard-platform/platform-ops-toolkit",
+                  "https://github.com/shipyard-platform/orchestrator",
                 description:
                   "Self-managed open infrastructure and multi-cloud governance solution combining IaC, GitOps, Vault, and observability.",
               },
@@ -239,7 +239,7 @@ export function buildJsonLdGraph(profile: SiteHostProfile, siteUrl: string) {
           name: "Open Platform",
           url: OPEN_PLATFORM_ORIGIN,
           codeRepository:
-            "https://github.com/shipyard-platform/platform-ops-toolkit",
+            "https://github.com/shipyard-platform/orchestrator",
           description:
             "Self-managed open infrastructure and multi-cloud governance solution combining IaC, GitOps, Vault, and observability.",
         },

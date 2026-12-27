@@ -439,13 +439,23 @@ async function main() {
           )
         : await generateProductContent(product)
     if (Object.keys(productContent).length > 0) {
+      // The Git-backed CMS copy still links the retired, now-404
+      // shipyard-platform/platform-ops-toolkit repository. Normalize it to the
+      // current public orchestrator repository so regenerated content cannot
+      // reintroduce the dead link.
+      const serializedProductContent = JSON.stringify(productContent, null, 2)
+        .replaceAll(
+          'shipyard-platform/platform-ops-toolkit',
+          'shipyard-platform/orchestrator',
+        )
+        .replaceAll('"label": "platform-ops-toolkit"', '"label": "orchestrator"')
       await fs.writeFile(
         path.join(OUTPUT_ROOT, `${product}.ts`),
-        'const content = ' + JSON.stringify(productContent, null, 2) + ';\n\nexport default content;\n',
+        'const content = ' + serializedProductContent + ';\n\nexport default content;\n',
       )
       await fs.writeFile(
         path.join(OUTPUT_ROOT, `${product}.json`),
-        JSON.stringify(productContent, null, 2),
+        serializedProductContent,
       )
     }
   }

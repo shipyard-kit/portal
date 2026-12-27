@@ -52,9 +52,9 @@ describe("generated public sitemap", () => {
 
     expect(getDocCollectionsMock).not.toHaveBeenCalled();
     expect(urls).toContain("https://xworktech.com/");
-    expect(urls).toContain("https://xworktech.com/products");
-    expect(urls).toContain("https://xworktech.com/products/xconnect-zero");
-    expect(urls).not.toContain("https://xworktech.com/docs/xworkmate/start");
+    expect(urls).toContain("https://xworktech.com/products/");
+    expect(urls).toContain("https://xworktech.com/products/xconnect-zero/");
+    expect(urls).not.toContain("https://xworktech.com/docs/xworkmate/start/");
   });
 
   it("includes overview, canonical products, company resources and content details without accounts on xworktech.com", async () => {
@@ -65,30 +65,40 @@ describe("generated public sitemap", () => {
     const urls = entries.map(({ url }) => url);
     for (const route of [
       "/",
-      "/en",
-      "/products",
-      "/products/xworkmate",
-      "/products/xconnect-zero",
-      "/products/cloud-hub",
-      "/contact",
-      "/prices",
-      "/docs",
-      "/ebooks",
-      "/docs/xworkmate/start",
-      "/products/open-platform",
+      "/en/",
+      "/products/",
+      "/products/xworkmate/",
+      "/products/xconnect-zero/",
+      "/products/cloud-hub/",
+      "/contact/",
+      "/prices/",
+      "/docs/",
+      "/ebooks/",
+      "/docs/xworkmate/start/",
+      "/products/open-platform/",
     ])
       expect(urls).toContain(`https://xworktech.com${route}`);
+    expect(urls).toContain("https://xworktech.com/download");
+    expect(
+      urls.filter(
+        (url) =>
+          url !== "https://xworktech.com/" &&
+          url !== "https://xworktech.com/download" &&
+          !url.endsWith("/"),
+      ),
+    ).toEqual([]);
+    expect(entries.every((entry) => entry.lastModified instanceof Date)).toBe(true);
     const expectedAlternates = {
       languages: {
         "zh-CN": "https://xworktech.com/",
-        en: "https://xworktech.com/en",
+        en: "https://xworktech.com/en/",
         "x-default": "https://xworktech.com/",
       },
     };
     expect(entries.find((entry) => entry.url === "https://xworktech.com/")?.alternates).toEqual(
       expectedAlternates,
     );
-    expect(entries.find((entry) => entry.url === "https://xworktech.com/en")?.alternates).toEqual(
+    expect(entries.find((entry) => entry.url === "https://xworktech.com/en/")?.alternates).toEqual(
       expectedAlternates,
     );
     expect(urls.some((url) => /\/blogs(\/|$)/.test(url))).toBe(false);

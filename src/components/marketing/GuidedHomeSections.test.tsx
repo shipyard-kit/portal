@@ -63,7 +63,7 @@ const REPOS = [
   "shipyard-products/xworkmate-app",
   "shipyard-products/xconnect-app",
   "shipyard-products/xconnect-one",
-  "shipyard-platform/platform-ops-toolkit",
+  "shipyard-platform/orchestrator",
 ];
 
 function scenarioButtons(): HTMLElement[] {

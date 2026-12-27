@@ -21,6 +21,27 @@ import {
 // the image build. Never bake an empty build-time catalog into the sitemap.
 export const dynamic = "force-dynamic";
 
+// Brand routes whose canonical URL has no trailing slash (served by the
+// Portal container without a slash redirect). Every other public brand route
+// is canonical with a trailing slash: Cloudflare Pages answers the slash-less
+// form with a 308, and the content edge declares the slash form canonical.
+const BRAND_NO_TRAILING_SLASH_ROUTES = new Set(["/download"]);
+
+function toBrandCanonicalUrl(route: string): string {
+  const path = route.startsWith("/") ? route : `/${route}`;
+  if (path === "/" || path.endsWith("/") || BRAND_NO_TRAILING_SLASH_ROUTES.has(path)) {
+    return `${BRAND_ORIGIN}${path}`;
+  }
+  return `${BRAND_ORIGIN}${path}/`;
+}
+
+function toBrandCanonicalAbsoluteUrl(url: string): string {
+  if (!url.startsWith(BRAND_ORIGIN)) {
+    return url;
+  }
+  return toBrandCanonicalUrl(url.slice(BRAND_ORIGIN.length) || "/");
+}
+
 const SITEMAP_DOCS_CACHE_TTL_MS = 5 * 60 * 1000;
 let cachedDocsEntries: MetadataRoute.Sitemap | null = null;
 let cachedDocsExpiresAt = 0;
@@ -132,7 +153,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const homeAlternates = {
     languages: {
       "zh-CN": `${BRAND_ORIGIN}/`,
-      en: `${BRAND_ORIGIN}/en`,
+      en: `${BRAND_ORIGIN}/en/`,
       "x-default": `${BRAND_ORIGIN}/`,
     },
   };
@@ -146,14 +167,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...publicProductRoutes,
   ];
   // Content-service publishes the canonical blog sitemap on the console host.
+  const generatedAt = new Date();
   const entries: MetadataRoute.Sitemap = [...new Set(paths)]
     .filter((route) => route !== "/blogs")
     .map((route) => ({
-      url: `${BRAND_ORIGIN}${route}`,
+      url: toBrandCanonicalUrl(route),
+      lastModified: generatedAt,
       ...(route === "/" || route === "/en"
         ? { alternates: homeAlternates }
         : {}),
     }));
-  entries.push(...(await resolveCachedDocCatalogEntries()));
+  entries.push(
+    ...(await resolveCachedDocCatalogEntries()).map((entry) => ({
+      ...entry,
+      url: toBrandCanonicalAbsoluteUrl(entry.url),
+      lastModified: entry.lastModified ?? generatedAt,
+    })),
+  );
   return [...new Map(entries.map((entry) => [entry.url, entry])).values()];
 }
