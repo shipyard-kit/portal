@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
 import useSWR from "swr";
 import {
   Activity,
@@ -344,15 +344,8 @@ export default function OpsAccountTriage() {
   const { language } = useLanguage();
   const isZh = language !== "en";
   const pathname = usePathname();
-  const router = useRouter();
   const searchParams = useSearchParams();
   const isAccountsRoute = pathname === "/panel/ops" || pathname === "/panel/ops/accounts";
-
-  useEffect(() => {
-    if (pathname === "/panel/ops/crawler-protection") {
-      router.replace("/panel/ops/ai-bot-policy");
-    }
-  }, [pathname, router]);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | AttentionState>("all");
   const [planFilter, setPlanFilter] = useState("all");
@@ -505,9 +498,6 @@ export default function OpsAccountTriage() {
   }
 
   if (!isAccountsRoute) {
-    if (pathname === "/panel/ops/crawler-protection") {
-      return null;
-    }
     if (pathname === "/panel/ops/ai-bot-policy") {
       return <div className="space-y-5 pb-8"><OpsNavigation active={pathname} /><AiBotPolicyCenter /></div>;
     }

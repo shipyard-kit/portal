@@ -17,8 +17,8 @@ const COLUMNS: Col[] = [
   ]},
   { zh: "解决方案", en: "Solutions", links: [
     { zh: "开放平台", en: "Open Platform", href: "/products/open-platform" },
-    { zh: "可观测洞察", en: "Insight", href: "/services/insight" },
-    { zh: "OpenClaw 服务", en: "OpenClaw", href: "/services/openclaw" },
+    { zh: "可观测洞察", en: "Insight", href: "https://infra.svc.plus/", external: true },
+    { zh: "OpenClaw 服务", en: "OpenClaw", href: "/xworkmate" },
     { zh: "全部服务", en: "Services", href: "/services" },
   ]},
   { zh: "文档", en: "Docs", links: [

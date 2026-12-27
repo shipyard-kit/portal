@@ -191,16 +191,6 @@ sections:
       - path: /cloud_iac/[provider]/[service]
         status: enabled
         uses: src/app/cloud_iac/[provider]/[service]/page.tsx
-      - path: /insight
-        status: enabled
-        uses: src/app/services/insight/page.tsx
-      - path: /editor
-        status: enabled
-        uses: src/app/editor/page.tsx
-      - path: /editor/wechat
-        status: enabled
-      - path: /editor/xiaohongshu
-        status: enabled
       - path: /xworkmate
         status: enabled
         uses: src/app/xworkmate/page.tsx
@@ -357,15 +347,6 @@ pages:
     - path: /cloud_iac/[provider]/[service]
       component: src/app/cloud_iac/[provider]/[service]/page.tsx
       status: gated_by_appModules
-    - path: /editor
-      component: src/app/editor/page.tsx
-      status: redirect_external
-    - path: /editor/wechat
-      component: src/app/editor/wechat/page.tsx
-      status: enabled
-    - path: /editor/xiaohongshu
-      component: src/app/editor/xiaohongshu/page.tsx
-      status: enabled
     - path: /xworkmate
       component: src/app/xworkmate/page.tsx
       status: enabled
@@ -406,9 +387,6 @@ pages:
     - path: /panel/connector
       component: src/app/panel/connector/page.tsx
       status: extension_route
-    - path: /panel/api
-      component: src/app/panel/api/page.tsx
-      status: legacy_redirect
     - path: /panel/appearance
       component: src/app/panel/appearance/page.tsx
       status: extension_route

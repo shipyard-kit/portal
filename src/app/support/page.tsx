@@ -33,6 +33,7 @@ import { Github } from "@/components/icons/brand";
 import BoundaryLink from "@/components/common/BoundaryLink";
 
 import MarketingNav from "@/components/marketing/MarketingNav";
+import { COMPANY_GITHUB_URL } from "@/lib/company";
 import { getContentLanguage } from "@server/contentLanguage";
 import XdsSiteFooter from "@/components/xds/XdsSiteFooter";
 import DeviceSupportNotice from "@/modules/compliance/DeviceSupportNotice";
@@ -341,7 +342,7 @@ export default async function SupportPage() {
     { label: isChinese ? "绑定 MFA" : "Bind MFA", href: "/panel/account" },
     { label: isChinese ? "订阅与用量" : "Subscription & usage", href: "/panel/subscription" },
     { label: isChinese ? "社区讨论" : "Community", href: "/support/discussions" },
-    { label: "GitHub", href: "/github" },
+    { label: "GitHub", href: COMPANY_GITHUB_URL },
   ];
 
   return (
@@ -629,7 +630,7 @@ export default async function SupportPage() {
                   ? "查看版本发布、已知问题与路线图。"
                   : "Check releases, known issues, and the roadmap.",
                 cta: isChinese ? "打开仓库" : "Open repository",
-                href: "/github",
+                href: COMPANY_GITHUB_URL,
               },
               {
                 Icon: MessagesSquare,

@@ -1,31 +1,26 @@
-import Link from 'next/link'
-
 import Card from '../components/Card'
 
-export default function UserCenterLdpRoute() {
-  const links = [
-    { href: '/panel/ldp/users', label: 'Users' },
-    { href: '/panel/ldp/services', label: 'Services' },
-    { href: '/panel/ldp/config', label: 'Configuration' },
-    { href: '/panel/ldp/status', label: 'Status' },
-    { href: '/panel/ldp/consent', label: 'Login & Consent' },
-  ]
+const UPCOMING_MODULES = [
+  { id: 'users', label: 'Users' },
+  { id: 'services', label: 'Services' },
+  { id: 'config', label: 'Configuration' },
+  { id: 'status', label: 'Status' },
+  { id: 'consent', label: 'Login & Consent' },
+] as const
 
+export default function UserCenterLdpRoute() {
   return (
     <div className="space-y-4">
       <Card>
         <h1 className="text-2xl font-semibold text-gray-900">LDP Management</h1>
         <p className="mt-2 text-sm text-gray-600">Explore low-latency directory plane modules.</p>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-          {links.map((link) => (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                className="group flex items-center justify-between rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-700 transition hover:border-purple-400 hover:text-purple-600"
-              >
-                {link.label}
-                <span className="text-xs text-gray-400 transition group-hover:text-purple-400">Coming soon</span>
-              </Link>
+          {UPCOMING_MODULES.map((mod) => (
+            <li key={mod.id}>
+              <div className="flex items-center justify-between rounded-xl border border-gray-200 px-4 py-3 text-sm font-medium text-gray-700">
+                <span>{mod.label}</span>
+                <span className="text-xs text-gray-400">Coming soon</span>
+              </div>
             </li>
           ))}
         </ul>
