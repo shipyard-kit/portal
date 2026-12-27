@@ -296,6 +296,22 @@ describe("XWorkmateWorkspacePage", () => {
     expect(
       fetchMock.mock.calls.some(([url]) => String(url).endsWith("/messages")),
     ).toBe(false);
+    const bridgeCall = fetchMock.mock.calls.find(
+      ([url, init]) =>
+        String(url) === "/api/xworkmate/bridge" && init?.method === "POST",
+    );
+    expect(bridgeCall).toBeDefined();
+    expect(JSON.parse(String(bridgeCall?.[1]?.body))).toMatchObject({
+      method: "session.start",
+      params: {
+        routing: {
+          routingMode: "explicit",
+          explicitExecutionTarget: "gateway",
+          preferredGatewayProviderId: "dsh",
+        },
+      },
+    });
+    expect(String(bridgeCall?.[1]?.body)).not.toContain('"openclaw"');
   });
 
   it("runs a Worker turn on the Bot team and brings the answer back", async () => {
