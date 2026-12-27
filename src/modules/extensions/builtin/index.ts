@@ -55,6 +55,17 @@ function applyRouteContract(
     contract: CapabilityRouteContract,
 ): DashboardExtension['routes'][number] {
     const { roles, permissions, groups, ...baseGuard } = contract.guard
+    const mergedSection =
+        contract.sidebar?.section ?? implementationRoute.sidebar?.section
+    const sidebar =
+        mergedSection !== undefined
+            ? {
+                  ...implementationRoute.sidebar,
+                  ...contract.sidebar,
+                  section: mergedSection,
+              }
+            : undefined
+
     return {
         ...implementationRoute,
         id: contract.id,
@@ -69,7 +80,7 @@ function applyRouteContract(
             ...(groups ? { groups: Array.from(groups) } : {}),
         },
         redirect: contract.redirect,
-        sidebar: contract.sidebar,
+        sidebar,
         featureFlag: contract.featureFlag,
     }
 }

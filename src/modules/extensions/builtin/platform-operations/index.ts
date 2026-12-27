@@ -1,5 +1,4 @@
 import {
-  Activity,
   FileClock,
   GitBranch,
   LayoutDashboard,
@@ -7,8 +6,13 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import type { DashboardExtension } from "../../types";
+import operationsContent from "@/data/content/operations.json";
 import type { AccessRule } from "@lib/accessControl";
+
+import type { DashboardExtension } from "../../types";
+
+const operationsZh = operationsContent.zh.ui;
+const operationsEn = operationsContent.en.ui;
 
 export const platformOperationsAccessRule: AccessRule = {
   requireLogin: true,
@@ -27,21 +31,44 @@ export const platformOperationsExtension: DashboardExtension = {
     author: "Cloud-Neutral",
     keywords: ["operations", "release", "vault", "github-actions", "xconnect"],
   },
+  sidebarSections: [
+    {
+      id: "platform-operations",
+      title: operationsEn.menuSection,
+      labels: {
+        zh: operationsZh.menuSection,
+        en: operationsEn.menuSection,
+      },
+      order: 24,
+    },
+  ],
   routes: [
     {
       id: "platformOperations",
       path: "/panel/operations",
-      label: "Operations",
+      label: operationsEn.menuOverview,
+      labels: {
+        zh: operationsZh.menuOverview,
+        en: operationsEn.menuOverview,
+      },
       description: "平台运行与操作总览",
       icon: LayoutDashboard,
       loader: () => import("./routes/overview"),
       guard: platformOperationsAccessRule,
-      sidebar: { section: "platform-operations", order: 24 },
+      sidebar: {
+        section: "platform-operations",
+        order: 24,
+        activeMatch: "exact",
+      },
     },
     {
       id: "platformOperationsReleases",
       path: "/panel/operations/releases",
-      label: "Releases",
+      label: operationsEn.menuReleases,
+      labels: {
+        zh: operationsZh.menuReleases,
+        en: operationsEn.menuReleases,
+      },
       description: "跨仓库 Tag 与环境发布",
       icon: GitBranch,
       loader: () => import("./routes/releases"),
@@ -51,7 +78,11 @@ export const platformOperationsExtension: DashboardExtension = {
     {
       id: "platformOperationsEnvironments",
       path: "/panel/operations/environments",
-      label: "Environments",
+      label: operationsEn.menuEnvironments,
+      labels: {
+        zh: operationsZh.menuEnvironments,
+        en: operationsEn.menuEnvironments,
+      },
       description: "Pages、SSR、Cloud Run 与 Hybrid",
       icon: ServerCog,
       loader: () => import("./routes/environments"),
@@ -61,7 +92,11 @@ export const platformOperationsExtension: DashboardExtension = {
     {
       id: "platformOperationsAudit",
       path: "/panel/operations/audit",
-      label: "Audit",
+      label: operationsEn.menuAudit,
+      labels: {
+        zh: operationsZh.menuAudit,
+        en: operationsEn.menuAudit,
+      },
       description: "审批、执行与审计时间线",
       icon: FileClock,
       loader: () => import("./routes/audit"),
@@ -71,7 +106,11 @@ export const platformOperationsExtension: DashboardExtension = {
     {
       id: "platformOperationsVault",
       path: "/panel/operations/vault-access",
-      label: "Vault & Access",
+      label: operationsEn.menuVault,
+      labels: {
+        zh: operationsZh.menuVault,
+        en: operationsEn.menuVault,
+      },
       description: "角色声明、MFA 与访问边界",
       icon: ShieldCheck,
       loader: () => import("./routes/vault-access"),

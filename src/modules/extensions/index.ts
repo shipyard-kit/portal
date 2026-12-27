@@ -1,0 +1,48 @@
+export type {
+  DashboardExtension,
+  ExtensionLanguage,
+  ExtensionMenuItem,
+  ExtensionMeta,
+  ExtensionRegistry,
+  ExtensionRoute,
+  ExtensionStoreRegistration,
+  FeatureToggleBinding,
+  LocalizedText,
+  RegisteredExtension,
+  RegisteredRoute,
+  RegisteredSidebarFooterAction,
+  RegisteredSidebarItemContribution,
+  ResolvedSidebarFooterAction,
+  ResolvedSidebarItem,
+  ResolvedSidebarSection,
+  ResolvedSidebarSubNavConfig,
+  ResolvedSidebarSubNavItem,
+  RouteMatchStrategy,
+  SidebarFooterAction,
+  SidebarItem,
+  SidebarItemContribution,
+  SidebarResolutionContext,
+  SidebarSection,
+  SidebarSectionDefinition,
+  SidebarSubNavConfig,
+  SidebarSubNavItem,
+  SidebarSubNavParamMatch,
+} from './types'
+
+export {
+  buildSidebarSections,
+  isSidebarItemActive,
+  mergeSidebarSectionDefinitions,
+  resolveLocalizedText,
+  resolveSidebarFooterAction,
+  resolveSidebarSections,
+  resolveSubNavActiveKey,
+} from './sidebar'
+
+export {
+  createExtensionRegistry,
+  evaluateFeatureToggle,
+  getExtensionRegistry,
+  resetExtensionRegistryCache,
+  resolveExtensionRouteComponent,
+} from './loader'
