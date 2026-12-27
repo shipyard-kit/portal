@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import content from "@/data/content/xworkmate.json";
+import landing from "@/data/content/xworkmate-landing.json";
 import XWorkmateProductView from "@/components/products/XWorkmateProductView";
-import type { XWorkmateContent } from "@/lib/xworkmateContent";
 import {
   BRAND_ORIGIN,
   SVC_PLUS_ORIGIN,
@@ -10,7 +9,6 @@ import {
   resolveHostProfile,
 } from "@/lib/seoHostPolicy";
 
-const copy = content as unknown as XWorkmateContent;
 const title = "XWorkmate AI 工作空间 — 多模型与 Agent 协作平台";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,33 +24,33 @@ export async function generateMetadata(): Promise<Metadata> {
         : BRAND_ORIGIN;
   const url =
     profile === "xworkmate" ? origin : `${origin}/products/xworkmate`;
-  const imageUrl = `${origin}${copy.zh.sharing.image}`;
+  const imageUrl = `${origin}/marketing/xworkmate/desktop-overview.webp`;
 
   return {
     title,
-    description: copy.zh.sharing.description,
+    description: landing.zh.intro,
     alternates: { canonical: url },
     openGraph: {
       type: "website",
       url,
       title,
-      description: copy.zh.sharing.description,
+      description: landing.zh.intro,
       images: [
         {
           url: imageUrl,
-          alt: copy.zh.hero.imageAlt,
+          alt: landing.zh.dashboardAlt,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
       title,
-      description: copy.zh.sharing.description,
+      description: landing.zh.intro,
       images: [imageUrl],
     },
   };
 }
 
 export default function XworkmatePage() {
-  return <XWorkmateProductView content={copy} />;
+  return <XWorkmateProductView />;
 }

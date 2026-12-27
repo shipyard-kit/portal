@@ -1,0 +1,487 @@
+.page {
+  --ink: #0e182d;
+  --blue: #1266ff;
+  --muted: #45516a;
+  background: #fffcfb;
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+}
+.page main,
+.header,
+.footer {
+  max-width: 1440px;
+  margin: auto;
+}
+.page a {
+  text-decoration: none;
+  color: inherit;
+}
+.page a:focus-visible,
+.page summary:focus-visible {
+  outline: 3px solid #005bd8;
+  outline-offset: 4px;
+}
+.header,
+.brand,
+.nav,
+.actions,
+.platforms,
+.footer {
+  display: flex;
+  align-items: center;
+}
+.header {
+  min-height: clamp(58px, 5.7vw, 80px);
+  gap: 18px;
+  padding: 8px 3.6%;
+  position: relative;
+  z-index: 2;
+}
+.brand {
+  gap: 8px;
+  font-size: clamp(21px, 2.2vw, 30px);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.nav {
+  margin-inline: auto;
+  gap: clamp(18px, 3vw, 44px);
+}
+.nav a,
+.footer a {
+  font-size: 14px;
+  font-weight: 550;
+}
+.nav a:hover,
+.footer a:hover {
+  color: var(--blue);
+}
+.menu {
+  display: none;
+}
+.hero {
+  display: grid;
+  position: relative;
+  grid-template-columns: 49% 51%;
+  align-items: center;
+  padding-block: clamp(14px, 2vw, 30px) clamp(54px, 5.7vw, 82px);
+  background: #fdf9f8;
+}
+.heroCopy {
+  padding-left: 8.8%;
+  min-width: 0;
+}
+.kicker {
+  color: #0759df;
+  font-weight: 620;
+  margin: 0 0 12px;
+  font-size: clamp(14px, 1.4vw, 19px);
+}
+.hero .kicker {
+  font-size: clamp(12px, 1.18vw, 17px);
+  letter-spacing: 0.08em;
+  margin-bottom: clamp(24px, 2.8vw, 40px);
+}
+.page h1,
+.page h2,
+.page h3 {
+  margin: 0;
+  font-weight: 780;
+  letter-spacing: -0.045em;
+  line-height: 1.22;
+}
+.page h1 {
+  font-size: clamp(30px, 4.16vw, 60px);
+  line-height: 1.25;
+}
+.page h1 span,
+.guide h2 span {
+  display: block;
+}
+.page h1 span {
+  color: var(--blue);
+}
+.intro,
+.lead {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: clamp(16px, 1.65vw, 23px);
+  margin: 12px 0 0;
+}
+.intro {
+  margin-top: 17px;
+  max-width: 32em;
+}
+.actions {
+  flex-wrap: wrap;
+  gap: clamp(12px, 1.8vw, 24px);
+  margin-top: clamp(20px, 2.8vw, 38px);
+}
+.page .primary,
+.page .headerCta,
+.page .secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 10px;
+  padding: 12px clamp(16px, 2.7vw, 38px);
+  font-weight: 650;
+  border: 1px solid var(--blue);
+}
+.page .primary,
+.page .headerCta {
+  background: var(--blue);
+  color: white;
+  box-shadow: 0 5px 12px #2158a21a;
+}
+.page .secondary {
+  background: white;
+  color: #095bdc;
+  border-color: #9bb9f8;
+}
+.page .headerCta {
+  font-size: 14px;
+  padding: 8px 18px;
+  white-space: nowrap;
+}
+.page .primary:hover,
+.page .headerCta:hover {
+  background: #0758d9;
+}
+.platforms,
+.benefits,
+.hub ul {
+  list-style: none;
+  padding: 0;
+}
+.platforms {
+  flex-wrap: wrap;
+  gap: clamp(10px, 1.65vw, 22px);
+  margin: clamp(20px, 3vw, 42px) 0 0;
+  font-size: clamp(11px, 1.1vw, 15px);
+}
+.platforms li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.scene,
+.scene img,
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.scene {
+  cursor: zoom-in;
+}
+.down {
+  position: absolute;
+  bottom: 2.6%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px;
+  color: #34496b;
+}
+.section {
+  padding: clamp(32px, 3.5vw, 50px) 4.5% clamp(30px, 3.8vw, 54px);
+}
+.page h2 {
+  font-size: clamp(27px, 3.35vw, 48px);
+}
+.section .lead {
+  max-width: 56ch;
+}
+.diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 0.22fr minmax(0, 1.45fr) 0.22fr minmax(
+      0,
+      1fr
+    );
+  align-items: center;
+  margin-top: clamp(22px, 2.6vw, 38px);
+}
+.actor,
+.peers,
+.hub {
+  border-radius: 20px;
+  background: #eff4fc;
+  padding: clamp(14px, 1.7vw, 24px);
+}
+.actor,
+.peers > div,
+.hubName {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.2vw, 16px);
+}
+.actor {
+  min-height: clamp(112px, 12vw, 166px);
+}
+.diagram i {
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border-radius: 50%;
+  color: var(--blue);
+  width: clamp(40px, 5.5vw, 74px);
+  aspect-ratio: 1;
+  flex: none;
+}
+.diagram i svg {
+  width: 55%;
+  height: 55%;
+}
+.diagram h3 {
+  font-size: clamp(16px, 1.8vw, 25px);
+}
+.diagram p {
+  font-size: clamp(13px, 1.3vw, 18px);
+  line-height: 1.5;
+  margin: 4px 0 0;
+}
+.connector {
+  color: var(--blue);
+  justify-self: center;
+}
+.hub {
+  background: #dae7ff;
+  box-shadow: 0 10px 28px #3b5b9112;
+  padding-top: clamp(16px, 2.3vw, 32px);
+}
+.hubName {
+  justify-content: center;
+}
+.hubName img {
+  border-radius: 16px;
+}
+.hubName h3 {
+  font-size: clamp(20px, 2.3vw, 32px);
+}
+.hubName p {
+  font-weight: 600;
+}
+.hub ul,
+.benefits {
+  display: flex;
+  align-items: stretch;
+}
+.hub ul {
+  background: #fcfdff;
+  border-radius: 12px;
+  margin: 18px 0 0;
+  padding: 12px 0;
+}
+.hub li,
+.benefits li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+  font-size: clamp(12px, 1.3vw, 17px);
+}
+.hub li {
+  align-items: center;
+  text-align: center;
+  flex: 1;
+  padding-inline: 4px;
+}
+.hub li + li {
+  border-left: 1px solid #cbd8ed;
+}
+.hub svg,
+.benefits svg {
+  color: var(--blue);
+}
+.peers > div + div {
+  border-top: 1px solid #ccd8e8;
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.guide {
+  padding: clamp(24px, 3.2vw, 46px) 3.5% clamp(26px, 3.2vw, 46px) 5%;
+  display: grid;
+  grid-template-columns: 0.9fr 1fr;
+  align-items: start;
+  gap: 3%;
+  background: #fff;
+}
+.guide h2 {
+  margin-top: 16px;
+}
+.photo {
+  border-radius: clamp(20px, 2.5vw, 36px);
+}
+.benefits {
+  margin: clamp(16px, 2.8vw, 40px) 0 0;
+  gap: 12px;
+  justify-content: space-between;
+}
+.benefits li {
+  gap: 9px;
+}
+.start {
+  margin: 0 2.5%;
+  padding: 22px 16px 16px;
+  border-radius: 20px;
+  text-align: center;
+  background: #edf2ff url("/marketing/xworkmate/banner-waves.webp") no-repeat
+    right bottom;
+  background-size: auto 100%;
+}
+.start h2 {
+  font-size: clamp(22px, 2.6vw, 38px);
+}
+.start .actions {
+  justify-content: center;
+  margin-top: 14px;
+}
+.start .primary,
+.start .secondary {
+  padding-block: 8px;
+}
+.support {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 10px 0 0;
+}
+.footer {
+  padding: 22px 4%;
+  flex-wrap: wrap;
+  gap: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.footer span {
+  margin-right: auto;
+}
+@media (max-width: 940px) {
+  .header {
+    gap: 12px;
+    min-height: 65px;
+  }
+  .brand {
+    margin-right: auto;
+  }
+  .nav {
+    display: none;
+  }
+  .menu {
+    display: block;
+  }
+  .menu summary {
+    cursor: pointer;
+    padding: 10px;
+    list-style: none;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu nav {
+    position: absolute;
+    right: 20px;
+    top: 100%;
+    background: white;
+    border: 1px solid #dce3ee;
+    padding: 10px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px #1a28451a;
+  }
+  .menu nav a {
+    display: block;
+    padding: 10px 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 34px 0 40px;
+  }
+  .heroCopy {
+    padding-inline: 6%;
+  }
+  .page h1 {
+    font-size: clamp(29px, 6.7vw, 44px);
+  }
+  .hero .kicker {
+    margin-bottom: 16px;
+  }
+  .scene {
+    width: 88%;
+    justify-self: end;
+    margin-top: 15px;
+  }
+  .diagram {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .connector {
+    transform: rotate(90deg);
+  }
+  .actor {
+    min-height: 0;
+  }
+  .hubName img {
+    width: 44px;
+    height: 44px;
+  }
+  .diagram i {
+    width: 44px;
+  }
+  .guide {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-inline: 5%;
+  }
+  .benefits {
+    justify-content: flex-start;
+    gap: 24px;
+  }
+  .start {
+    background-size: auto 68%;
+    padding: 24px 14px 18px;
+  }
+  .footer span {
+    width: 100%;
+  }
+}
+@media (max-width: 540px) {
+  .header {
+    gap: 5px;
+    padding-inline: 12px;
+  }
+  .header .headerCta {
+    display: none;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .brand img {
+    width: 28px;
+    height: 28px;
+  }
+  .platforms {
+    gap: 9px;
+  }
+}
+
+@media (min-width: 761px) {
+  .page:lang(zh) h1 span {
+    white-space: nowrap;
+    font-size: 0.95em;
+    letter-spacing: -0.065em;
+  }
+  .page:lang(zh) h1,
+  .page:lang(zh) h2 {
+    -webkit-text-stroke: 0.45px currentColor;
+  }
+  .section {
+    padding-bottom: clamp(26px, 2.8vw, 40px);
+  }
+}
+.scene {
+  mask-image: linear-gradient(to right, transparent, black 3%, black);
+}

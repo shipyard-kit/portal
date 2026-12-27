@@ -342,7 +342,21 @@ async function generateAccountSecurityContent() {
   );
 }
 
+async function generateXWorkmateLanding() {
+  // Offline builds and older pinned knowledge revisions use the bundled snapshot.
+  const source = path.join(CONTENT_ROOT, 'product/xworkmate/landing.json')
+  try {
+    await fs.copyFile(source, path.join(OUTPUT_ROOT, 'xworkmate-landing.json'))
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+  }
+}
+
 async function main() {
+  if (process.argv.includes('--product=xworkmate')) {
+    await generateXWorkmateLanding()
+    return
+  }
   if (process.argv.includes("--account=security")) {
     await generateAccountSecurityContent();
     return;
@@ -375,15 +389,8 @@ async function main() {
     console.log('AI Workspace content generation complete!')
     return
   }
-  if (process.argv.includes('--product=xworkmate')) {
-    const content = await generateProductContent('xworkmate')
-    await fs.mkdir(OUTPUT_ROOT, { recursive: true })
-    await fs.writeFile(path.join(OUTPUT_ROOT, 'xworkmate.json'), JSON.stringify(content, null, 2))
-    await fs.writeFile(path.join(OUTPUT_ROOT, 'xworkmate.ts'), 'const content = ' + JSON.stringify(content, null, 2) + ';\n\nexport default content;\n')
-    console.log('XWorkmate content generation complete!')
-    return
-  }
   await generateReferralContent();
+  await generateXWorkmateLanding();
   await generatePublicDiscovery(CONTENT_ROOT)
   // Create output directory
   await fs.mkdir(OUTPUT_ROOT, { recursive: true })
@@ -406,7 +413,7 @@ async function main() {
   )
 
   // Generate product content
-  // Note: ai-workspace and xworkmate maintain full-fidelity template copy directly in src/data/content/
+  // Note: ai-workspace maintains full-fidelity template copy directly in src/data/content/
   // and must not be overwritten by legacy hero.md stubs from CMS.
   const products = [
     'global-mesh',

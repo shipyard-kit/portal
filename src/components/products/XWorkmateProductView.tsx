@@ -2,320 +2,240 @@
 
 import Image from "next/image";
 import {
+  ArrowLeftRight,
   ArrowRight,
-  BookOpen,
   Bot,
-  Check,
-  Cpu,
-  Download,
+  CheckSquare,
+  ChevronDown,
   Layers,
-  Network,
-  Terminal,
-  Workflow,
-  Sparkles,
+  UsersRound,
+  Zap,
+  Download,
+  Menu,
+  UserRound,
 } from "lucide-react";
 import BoundaryLink from "@/components/common/BoundaryLink";
 import LanguageToggle from "@/components/LanguageToggle";
-import { Github } from "@/components/icons/brand";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import defaultContent from "@/data/content/xworkmate.json";
-import type { XWorkmateContent } from "@/lib/xworkmateContent";
-import styles from "./XConnectProductView.module.css";
+import landing from "@/data/content/xworkmate-landing.json";
+import styles from "./XWorkmateProductView.module.css";
 
-const serviceImages = [
-  "gemini-color.svg",
-  "claude-color.svg",
-  "openai.svg",
-  "grok.svg",
-];
+const dashboard = "/marketing/xworkmate/model-analysis.webp";
+const platforms = ["Windows", "macOS", "Linux", "iOS", "Android", "Web"];
+const capabilityIcons = [CheckSquare, Layers, UsersRound];
+const benefitIcons = [Zap, Layers, UsersRound];
+const brand = "/marketing/xworkmate/brand-mark.png";
+const downloads = "/download?product=xworkmate";
 
-const stepIcons = [Download, Cpu, Bot];
-const architectureIcons = [Layers, Cpu, Network, Workflow];
-
-export default function XWorkmateProductView({
-  content = defaultContent as unknown as XWorkmateContent,
-}: {
-  content?: XWorkmateContent;
-}) {
+export default function XWorkmateProductView() {
   const { language } = useLanguage();
-  const c = content[language] || content.zh;
+  const copy = landing[language] || landing.zh;
+
+  const links = copy.navigation.links.map((link) => (
+    <BoundaryLink key={link.href} href={link.href}>
+      {link.label}
+    </BoundaryLink>
+  ));
+
+  const actions = (primaryLabel: string) => (
+    <div className={styles.actions}>
+      <BoundaryLink className={styles.primary} href={copy.navigation.cta.href}>
+        {primaryLabel}
+        <ArrowRight size={17} aria-hidden />
+      </BoundaryLink>
+      <BoundaryLink className={styles.secondary} href={downloads}>
+        <Download size={17} aria-hidden />
+        {copy.downloadLabel}
+      </BoundaryLink>
+    </div>
+  );
 
   return (
-    <div className={`xds ${styles.page}`}>
-      {/* 顶部导航 */}
+    <div className={styles.page} lang={language}>
       <header className={styles.header}>
-        <BoundaryLink href="/products/xworkmate" className={styles.brand}>
-          <Image
-            src="/marketing/xworkmate/brand-mark.png"
-            alt=""
-            width={40}
-            height={40}
-          />
-          {c.hero.title}
+        <BoundaryLink href="#xworkmate-title" className={styles.brand}>
+          <Image src={brand} alt="" width={36} height={36} />
+          XWorkmate
         </BoundaryLink>
-        <nav aria-label={c.navigation.label} className={styles.nav}>
-          {c.navigation.links.map((link) => (
-            <BoundaryLink key={link.href} href={link.href}>
-              {link.label}
-            </BoundaryLink>
-          ))}
+        <nav className={styles.nav} aria-label={copy.navigation.label}>
+          {links}
         </nav>
-        <div className={styles.headerActions}>
-          <LanguageToggle size="md" />
-          <BoundaryLink href={c.navigation.cta.href} className={styles.primary}>
-            {c.navigation.cta.label}
-          </BoundaryLink>
-        </div>
-      </header>
-
-      {/* 主体内容 */}
-      <main className={styles.main}>
-        {/* 1. Hero 区域 */}
-        <section className={styles.hero} aria-labelledby="xworkmate-title">
-          <p className={styles.eyebrow}>{c.hero.badge}</p>
-          <h1 id="xworkmate-title">
-            {c.hero.headline[0]} <span>{c.hero.headline[1]}</span>
-          </h1>
-          <p className={styles.subtitle}>{c.hero.subtitle}</p>
-          <div className={styles.actions}>
-            <BoundaryLink className={styles.primary} href={c.hero.cta.href}>
-              {c.hero.cta.label}
-              <ArrowRight size={18} aria-hidden />
-            </BoundaryLink>
-            <BoundaryLink
-              className={styles.secondary}
-              href={c.hero.secondaryCta.href}
-            >
-              <Download size={18} aria-hidden />
-              {c.hero.secondaryCta.label}
-            </BoundaryLink>
-          </div>
-          <p className={styles.platforms}>{c.hero.supportedPlatforms}</p>
-          
-          {/* 大图展示：客户端专职智能体角色调度 */}
-          <figure className={styles.showcase} style={{ maxWidth: 960, margin: "0 auto", paddingTop: 20 }}>
-            <div
-              style={{
-                borderRadius: 16,
-                overflow: "hidden",
-                border: "1px solid var(--product-media-border, rgba(18, 33, 59, 0.1))",
-                boxShadow: "0 24px 48px -12px rgba(18, 33, 59, 0.12), 0 4px 12px rgba(0, 0, 0, 0.04)",
-                background: "var(--product-media-background, #ffffff)",
-              }}
-            >
-              <Image
-                src={c.hero.image}
-                alt={c.hero.imageAlt}
-                width={1024}
-                height={606}
-                priority
-                style={{ width: "100%", height: "auto", display: "block" }}
-                sizes="(max-width: 960px) 100vw, 960px"
-              />
-            </div>
-            <figcaption>{c.hero.imageCaption}</figcaption>
-          </figure>
-
-          {/* 兼容的模型与生态 Logos */}
-          <div className={styles.services}>
-            {c.services.names.map((name, index) => (
-              <span key={name}>
-                {index < 4 ? (
-                  <Image
-                    src={`/marketing/ai-logos/${serviceImages[index]}`}
-                    alt=""
-                    width={30}
-                    height={30}
-                  />
-                ) : (
-                  <Github size={30} aria-hidden />
-                )}
-                {name}
-              </span>
-            ))}
-          </div>
-          <p className={styles.serviceNote}>{c.services.title}</p>
-        </section>
-
-        {/* 2. 3步上手向导 (Wizard) */}
-        <section className={styles.steps} aria-labelledby="steps-title">
-          <div className={styles.stepsHeading}>
-            <h2 id="steps-title">{c.wizard.title}</h2>
-            <p>{c.wizard.description}</p>
-          </div>
-          <ol>
-            {c.wizard.steps.map((step, index) => {
-              const Icon = stepIcons[index] || Terminal;
-              return (
-                <li key={step.step}>
-                  <BoundaryLink href={step.link} className={styles.stepLink}>
-                    <span className={styles.stepNumber}>
-                      {String(step.step).padStart(2, "0")}
-                    </span>
-                    <div>
-                      <Icon size={30} aria-hidden />
-                      <h3>{step.title}</h3>
-                      <p>{step.description}</p>
-                    </div>
-                  </BoundaryLink>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-
-        {/* 3. 专职智能体分工与协同 (Bot Roles & Synergy) */}
-        <section
-          className={styles.diagnostics}
-          aria-labelledby="architecture-title"
-          id="agent-roles"
+        <LanguageToggle size="md" />
+        <BoundaryLink
+          className={styles.headerCta}
+          href={copy.navigation.cta.href}
         >
-          <div className={styles.diagnosticCopy}>
-            <p className={styles.eyebrow}>{c.diagnostics.eyebrow}</p>
-            <h2 id="architecture-title">
-              {c.diagnostics.title.map((line) => (
+          {copy.navigation.cta.label}
+        </BoundaryLink>
+        <details
+          className={styles.menu}
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest("a"))
+              event.currentTarget.open = false;
+          }}
+        >
+          <summary aria-label={copy.navigation.label}>
+            <Menu aria-hidden size={22} />
+          </summary>
+          <nav aria-label={copy.navigation.label}>{links}</nav>
+        </details>
+      </header>
+      <main>
+        <section className={styles.hero} aria-labelledby="xworkmate-title">
+          <div className={styles.heroCopy}>
+            <p className={styles.kicker}>{copy.hero.badge}</p>
+            <h1 id="xworkmate-title">
+              {copy.hero.headline[0]} <span>{copy.hero.headline[1]}</span>
+            </h1>
+            <p className={styles.intro}>{copy.intro}</p>
+            {actions(copy.heroAction)}
+            <ul className={styles.platforms}>
+              {platforms.map((name) => (
+                <li key={name}>
+                  <Image
+                    src={`/marketing/xworkmate/platform-${name.toLowerCase()}.webp`}
+                    width={17}
+                    height={18}
+                    alt=""
+                  />
+                  {name}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <a
+            className={styles.scene}
+            href={dashboard}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={copy.fullDashboardLabel}
+          >
+            <Image
+              src="/marketing/xworkmate/desktop-scene.webp"
+              width={523}
+              height={432}
+              sizes="(max-width: 760px) 100vw, 51vw"
+              alt={copy.dashboardAlt}
+              priority
+            />
+          </a>
+          <a
+            className={styles.down}
+            href="#architecture"
+            aria-label={copy.architecture}
+          >
+            <ChevronDown size={25} />
+          </a>
+        </section>
+        <section
+          id="architecture"
+          className={styles.section}
+          aria-labelledby="architecture-title"
+        >
+          <p className={styles.kicker} id="agent-roles">
+            {copy.architecture}
+          </p>
+          <h2 id="architecture-title">{copy.architectureTitle}</h2>
+          <p className={styles.lead}>{copy.architectureLead}</p>
+          <div className={styles.diagram}>
+            <div className={styles.actor}>
+              <i>
+                <UserRound aria-hidden />
+              </i>
+              <div>
+                <h3>{copy.person[0]}</h3>
+                <p>{copy.person[1]}</p>
+              </div>
+            </div>
+            <ArrowLeftRight className={styles.connector} aria-hidden />
+            <div className={styles.hub}>
+              <div className={styles.hubName}>
+                <Image src={brand} width={56} height={56} alt="" />
+                <div>
+                  <h3>XWorkmate</h3>
+                  <p>{copy.workspace}</p>
+                </div>
+              </div>
+              <ul>
+                {copy.capabilities.map((label, index) => {
+                  const Icon = capabilityIcons[index];
+                  return (
+                    <li key={label}>
+                      <Icon aria-hidden />
+                      {label}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <ArrowLeftRight className={styles.connector} aria-hidden />
+            <div className={styles.peers}>
+              {[copy.agent, copy.team].map(([title, description], index) => {
+                const Icon = index === 0 ? Bot : UsersRound;
+                return (
+                  <div key={title}>
+                    <i>
+                      <Icon aria-hidden />
+                    </i>
+                    <div>
+                      <h3>{title}</h3>
+                      <p>{description}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+        <section className={styles.guide} aria-labelledby="guide-title">
+          <div>
+            <p className={styles.kicker}>{copy.work}</p>
+            <h2 id="guide-title">
+              {copy.workTitle.map((line) => (
                 <span key={line}>{line}</span>
               ))}
             </h2>
-            <p>{c.diagnostics.description}</p>
-            <ul className={styles.features}>
-              {c.diagnostics.features.map((feature, index) => {
-                const Icon = architectureIcons[index] || Check;
+            <p className={styles.lead}>{copy.workLead}</p>
+            <ul className={styles.benefits}>
+              {copy.benefits.map((label, index) => {
+                const Icon = benefitIcons[index];
                 return (
-                  <li key={feature}>
-                    <span>
-                      <Icon size={21} aria-hidden />
-                    </span>
-                    {feature}
+                  <li key={label}>
+                    <Icon aria-hidden />
+                    {label}
                   </li>
                 );
               })}
             </ul>
-            <p className={styles.note}>{c.diagnostics.privacyNote}</p>
           </div>
-          <figure className={styles.diagnosticImage}>
-            <div style={{ borderRadius: 16, overflow: "hidden", border: "1px solid var(--product-media-border, rgba(18, 33, 59, 0.1))", background: "var(--product-media-background, #ffffff)", boxShadow: "0 16px 32px -8px rgba(18, 33, 59, 0.1)" }}>
-              <Image
-                src={c.diagnostics.image}
-                alt={c.diagnostics.imageAlt}
-                width={1024}
-                height={631}
-                style={{ width: "100%", height: "auto", display: "block" }}
-                sizes="(max-width: 768px) 95vw, 600px"
-              />
-            </div>
-            <figcaption>{c.diagnostics.imageCaption}</figcaption>
-          </figure>
+          <Image
+            className={styles.photo}
+            src="/marketing/xworkmate/focused-work.webp"
+            alt={copy.photoAlt}
+            width={482}
+            height={301}
+            sizes="(max-width: 760px) 94vw, 47vw"
+          />
         </section>
-
-        {/* 4. 多角色智能体团队 (Bot Team) */}
-        <section className={styles.guide} aria-labelledby="guide-title">
-          <div>
-            <p className={styles.eyebrow}>{c.guide.eyebrow}</p>
-            <h2 id="guide-title">{c.guide.title}</h2>
-            <p>{c.guide.description}</p>
-            <BoundaryLink
-              href={c.guide.cta.href}
-              className={styles.secondary}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {c.guide.cta.label}
-              <ArrowRight size={18} aria-hidden />
-            </BoundaryLink>
-            <p className={styles.note}>
-              <BookOpen size={17} aria-hidden />
-              {c.guide.note}
-            </p>
-          </div>
-          <div style={{ borderRadius: 16, overflow: "hidden", border: "1px solid var(--product-media-border, rgba(18, 33, 59, 0.1))", background: "var(--product-media-background, #ffffff)", boxShadow: "0 12px 24px -8px rgba(18, 33, 59, 0.08)" }}>
-            <Image
-              src={c.guide.image}
-              alt={c.guide.imageAlt}
-              width={768}
-              height={512}
-              style={{ width: "100%", height: "auto", display: "block" }}
-              sizes="(max-width: 768px) 90vw, 480px"
-            />
-          </div>
-        </section>
-
-        {/* 5. 开源与下载专区 (Source & Downloads) */}
         <section
-          className={styles.source}
-          aria-labelledby="source-title"
+          className={styles.start}
           id="source-and-downloads"
+          aria-labelledby="source-title"
         >
-          <div>
-            <p className={styles.eyebrow}>{c.source.eyebrow}</p>
-            <h2 id="source-title">{c.source.title}</h2>
-            <p>{c.source.description}</p>
-            <p className={styles.note}>{c.source.availability}</p>
-          </div>
-          <div className={styles.sourceLinks}>
-            <BoundaryLink
-              href={c.source.cta.href}
-              className={styles.secondary}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Github size={23} aria-hidden />
-              {c.source.cta.label}
-              <ArrowRight size={18} aria-hidden />
-            </BoundaryLink>
-            <div>
-              <BoundaryLink href={c.source.downloadCta.href}>
-                {c.source.downloadCta.label}
-              </BoundaryLink>
-              <BoundaryLink href={c.source.pricingCta.href}>
-                {c.source.pricingCta.label}
-              </BoundaryLink>
-            </div>
-          </div>
+          <h2 id="source-title">{copy.start}</h2>
+          {actions(copy.navigation.cta.label)}
+          <p className={styles.support}>
+            {copy.supports}　{platforms.join("　·　")}
+          </p>
         </section>
-
-        {/* 6. 企业团队支持 (Team / Enterprise) */}
-        {c.team ? (
-          <section className={styles.source} aria-label={c.team.title}>
-            <div>
-              <h2>{c.team.title}</h2>
-              <p>{c.team.description}</p>
-              <p>
-                {c.team.nodesLabel} / {c.team.membersLabel} / {c.team.validityLabel}
-              </p>
-            </div>
-            <BoundaryLink
-              className={styles.secondary}
-              href={c.team.contactHref}
-            >
-              {c.team.contactLabel}
-            </BoundaryLink>
-          </section>
-        ) : null}
       </main>
-
-      {/* 底部 Footer */}
       <footer className={styles.footer}>
-        <div>
-          <BoundaryLink href="/products/xworkmate" className={styles.brand}>
-            <Image
-              src="/marketing/xworkmate/brand-mark.png"
-              alt=""
-              width={32}
-              height={32}
-            />
-            {c.hero.title}
+        <span>{copy.navigation.copyright}</span>
+        {copy.footerLinks.map((link) => (
+          <BoundaryLink key={link.href} href={link.href}>
+            {link.label}
           </BoundaryLink>
-          <p>{c.navigation.copyright}</p>
-        </div>
-        <nav aria-label={c.navigation.label}>
-          {c.navigation.links.map((link) => (
-            <BoundaryLink key={link.href} href={link.href}>
-              {link.label}
-            </BoundaryLink>
-          ))}
-        </nav>
-        <LanguageToggle size="sm" />
+        ))}
       </footer>
     </div>
   );

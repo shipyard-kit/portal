@@ -1,0 +1,190 @@
+{
+  "zh": {
+    "intro": "XWorkmate 是面向工作场景的 AI 协同工作台，帮助你在同一空间中与 AI 高效协作，专注完成真实任务。",
+    "dashboardAlt": "XWorkmate 工作台示意，展示任务、消息、待处理事项和工作产出趋势。",
+    "heroAction": "立即体验工作台",
+    "architecture": "产品架构",
+    "architectureTitle": "以工作台为核心，连接人与 AI 与团队的协同工作流",
+    "architectureLead": "XWorkmate 提供统一的工作空间，把你的任务、内容与 AI 协同组织起来，让个人工作与团队协作在同一框架中高效推进。",
+    "person": [
+      "你",
+      "提出目标、分配任务并做出最终决策"
+    ],
+    "workspace": "AI 协同工作台",
+    "capabilities": [
+      "工作空间",
+      "AI 协同",
+      "团队协作"
+    ],
+    "agent": [
+      "AI 智能体",
+      "理解任务、协同执行并产出可用成果"
+    ],
+    "team": [
+      "团队",
+      "在共享空间中协作、推进并交付工作"
+    ],
+    "work": "工作方式",
+    "workTitle": [
+      "把 AI 融入日常工作，",
+      "更专注、更高效。"
+    ],
+    "workLead": "在熟悉的工作空间中与 AI 协同：从思考、执行到产出，让 AI 成为你和团队可靠的工作伙伴。",
+    "benefits": [
+      "专注完成任务",
+      "更流畅的协作",
+      "支持个人与团队"
+    ],
+    "photoAlt": "在靠窗的书桌上使用笔记本电脑工作。",
+    "start": "立即使用 XWorkmate，开启与 AI 的协同工作",
+    "supports": "支持",
+    "navigation": {
+      "label": "XWorkmate 导航",
+      "links": [
+        {
+          "label": "产品",
+          "href": "#xworkmate-title"
+        },
+        {
+          "label": "AI Workspace 运行时",
+          "href": "/products/ai-workspace"
+        },
+        {
+          "label": "系统架构",
+          "href": "#architecture"
+        },
+        {
+          "label": "团队方案",
+          "href": "/contact"
+        },
+        {
+          "label": "GitHub",
+          "href": "https://github.com/shipyard-products"
+        }
+      ],
+      "cta": {
+        "label": "进入工作台",
+        "href": "/panel"
+      },
+      "copyright": "© 2026 XWork Technologies LLC. All rights reserved."
+    },
+    "hero": {
+      "badge": "AI AGENT CLIENT · MULTI-BOT DESKTOP",
+      "headline": [
+        "AI 智能体协同客户端，",
+        "让 AI 真正参与你的工作。"
+      ],
+      "title": "XWorkmate"
+    },
+    "downloadLabel": "下载客户端",
+    "fullDashboardLabel": "查看模型分析工作台截图",
+    "footerLinks": [
+      {
+        "label": "前往 GitHub 组织",
+        "href": "https://github.com/shipyard-products"
+      },
+      {
+        "label": "查看价格方案",
+        "href": "/prices"
+      },
+      {
+        "label": "联系企业定制",
+        "href": "/contact"
+      }
+    ]
+  },
+  "en": {
+    "intro": "XWorkmate brings AI into your everyday work. Collaborate in one workspace and focus on the task at hand.",
+    "dashboardAlt": "Illustration of the XWorkmate desktop showing tasks, messages, pending work and an output trend.",
+    "heroAction": "Try the workspace",
+    "architecture": "Product architecture",
+    "architectureTitle": "A shared workspace for people, AI and teams",
+    "architectureLead": "Bring tasks, content and AI sessions together so individual work and team projects can move forward in the same space.",
+    "person": [
+      "You",
+      "Set goals, assign tasks and make the final decision."
+    ],
+    "workspace": "AI collaboration workspace",
+    "capabilities": [
+      "Workspace",
+      "AI collaboration",
+      "Teamwork"
+    ],
+    "agent": [
+      "AI agents",
+      "Work together on tasks and deliver results."
+    ],
+    "team": [
+      "Team",
+      "Coordinate and deliver work in a shared space."
+    ],
+    "work": "Ways to work",
+    "workTitle": [
+      "Bring AI into everyday work.",
+      "Find time to focus."
+    ],
+    "workLead": "Work with AI in a familiar space, from the first idea through execution and delivery.",
+    "benefits": [
+      "Focus on tasks",
+      "Collaborate smoothly",
+      "Work solo or together"
+    ],
+    "photoAlt": "Working on a laptop at a desk by the window.",
+    "start": "Start working with AI in XWorkmate",
+    "supports": "Available on",
+    "navigation": {
+      "label": "XWorkmate Navigation",
+      "links": [
+        {
+          "label": "Product",
+          "href": "#xworkmate-title"
+        },
+        {
+          "label": "AI Workspace Runtime",
+          "href": "/products/ai-workspace"
+        },
+        {
+          "label": "Architecture",
+          "href": "#architecture"
+        },
+        {
+          "label": "Teams",
+          "href": "/contact"
+        },
+        {
+          "label": "GitHub",
+          "href": "https://github.com/shipyard-products"
+        }
+      ],
+      "cta": {
+        "label": "Launch Console",
+        "href": "/panel"
+      },
+      "copyright": "© 2026 XWork Technologies LLC. All rights reserved."
+    },
+    "hero": {
+      "badge": "AI AGENT CLIENT · MULTI-BOT DESKTOP",
+      "headline": [
+        "AI Agent Collaboration Client,",
+        "Put AI to Real Work."
+      ],
+      "title": "XWorkmate"
+    },
+    "downloadLabel": "Download App",
+    "fullDashboardLabel": "View the model analysis dashboard",
+    "footerLinks": [
+      {
+        "label": "Visit GitHub Organization",
+        "href": "https://github.com/shipyard-products"
+      },
+      {
+        "label": "Pricing & Plans",
+        "href": "/prices"
+      },
+      {
+        "label": "Contact Enterprise Sales",
+        "href": "/contact"
+      }
+    ]
+  }
+}
