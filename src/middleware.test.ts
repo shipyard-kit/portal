@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
 
 import {
@@ -793,5 +793,127 @@ describe.each(["GET", "HEAD"])("%s legacy www marketing pages", (method) => {
       new NextRequest(`${SVC_PLUS_ORIGIN}${path}`, { method }),
     )?.headers.get("location");
     if (location) expect(new URL(location).origin).toBe(SVC_PLUS_ORIGIN);
+  });
+});
+
+describe("API CORS single-origin policy", () => {
+  const originalCorsOrigins = process.env.CORS_ALLOWED_ORIGINS;
+
+  afterEach(() => {
+    if (originalCorsOrigins === undefined) {
+      delete process.env.CORS_ALLOWED_ORIGINS;
+    } else {
+      process.env.CORS_ALLOWED_ORIGINS = originalCorsOrigins;
+    }
+  });
+
+  it("emits a single matched Access-Control-Allow-Origin for trusted remote desktop origin", () => {
+    delete process.env.CORS_ALLOWED_ORIGINS;
+    const origin = "https://xworkmate-remote-desktop.svc.plus";
+    const response = middleware(
+      new NextRequest(`${XWORKMATE_ORIGIN}/api/auth/session`, {
+        method: "GET",
+        headers: { origin },
+      }),
+    );
+
+    expect(response?.status).toBe(200);
+    const acao = response?.headers.get("access-control-allow-origin");
+    expect(acao).toBe(origin);
+    expect(acao).not.toContain(",");
+    expect(response?.headers.get("access-control-allow-credentials")).toBe(
+      "true",
+    );
+    expect(response?.headers.get("access-control-allow-methods")).toBe(
+      "GET,POST,PUT,PATCH,DELETE,OPTIONS",
+    );
+    expect(response?.headers.get("access-control-allow-headers")).toBe(
+      "Content-Type, Authorization, X-Requested-With, X-Account-Session",
+    );
+    expect(response?.headers.get("vary")).toContain("Origin");
+  });
+
+  it("normalizes scheme and host casing when matching configured CORS_ALLOWED_ORIGINS", () => {
+    process.env.CORS_ALLOWED_ORIGINS =
+      "  HTTPS://Console.SVC.Plus , https://xworkmate-remote-desktop.svc.plus , * ";
+    const response = middleware(
+      new NextRequest(`${XWORKMATE_ORIGIN}/api/auth/session`, {
+        method: "GET",
+        headers: { origin: "HTTPS://CONSOLE.SVC.PLUS" },
+      }),
+    );
+
+    expect(response?.headers.get("access-control-allow-origin")).toBe(
+      "https://console.svc.plus",
+    );
+    expect(response?.headers.get("vary")).toContain("Origin");
+  });
+
+  it("handles OPTIONS preflight with 204 for allowed origins", () => {
+    delete process.env.CORS_ALLOWED_ORIGINS;
+    const origin = "https://xworkmate-remote-desktop.svc.plus";
+    const response = middleware(
+      new NextRequest(`${XWORKMATE_ORIGIN}/api/auth/session`, {
+        method: "OPTIONS",
+        headers: {
+          origin,
+          "access-control-request-method": "GET",
+        },
+      }),
+    );
+
+    expect(response?.status).toBe(204);
+    expect(response?.headers.get("access-control-allow-origin")).toBe(origin);
+    expect(response?.headers.get("access-control-allow-credentials")).toBe(
+      "true",
+    );
+    expect(response?.headers.get("vary")).toContain("Origin");
+  });
+
+  it.each([
+    "https://evil.example.com",
+    "https://xworkmate-remote-desktop.svc.plus.evil.com",
+    "http://xworkmate-remote-desktop.svc.plus",
+    "https://user:pass@xworkmate-remote-desktop.svc.plus",
+  ])("omits ACAO headers for untrusted origin %s while preserving Vary: Origin", (origin) => {
+    delete process.env.CORS_ALLOWED_ORIGINS;
+    const getResponse = middleware(
+      new NextRequest(`${XWORKMATE_ORIGIN}/api/auth/session`, {
+        method: "GET",
+        headers: { origin },
+      }),
+    );
+    expect(getResponse?.headers.get("access-control-allow-origin")).toBeNull();
+    expect(
+      getResponse?.headers.get("access-control-allow-credentials"),
+    ).toBeNull();
+    expect(getResponse?.headers.get("vary")).toContain("Origin");
+
+    const preflightResponse = middleware(
+      new NextRequest(`${XWORKMATE_ORIGIN}/api/auth/session`, {
+        method: "OPTIONS",
+        headers: { origin },
+      }),
+    );
+    expect(preflightResponse?.status).toBe(204);
+    expect(
+      preflightResponse?.headers.get("access-control-allow-origin"),
+    ).toBeNull();
+    expect(
+      preflightResponse?.headers.get("access-control-allow-credentials"),
+    ).toBeNull();
+    expect(preflightResponse?.headers.get("vary")).toContain("Origin");
+  });
+
+  it("never emits wildcard CORS even when CORS_ALLOWED_ORIGINS contains *", () => {
+    process.env.CORS_ALLOWED_ORIGINS = "*";
+    const response = middleware(
+      new NextRequest(`${XWORKMATE_ORIGIN}/api/auth/session`, {
+        method: "GET",
+        headers: { origin: "https://unlisted.example.com" },
+      }),
+    );
+    expect(response?.headers.get("access-control-allow-origin")).toBeNull();
+    expect(response?.headers.get("vary")).toContain("Origin");
   });
 });

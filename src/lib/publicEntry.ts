@@ -75,9 +75,10 @@ export function copyEntryQuery(target: URL, query: URLSearchParams) {
   if (!/^\/[\w.-]*(?:\/[\w.-]+)*\/?$/.test(local.pathname)) return;
   const intent = new URLSearchParams();
   copyIntent(intent, local.searchParams);
+  const prefix = local.origin === CONSOLE_ORIGIN ? "" : local.origin;
   target.searchParams.set(
     primary,
-    local.pathname + (intent.size ? "?" + intent : ""),
+    prefix + local.pathname + (intent.size ? "?" + intent : ""),
   );
 }
 

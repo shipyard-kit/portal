@@ -2,22 +2,46 @@ import { normalizeReferralCode } from "./referral-code";
 
 export const XCONNECT_APP_REGISTRATION_COMPLETE = "/register/complete";
 
-/** Accept only paths that remain on the current origin after URL parsing. */
+const ALLOWED_CROSS_ORIGIN_DESTINATIONS = new Set([
+  "https://xworkmate-remote-desktop.svc.plus",
+]);
+
+/**
+ * Accept same-origin relative paths and explicitly allowlisted HTTPS origins
+ * after URL parsing.
+ */
 export function safeAuthDestination(
   value: string | null | undefined,
 ): string | null {
-  if (
-    !value?.startsWith("/") ||
-    value.startsWith("//") ||
-    /[\\\x00-\x20\x7f]/.test(value)
-  )
+  if (!value || /[\\\x00-\x20\x7f]/.test(value)) {
     return null;
+  }
+  if (value.startsWith("/")) {
+    if (value.startsWith("//")) {
+      return null;
+    }
+    try {
+      const url = new URL(value, "https://auth.invalid");
+      return url.origin === "https://auth.invalid" &&
+        !url.pathname.startsWith("//")
+        ? `${url.pathname}${url.search}${url.hash}`
+        : null;
+    } catch {
+      return null;
+    }
+  }
   try {
-    const url = new URL(value, "https://auth.invalid");
-    return url.origin === "https://auth.invalid" &&
-      !url.pathname.startsWith("//")
-      ? `${url.pathname}${url.search}${url.hash}`
-      : null;
+    const url = new URL(value);
+    if (
+      url.protocol !== "https:" ||
+      url.username ||
+      url.password ||
+      !ALLOWED_CROSS_ORIGIN_DESTINATIONS.has(url.origin) ||
+      url.pathname.startsWith("//")
+    ) {
+      return null;
+    }
+    return `${url.origin}${url.pathname}${url.search}${url.hash}`;
   } catch {
     return null;
   }
