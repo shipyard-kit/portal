@@ -394,7 +394,7 @@ function ConversationWorkspace({
           routing: {
             routingMode: "explicit",
             explicitExecutionTarget: "gateway",
-            preferredGatewayProviderId: "openclaw",
+            preferredGatewayProviderId: "dsh",
           },
         },
       },
