@@ -1,0 +1,338 @@
+{
+  "templateId": "xconnect-landing-v1",
+  "surfaceKey": "xconnect",
+  "version": "1.0.0",
+  "themeTokens": {
+    "primary": "#3B49DF",
+    "gradientFrom": "#2F45E6",
+    "gradientTo": "#4F46E5",
+    "radius": "1rem",
+    "brandMarkSrc": "/marketing/xconnect/brand-mark.png"
+  },
+  "seo": {
+    "title": {
+      "zh": "XConnect — 跨平台 AI 连接与诊断客户端",
+      "en": "XConnect — Cross-Platform AI Connectivity & Diagnostics"
+    },
+    "description": {
+      "zh": "面向五大主流终端的开源 AI 连接与网络质量诊断客户端，支持线路选择、延迟测量与引导式排障。",
+      "en": "Open-source cross-platform AI connectivity and network diagnostics client with route selection, latency measurement, and guided troubleshooting."
+    },
+    "ogImage": "/marketing/xconnect/brand-mark.png",
+    "jsonLdBuilders": ["FAQPage", "ItemList"]
+  },
+  "sections": [
+    {
+      "id": "xconnect-hero",
+      "type": "hero.orbit",
+      "version": "1.0.0",
+      "enabled": true,
+      "props": {
+        "sectionId": "finder",
+        "attribution": {
+          "label": "XConnect",
+          "href": "/products/xconnect"
+        },
+        "title": {
+          "zh": [
+            { "text": "跨平台 " },
+            { "text": "AI", "highlight": true },
+            { "text": " 连接" },
+            { "text": "与实时诊断", "block": true }
+          ],
+          "en": [
+            { "text": "Cross-Platform " },
+            { "text": "AI", "highlight": true },
+            { "text": " Connectivity & Diagnostics" }
+          ]
+        },
+        "subtitle": {
+          "zh": "在 iOS、Android、Windows、macOS 与 Linux 上选择稳定线路并实时诊断连接质量。",
+          "en": "Select reliable routes and diagnose connection quality in real time across iOS, Android, Windows, macOS, and Linux."
+        },
+        "primaryCta": {
+          "label": {
+            "zh": "快速上手",
+            "en": "Quick Start"
+          },
+          "href": "#goal-choices"
+        },
+        "secondaryCta": {
+          "label": {
+            "zh": "下载客户端",
+            "en": "Download App"
+          },
+          "href": "/download?product=xconnect"
+        },
+        "backgroundImageSrc": "/marketing/home-hero/workspace-scene.webp",
+        "backgroundImageAlt": "",
+        "orbitItems": [
+          {
+            "id": "xconnect",
+            "name": "XConnect",
+            "role": {
+              "zh": "跨平台 AI 加速",
+              "en": "Cross-platform AI Acceleration"
+            },
+            "href": "/products/xconnect",
+            "positionClass": "absolute left-[18%] top-[16%]"
+          }
+        ],
+        "anchorLink": {
+          "label": "XConnect Guide",
+          "href": "/products/xconnect"
+        }
+      }
+    },
+    {
+      "id": "xconnect-goal-finder",
+      "type": "goal.finder",
+      "version": "1.0.0",
+      "enabled": true,
+      "props": {
+        "headingId": "goal-choices",
+        "title": {
+          "zh": "选择你的使用场景",
+          "en": "Choose your workflow"
+        },
+        "stepsLabel": {
+          "zh": "三步快速开始",
+          "en": "Three steps to start"
+        },
+        "defaultItemId": "xconnect",
+        "items": [
+          {
+            "id": "xconnect",
+            "goal": {
+              "zh": "AI 加速与诊断",
+              "en": "AI Acceleration & Diagnostics"
+            },
+            "name": "XConnect",
+            "role": {
+              "zh": "跨平台 AI 加速",
+              "en": "Cross-platform AI Acceleration"
+            },
+            "summary": {
+              "zh": "面向五大主流终端的开源 AI 加速客户端，支持线路选择与实时网络质量检测。",
+              "en": "Open-source cross-platform AI acceleration client with route selection and live network quality checks."
+            },
+            "short": {
+              "zh": "为常用 AI 服务选择合适的加速线路。",
+              "en": "Check and troubleshoot model access, network, and service reachability."
+            },
+            "platforms": "iOS · Android (Google Play) · Windows (Store) · macOS · Linux",
+            "repo": "shipyard-products/xconnect-app",
+            "license": "Apache-2.0",
+            "productHref": "/products/xconnect",
+            "downloadHref": "/download?product=xconnect",
+            "guideLabel": {
+              "zh": "查看 XConnect 指南",
+              "en": "Read XConnect Guide"
+            },
+            "downloadLabel": {
+              "zh": "前往下载页",
+              "en": "Open Downloads"
+            },
+            "markSrc": "/marketing/xconnect/brand-mark.png",
+            "icon": "tree",
+            "schemaType": "SoftwareApplication",
+            "applicationCategory": "NetworkingApplication",
+            "steps": [
+              {
+                "title": { "zh": "安装客户端", "en": "Install the client" },
+                "caption": {
+                  "zh": "选择对应平台的应用商店或安装包",
+                  "en": "Pick your store or installer"
+                }
+              },
+              {
+                "title": {
+                  "zh": "选择加速线路",
+                  "en": "Choose an acceleration route"
+                },
+                "caption": {
+                  "zh": "测量握手延迟、抖动与丢包",
+                  "en": "Measure handshake latency, jitter, loss"
+                }
+              },
+              {
+                "title": { "zh": "按提示修复", "en": "Follow the fixes" },
+                "caption": {
+                  "zh": "跟随引导保持 AI 响应稳定",
+                  "en": "Guided steps keep AI responses smooth"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "xconnect-catalog",
+      "type": "product.catalog",
+      "version": "1.0.0",
+      "enabled": true,
+      "props": {
+        "sectionId": "products",
+        "title": {
+          "zh": "XConnect 客户端",
+          "en": "XConnect Client"
+        },
+        "subtitle": {
+          "zh": "开源 Apache-2.0 客户端，覆盖主流桌面与移动平台。",
+          "en": "Open-source Apache-2.0 client across major desktop and mobile platforms."
+        },
+        "platformsKey": {
+          "zh": "支持环境",
+          "en": "Platforms"
+        },
+        "sourceKey": {
+          "zh": "开源仓库",
+          "en": "Source"
+        },
+        "emitJsonLd": true,
+        "jsonLdName": "XConnect",
+        "items": [
+          {
+            "id": "xconnect",
+            "goal": {
+              "zh": "AI 加速",
+              "en": "AI Acceleration"
+            },
+            "name": "XConnect",
+            "role": {
+              "zh": "跨平台 AI 加速",
+              "en": "Cross-platform AI Acceleration"
+            },
+            "summary": {
+              "zh": "面向五大主流终端的开源 AI 加速客户端，支持线路选择与实时网络质量检测。",
+              "en": "Open-source cross-platform AI acceleration client with route selection and live network quality checks."
+            },
+            "short": {
+              "zh": "为常用 AI 服务选择合适的加速线路。",
+              "en": "Check and troubleshoot model access, network, and service reachability."
+            },
+            "platforms": "iOS · Android (Google Play) · Windows (Store) · macOS · Linux",
+            "repo": "shipyard-products/xconnect-app",
+            "license": "Apache-2.0",
+            "productHref": "/products/xconnect",
+            "downloadHref": "/download?product=xconnect",
+            "guideLabel": {
+              "zh": "查看 XConnect 指南",
+              "en": "Read XConnect Guide"
+            },
+            "downloadLabel": {
+              "zh": "前往下载页",
+              "en": "Open Downloads"
+            },
+            "markSrc": "/marketing/xconnect/brand-mark.png",
+            "icon": "tree",
+            "schemaType": "SoftwareApplication",
+            "applicationCategory": "NetworkingApplication",
+            "steps": [
+              {
+                "title": { "zh": "安装客户端", "en": "Install the client" },
+                "caption": {
+                  "zh": "选择对应平台的应用商店或安装包",
+                  "en": "Pick your store or installer"
+                }
+              },
+              {
+                "title": {
+                  "zh": "选择加速线路",
+                  "en": "Choose an acceleration route"
+                },
+                "caption": {
+                  "zh": "测量握手延迟、抖动与丢包",
+                  "en": "Measure handshake latency, jitter, loss"
+                }
+              },
+              {
+                "title": { "zh": "按提示修复", "en": "Follow the fixes" },
+                "caption": {
+                  "zh": "跟随引导保持 AI 响应稳定",
+                  "en": "Guided steps keep AI responses smooth"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "xconnect-verify-strip",
+      "type": "verify.strip",
+      "version": "1.0.0",
+      "enabled": true,
+      "props": {
+        "ariaLabel": {
+          "zh": "合规与支持链接",
+          "en": "Compliance & support links"
+        },
+        "links": [
+          {
+            "label": "github.com/shipyard-products/xconnect-app",
+            "href": "https://github.com/shipyard-products/xconnect-app",
+            "external": true
+          },
+          {
+            "label": { "zh": "下载中心", "en": "Downloads" },
+            "href": "/download?product=xconnect"
+          },
+          {
+            "label": { "zh": "定价", "en": "Pricing" },
+            "href": "/prices"
+          },
+          {
+            "label": { "zh": "隐私政策", "en": "Privacy" },
+            "href": "/privacy"
+          },
+          {
+            "label": { "zh": "服务条款", "en": "Terms" },
+            "href": "/terms"
+          },
+          {
+            "label": "support@xworktech.com",
+            "href": "/contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "xconnect-faq",
+      "type": "faq.hairline",
+      "version": "1.0.0",
+      "enabled": true,
+      "props": {
+        "headingId": "home-faq-title",
+        "title": {
+          "zh": "常见问题",
+          "en": "Frequently Asked Questions"
+        },
+        "emitJsonLd": true,
+        "items": [
+          {
+            "q": {
+              "zh": "XConnect 支持哪些平台？",
+              "en": "Which platforms does XConnect support?"
+            },
+            "a": {
+              "zh": "XConnect 支持 iOS、Android (Google Play)、Windows (Store)、macOS 与 Linux，安装包可在 /download 获取。",
+              "en": "XConnect supports iOS, Android (Google Play), Windows (Store), macOS, and Linux. Installers are available at /download."
+            }
+          },
+          {
+            "q": {
+              "zh": "XConnect 是否开源？",
+              "en": "Is XConnect open source?"
+            },
+            "a": {
+              "zh": "是的，客户端源码以 Apache-2.0 协议托管于 github.com/shipyard-products/xconnect-app，支持独立构建与校验。",
+              "en": "Yes. The client source is hosted under Apache-2.0 at github.com/shipyard-products/xconnect-app for verifiable builds."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

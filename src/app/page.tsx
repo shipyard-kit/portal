@@ -3,6 +3,10 @@ import { headers } from "next/headers";
 import HomePageView from "@/components/home/HomePageView";
 import { parseHomeQuery } from "@/components/home/parseHomeQuery";
 import { resolveCanonicalOrigin } from "@/lib/seoHostPolicy";
+import {
+  getManifestIntentIds,
+  resolveHomepageManifestForHost,
+} from "@/modules/homepage";
 
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
@@ -37,6 +41,19 @@ export default async function HomePage({
   if (process.env.CONTENT_LANGUAGE_MODE === "static") {
     return <HomePageView />;
   }
-  const { initialIntent, campaign } = parseHomeQuery(await searchParams);
-  return <HomePageView initialIntent={initialIntent} campaign={campaign} />;
+  const requestHeaders = await headers();
+  const host =
+    requestHeaders.get("x-forwarded-host") || requestHeaders.get("host");
+  const { manifest } = resolveHomepageManifestForHost(host);
+  const { initialIntent, campaign } = parseHomeQuery(
+    await searchParams,
+    getManifestIntentIds(manifest),
+  );
+  return (
+    <HomePageView
+      host={host}
+      initialIntent={initialIntent}
+      campaign={campaign}
+    />
+  );
 }

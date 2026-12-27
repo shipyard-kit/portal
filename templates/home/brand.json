@@ -1,0 +1,812 @@
+{
+  "templateId": "brand-guided-v1",
+  "surfaceKey": "console",
+  "version": "1.0.0",
+  "themeTokens": {
+    "primary": "#3B49DF",
+    "gradientFrom": "#2F45E6",
+    "gradientTo": "#4F46E5",
+    "radius": "1rem"
+  },
+  "seo": {
+    "title": {
+      "zh": "XWorkmate · XConnect · XConnect Zero & Open Platform | XWork Technologies",
+      "en": "XWorkmate · XConnect · XConnect Zero & Open Platform | XWork Technologies"
+    },
+    "description": {
+      "zh": "XWork Technologies LLC 提供三个开源产品与一套平台解决方案：XWorkmate（DSH / AI Workspace）、XConnect（跨端 AI 连接与诊断）、XConnect Zero（可自建零信任内网互联）及 Open Platform（开源基础设施与多云治理）。",
+      "en": "XWork Technologies LLC builds three open-source products and one open platform solution: XWorkmate (DeepSeek Harness AI workspace), XConnect (cross-platform AI connectivity and diagnostics), XConnect Zero (self-hostable zero-trust overlay network), and Open Platform (open infrastructure and multi-cloud governance)."
+    },
+    "ogImage": "/marketing/xworkmate-suite-hero.png",
+    "jsonLdBuilders": ["FAQPage", "ItemList"]
+  },
+  "sections": [
+    {
+      "id": "hero-main",
+      "type": "hero.orbit",
+      "version": "1.0.0",
+      "enabled": true,
+      "props": {
+        "sectionId": "finder",
+        "attribution": {
+          "label": "XWork Technologies",
+          "srOnlySuffix": " LLC",
+          "href": "/about"
+        },
+        "title": {
+          "zh": [
+            { "text": "开放的 " },
+            { "text": "AI", "highlight": true },
+            { "text": " 工作空间" },
+            { "text": "与互联工具", "block": true }
+          ],
+          "en": [
+            { "text": "Open " },
+            { "text": "AI", "highlight": true },
+            { "text": " Workspace & Connectivity Tools" }
+          ]
+        },
+        "subtitle": {
+          "zh": "从 AI 协同、AI 加速到私有部署，按目标找到合适的产品。",
+          "en": "From AI collaboration and AI acceleration to private deployment—find the right product by goal."
+        },
+        "primaryCta": {
+          "label": {
+            "zh": "你想完成什么？",
+            "en": "What do you want to accomplish?"
+          },
+          "href": "#goal-choices"
+        },
+        "secondaryCta": {
+          "label": {
+            "zh": "查看产品",
+            "en": "View products"
+          },
+          "href": "#products"
+        },
+        "backgroundImageSrc": "/marketing/home-hero/workspace-scene.webp",
+        "backgroundImageAlt": "",
+        "orbitItems": [
+          {
+            "id": "xworkmate",
+            "name": "XWorkmate",
+            "role": {
+              "zh": "AI 协同工作台",
+              "en": "AI Collaboration Workspace"
+            },
+            "href": "/products/xworkmate",
+            "positionClass": "absolute right-[9%] top-[17%]"
+          },
+          {
+            "id": "xconnect",
+            "name": "XConnect",
+            "role": {
+              "zh": "跨平台 AI 加速",
+              "en": "Cross-platform AI Acceleration"
+            },
+            "href": "/products/xconnect",
+            "positionClass": "absolute left-[18%] top-[16%]"
+          },
+          {
+            "id": "xconnect-zero",
+            "name": "XConnect Zero",
+            "role": {
+              "zh": "私有内网互联",
+              "en": "Self-Hostable Zero-Trust Network"
+            },
+            "href": "/products/xconnect-zero",
+            "positionClass": "absolute -left-[10%] top-[49%]"
+          }
+        ],
+        "anchorLink": {
+          "label": "Open Platform",
+          "href": "/products/open-platform"
+        }
+      }
+    },
+    {
+      "id": "goal-finder-main",
+      "type": "goal.finder",
+      "version": "1.0.0",
+      "enabled": true,
+      "props": {
+        "headingId": "goal-choices",
+        "title": {
+          "zh": "你想完成什么？",
+          "en": "What do you want to accomplish?"
+        },
+        "stepsLabel": {
+          "zh": "三步快速开始",
+          "en": "Three steps to start"
+        },
+        "defaultItemId": "xworkmate",
+        "items": [
+          {
+            "id": "xworkmate",
+            "goal": {
+              "zh": "用 AI 协同工作",
+              "en": "Collaborate with AI"
+            },
+            "name": "XWorkmate",
+            "role": {
+              "zh": "AI 协同工作台",
+              "en": "AI Collaboration Workspace"
+            },
+            "summary": {
+              "zh": "在一个工作空间内连接大模型、智能体、工具与项目上下文。",
+              "en": "Connect models, agents, tools, and project context in a single workspace."
+            },
+            "short": {
+              "zh": "在一个工作空间内连接大模型、智能体、工具与项目上下文。",
+              "en": "Connect models, agents, tools, and project context in a single workspace."
+            },
+            "platforms": "macOS · Windows · Linux · iOS · Android · Web",
+            "repo": "shipyard-products/xworkmate-app",
+            "license": "Apache-2.0",
+            "productHref": "/products/xworkmate",
+            "downloadHref": "/download?product=xworkmate",
+            "guideLabel": {
+              "zh": "查看 XWorkmate 指南",
+              "en": "Read XWorkmate Guide"
+            },
+            "downloadLabel": {
+              "zh": "下载客户端",
+              "en": "Download App"
+            },
+            "markSrc": "/marketing/xworkmate/brand-mark.png",
+            "icon": "robot",
+            "schemaType": "SoftwareApplication",
+            "applicationCategory": "BusinessApplication",
+            "steps": [
+              {
+                "title": { "zh": "下载客户端", "en": "Download the client" },
+                "caption": {
+                  "zh": "获取桌面或移动客户端",
+                  "en": "Get the desktop or mobile app"
+                }
+              },
+              {
+                "title": {
+                  "zh": "接入模型与工具",
+                  "en": "Connect models & tools"
+                },
+                "caption": {
+                  "zh": "连接常用模型 API 与本地工具",
+                  "en": "Link common model APIs and local tools"
+                }
+              },
+              {
+                "title": {
+                  "zh": "开始第一个任务",
+                  "en": "Start your first task"
+                },
+                "caption": {
+                  "zh": "在工作空间中执行并获得结果",
+                  "en": "Run it in the workspace and get results"
+                }
+              }
+            ]
+          },
+          {
+            "id": "xconnect",
+            "goal": {
+              "zh": "AI 加速",
+              "en": "AI Acceleration"
+            },
+            "name": "XConnect",
+            "role": {
+              "zh": "跨平台 AI 加速",
+              "en": "Cross-platform AI Acceleration"
+            },
+            "summary": {
+              "zh": "面向五大主流终端的开源 AI 加速客户端，支持线路选择与实时网络质量检测。",
+              "en": "Open-source cross-platform AI acceleration client with route selection and live network quality checks."
+            },
+            "short": {
+              "zh": "为常用 AI 服务选择合适的加速线路。",
+              "en": "Check and troubleshoot model access, network, and service reachability."
+            },
+            "platforms": "iOS · Android (Google Play) · Windows (Store) · macOS · Linux",
+            "repo": "shipyard-products/xconnect-app",
+            "license": "Apache-2.0",
+            "productHref": "/products/xconnect",
+            "downloadHref": "/download?product=xconnect",
+            "guideLabel": {
+              "zh": "查看 XConnect 指南",
+              "en": "Read XConnect Guide"
+            },
+            "downloadLabel": {
+              "zh": "前往下载页",
+              "en": "Open Downloads"
+            },
+            "markSrc": "/marketing/xconnect/brand-mark.png",
+            "icon": "tree",
+            "schemaType": "SoftwareApplication",
+            "applicationCategory": "NetworkingApplication",
+            "steps": [
+              {
+                "title": { "zh": "安装客户端", "en": "Install the client" },
+                "caption": {
+                  "zh": "选择对应平台的应用商店或安装包",
+                  "en": "Pick your store or installer"
+                }
+              },
+              {
+                "title": {
+                  "zh": "选择加速线路",
+                  "en": "Choose an acceleration route"
+                },
+                "caption": {
+                  "zh": "测量握手延迟、抖动与丢包",
+                  "en": "Measure handshake latency, jitter, loss"
+                }
+              },
+              {
+                "title": { "zh": "按提示修复", "en": "Follow the fixes" },
+                "caption": {
+                  "zh": "跟随引导保持 AI 响应稳定",
+                  "en": "Guided steps keep AI responses smooth"
+                }
+              }
+            ]
+          },
+          {
+            "id": "xconnect-zero",
+            "goal": {
+              "zh": "连接私有内网",
+              "en": "Connect Private Networks"
+            },
+            "name": "XConnect Zero",
+            "role": {
+              "zh": "私有内网互联",
+              "en": "Self-Hostable Zero-Trust Network"
+            },
+            "summary": {
+              "zh": "基于单二进制终端与 Linux 中继的私有零信任内网隧道，支持全链路私有化部署。",
+              "en": "Private zero-trust overlay tunnels built on a single-binary endpoint and a Linux relay, fully self-hostable."
+            },
+            "short": {
+              "zh": "在企业内网安全接入模型与工具，满足合规与数据边界要求。",
+              "en": "Reach models and tools inside your network securely, within compliance and data boundaries."
+            },
+            "platforms": "Linux · macOS · Docker (无 systemd) · Windows",
+            "repo": "shipyard-products/xconnect-one",
+            "license": "Apache-2.0",
+            "productHref": "/products/xconnect-zero",
+            "downloadHref": "/download?product=xconnect-zero",
+            "guideLabel": {
+              "zh": "查看 XConnect Zero 指南",
+              "en": "Read XConnect Zero Guide"
+            },
+            "downloadLabel": {
+              "zh": "下载终端",
+              "en": "Download Endpoint"
+            },
+            "markSrc": "/marketing/xconnect-zero/brand-mark.png",
+            "icon": "shield",
+            "schemaType": "SoftwareApplication",
+            "applicationCategory": "SecurityApplication",
+            "steps": [
+              {
+                "title": { "zh": "部署网关", "en": "Deploy a gateway" },
+                "caption": {
+                  "zh": "在自有 Linux 节点启动中继",
+                  "en": "Start the relay on your Linux node"
+                }
+              },
+              {
+                "title": { "zh": "终端准入", "en": "Enroll devices" },
+                "caption": {
+                  "zh": "运行 One 完成设备身份注册",
+                  "en": "Register identity with One"
+                }
+              },
+              {
+                "title": { "zh": "建立内网通道", "en": "Open the tunnel" },
+                "caption": {
+                  "zh": "最小权限接入私有资源",
+                  "en": "Least-privilege access to private resources"
+                }
+              }
+            ]
+          },
+          {
+            "id": "open-platform",
+            "goal": {
+              "zh": "自建整套平台",
+              "en": "Self-Host the Full Platform"
+            },
+            "name": "Open Platform",
+            "role": {
+              "zh": "自建开放平台",
+              "en": "Open Infrastructure & Governance"
+            },
+            "summary": {
+              "zh": "把开放 AI 工作台与零信任底座完整部署到自己的基础设施，整合 IaC、GitOps、Vault 与可观测性。",
+              "en": "Deploy the open AI workspace and zero-trust foundation on your own infrastructure with IaC, GitOps, Vault, and observability."
+            },
+            "short": {
+              "zh": "基于开放架构构建企业级 AI 工作平台，灵活扩展与集成。",
+              "en": "Build an enterprise AI workspace platform on an open architecture, extensible and integrable."
+            },
+            "platforms": "Kubernetes / K3s · Terraform / OpenTofu · Flux + Flagger · Vault",
+            "repo": "shipyard-platform/platform-ops-toolkit",
+            "license": "Open Source",
+            "productHref": "/products/open-platform",
+            "downloadHref": "/download?product=open-platform",
+            "guideLabel": {
+              "zh": "查看 Open Platform 指南",
+              "en": "Read Open Platform Guide"
+            },
+            "downloadLabel": {
+              "zh": "获取部署资源",
+              "en": "Get Deployment Resources"
+            },
+            "markSrc": "/marketing/open-platform-marks/brand-mark.png",
+            "icon": "cubes",
+            "schemaType": "SoftwareSourceCode",
+            "steps": [
+              {
+                "title": { "zh": "声明拓扑", "en": "Declare topology" },
+                "caption": {
+                  "zh": "用 IaC 与 GitOps 定义环境",
+                  "en": "Define environments with IaC and GitOps"
+                }
+              },
+              {
+                "title": {
+                  "zh": "接入身份与观测",
+                  "en": "Wire identity & telemetry"
+                },
+                "caption": {
+                  "zh": "配置 Vault 凭据与遥测告警",
+                  "en": "Set up Vault and alerting"
+                }
+              },
+              {
+                "title": {
+                  "zh": "渐进式发布",
+                  "en": "Release progressively"
+                },
+                "caption": {
+                  "zh": "金丝雀交付，指标门禁与回滚",
+                  "en": "Canary delivery with metric gates"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "architecture-main",
+      "type": "architecture.layers",
+      "version": "1.0.0",
+      "enabled": true,
+      "props": {
+        "sectionId": "architecture",
+        "title": {
+          "zh": "开放架构",
+          "en": "Open Architecture"
+        },
+        "desc": {
+          "zh": "模块化、可组合的四层架构，灵活连接模型、智能体、工具，并向上构建完整的平台。",
+          "en": "A modular, composable four-layer architecture that connects models, agents, and tools, and builds up to a complete platform."
+        },
+        "layers": [
+          {
+            "id": "model",
+            "icon": "rings",
+            "name": { "zh": "模型层", "en": "Model Layer" },
+            "desc": { "zh": "接入多种大模型", "en": "Connect diverse LLMs" }
+          },
+          {
+            "id": "agent",
+            "icon": "robot",
+            "name": { "zh": "智能体层", "en": "Agent Layer" },
+            "desc": { "zh": "编排与执行任务", "en": "Orchestrate & run tasks" }
+          },
+          {
+            "id": "tool",
+            "icon": "wrench",
+            "name": { "zh": "工具层", "en": "Tool Layer" },
+            "desc": {
+              "zh": "集成企业常用工具",
+              "en": "Integrate enterprise tools"
+            }
+          },
+          {
+            "id": "platform",
+            "icon": "cubes",
+            "name": { "zh": "平台层", "en": "Platform Layer" },
+            "desc": {
+              "zh": "开放、可扩展的 AI 工作平台",
+              "en": "Open, extensible AI platform"
+            },
+            "highlighted": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "product-catalog-main",
+      "type": "product.catalog",
+      "version": "1.0.0",
+      "enabled": true,
+      "props": {
+        "sectionId": "products",
+        "title": {
+          "zh": "三个核心产品与一套开源方案",
+          "en": "Open-Source Products & Quick Access"
+        },
+        "subtitle": {
+          "zh": "既可单独选用任一工具解决眼前问题，也可随团队成长组合成完整技术栈。",
+          "en": "Adopt any product on its own, or compose the full stack as your team grows."
+        },
+        "platformsKey": {
+          "zh": "支持环境",
+          "en": "Platforms"
+        },
+        "sourceKey": {
+          "zh": "开源仓库",
+          "en": "Source"
+        },
+        "emitJsonLd": true,
+        "jsonLdName": "XWork Technologies Products & Open Platform",
+        "items": [
+          {
+            "id": "xworkmate",
+            "goal": {
+              "zh": "用 AI 协同工作",
+              "en": "Collaborate with AI"
+            },
+            "name": "XWorkmate",
+            "role": {
+              "zh": "AI 协同工作台",
+              "en": "AI Collaboration Workspace"
+            },
+            "summary": {
+              "zh": "在一个工作空间内连接大模型、智能体、工具与项目上下文。",
+              "en": "Connect models, agents, tools, and project context in a single workspace."
+            },
+            "short": {
+              "zh": "在一个工作空间内连接大模型、智能体、工具与项目上下文。",
+              "en": "Connect models, agents, tools, and project context in a single workspace."
+            },
+            "platforms": "macOS · Windows · Linux · iOS · Android · Web",
+            "repo": "shipyard-products/xworkmate-app",
+            "license": "Apache-2.0",
+            "productHref": "/products/xworkmate",
+            "downloadHref": "/download?product=xworkmate",
+            "guideLabel": {
+              "zh": "查看 XWorkmate 指南",
+              "en": "Read XWorkmate Guide"
+            },
+            "downloadLabel": {
+              "zh": "下载客户端",
+              "en": "Download App"
+            },
+            "markSrc": "/marketing/xworkmate/brand-mark.png",
+            "icon": "robot",
+            "schemaType": "SoftwareApplication",
+            "applicationCategory": "BusinessApplication",
+            "steps": [
+              {
+                "title": { "zh": "下载客户端", "en": "Download the client" },
+                "caption": {
+                  "zh": "获取桌面或移动客户端",
+                  "en": "Get the desktop or mobile app"
+                }
+              },
+              {
+                "title": {
+                  "zh": "接入模型与工具",
+                  "en": "Connect models & tools"
+                },
+                "caption": {
+                  "zh": "连接常用模型 API 与本地工具",
+                  "en": "Link common model APIs and local tools"
+                }
+              },
+              {
+                "title": {
+                  "zh": "开始第一个任务",
+                  "en": "Start your first task"
+                },
+                "caption": {
+                  "zh": "在工作空间中执行并获得结果",
+                  "en": "Run it in the workspace and get results"
+                }
+              }
+            ]
+          },
+          {
+            "id": "xconnect",
+            "goal": {
+              "zh": "AI 加速",
+              "en": "AI Acceleration"
+            },
+            "name": "XConnect",
+            "role": {
+              "zh": "跨平台 AI 加速",
+              "en": "Cross-platform AI Acceleration"
+            },
+            "summary": {
+              "zh": "面向五大主流终端的开源 AI 加速客户端，支持线路选择与实时网络质量检测。",
+              "en": "Open-source cross-platform AI acceleration client with route selection and live network quality checks."
+            },
+            "short": {
+              "zh": "为常用 AI 服务选择合适的加速线路。",
+              "en": "Check and troubleshoot model access, network, and service reachability."
+            },
+            "platforms": "iOS · Android (Google Play) · Windows (Store) · macOS · Linux",
+            "repo": "shipyard-products/xconnect-app",
+            "license": "Apache-2.0",
+            "productHref": "/products/xconnect",
+            "downloadHref": "/download?product=xconnect",
+            "guideLabel": {
+              "zh": "查看 XConnect 指南",
+              "en": "Read XConnect Guide"
+            },
+            "downloadLabel": {
+              "zh": "前往下载页",
+              "en": "Open Downloads"
+            },
+            "markSrc": "/marketing/xconnect/brand-mark.png",
+            "icon": "tree",
+            "schemaType": "SoftwareApplication",
+            "applicationCategory": "NetworkingApplication",
+            "steps": [
+              {
+                "title": { "zh": "安装客户端", "en": "Install the client" },
+                "caption": {
+                  "zh": "选择对应平台的应用商店或安装包",
+                  "en": "Pick your store or installer"
+                }
+              },
+              {
+                "title": {
+                  "zh": "选择加速线路",
+                  "en": "Choose an acceleration route"
+                },
+                "caption": {
+                  "zh": "测量握手延迟、抖动与丢包",
+                  "en": "Measure handshake latency, jitter, loss"
+                }
+              },
+              {
+                "title": { "zh": "按提示修复", "en": "Follow the fixes" },
+                "caption": {
+                  "zh": "跟随引导保持 AI 响应稳定",
+                  "en": "Guided steps keep AI responses smooth"
+                }
+              }
+            ]
+          },
+          {
+            "id": "xconnect-zero",
+            "goal": {
+              "zh": "连接私有内网",
+              "en": "Connect Private Networks"
+            },
+            "name": "XConnect Zero",
+            "role": {
+              "zh": "私有内网互联",
+              "en": "Self-Hostable Zero-Trust Network"
+            },
+            "summary": {
+              "zh": "基于单二进制终端与 Linux 中继的私有零信任内网隧道，支持全链路私有化部署。",
+              "en": "Private zero-trust overlay tunnels built on a single-binary endpoint and a Linux relay, fully self-hostable."
+            },
+            "short": {
+              "zh": "在企业内网安全接入模型与工具，满足合规与数据边界要求。",
+              "en": "Reach models and tools inside your network securely, within compliance and data boundaries."
+            },
+            "platforms": "Linux · macOS · Docker (无 systemd) · Windows",
+            "repo": "shipyard-products/xconnect-one",
+            "license": "Apache-2.0",
+            "productHref": "/products/xconnect-zero",
+            "downloadHref": "/download?product=xconnect-zero",
+            "guideLabel": {
+              "zh": "查看 XConnect Zero 指南",
+              "en": "Read XConnect Zero Guide"
+            },
+            "downloadLabel": {
+              "zh": "下载终端",
+              "en": "Download Endpoint"
+            },
+            "markSrc": "/marketing/xconnect-zero/brand-mark.png",
+            "icon": "shield",
+            "schemaType": "SoftwareApplication",
+            "applicationCategory": "SecurityApplication",
+            "steps": [
+              {
+                "title": { "zh": "部署网关", "en": "Deploy a gateway" },
+                "caption": {
+                  "zh": "在自有 Linux 节点启动中继",
+                  "en": "Start the relay on your Linux node"
+                }
+              },
+              {
+                "title": { "zh": "终端准入", "en": "Enroll devices" },
+                "caption": {
+                  "zh": "运行 One 完成设备身份注册",
+                  "en": "Register identity with One"
+                }
+              },
+              {
+                "title": { "zh": "建立内网通道", "en": "Open the tunnel" },
+                "caption": {
+                  "zh": "最小权限接入私有资源",
+                  "en": "Least-privilege access to private resources"
+                }
+              }
+            ]
+          },
+          {
+            "id": "open-platform",
+            "goal": {
+              "zh": "自建整套平台",
+              "en": "Self-Host the Full Platform"
+            },
+            "name": "Open Platform",
+            "role": {
+              "zh": "自建开放平台",
+              "en": "Open Infrastructure & Governance"
+            },
+            "summary": {
+              "zh": "把开放 AI 工作台与零信任底座完整部署到自己的基础设施，整合 IaC、GitOps、Vault 与可观测性。",
+              "en": "Deploy the open AI workspace and zero-trust foundation on your own infrastructure with IaC, GitOps, Vault, and observability."
+            },
+            "short": {
+              "zh": "基于开放架构构建企业级 AI 工作平台，灵活扩展与集成。",
+              "en": "Build an enterprise AI workspace platform on an open architecture, extensible and integrable."
+            },
+            "platforms": "Kubernetes / K3s · Terraform / OpenTofu · Flux + Flagger · Vault",
+            "repo": "shipyard-platform/platform-ops-toolkit",
+            "license": "Open Source",
+            "productHref": "/products/open-platform",
+            "downloadHref": "/download?product=open-platform",
+            "guideLabel": {
+              "zh": "查看 Open Platform 指南",
+              "en": "Read Open Platform Guide"
+            },
+            "downloadLabel": {
+              "zh": "获取部署资源",
+              "en": "Get Deployment Resources"
+            },
+            "markSrc": "/marketing/open-platform-marks/brand-mark.png",
+            "icon": "cubes",
+            "schemaType": "SoftwareSourceCode",
+            "steps": [
+              {
+                "title": { "zh": "声明拓扑", "en": "Declare topology" },
+                "caption": {
+                  "zh": "用 IaC 与 GitOps 定义环境",
+                  "en": "Define environments with IaC and GitOps"
+                }
+              },
+              {
+                "title": {
+                  "zh": "接入身份与观测",
+                  "en": "Wire identity & telemetry"
+                },
+                "caption": {
+                  "zh": "配置 Vault 凭据与遥测告警",
+                  "en": "Set up Vault and alerting"
+                }
+              },
+              {
+                "title": {
+                  "zh": "渐进式发布",
+                  "en": "Release progressively"
+                },
+                "caption": {
+                  "zh": "金丝雀交付，指标门禁与回滚",
+                  "en": "Canary delivery with metric gates"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "verify-strip-main",
+      "type": "verify.strip",
+      "version": "1.0.0",
+      "enabled": true,
+      "props": {
+        "ariaLabel": {
+          "zh": "公司与合规信息",
+          "en": "Company & compliance"
+        },
+        "links": [
+          { "label": "XWork Technologies LLC", "href": "/about" },
+          {
+            "label": "github.com/shipyard-kit",
+            "href": "https://github.com/shipyard-kit",
+            "external": true
+          },
+          {
+            "label": "github.com/shipyard-products",
+            "href": "https://github.com/shipyard-products",
+            "external": true
+          },
+          {
+            "label": { "zh": "定价", "en": "Pricing" },
+            "href": "/prices"
+          },
+          {
+            "label": { "zh": "下载中心", "en": "Downloads" },
+            "href": "/download"
+          },
+          {
+            "label": { "zh": "电子书", "en": "Ebooks" },
+            "href": "/ebooks"
+          },
+          {
+            "label": "support@xworktech.com",
+            "href": "/contact"
+          }
+        ]
+      }
+    },
+    {
+      "id": "faq-main",
+      "type": "faq.hairline",
+      "version": "1.0.0",
+      "enabled": true,
+      "props": {
+        "headingId": "home-faq-title",
+        "title": {
+          "zh": "常见问题",
+          "en": "Frequently Asked Questions"
+        },
+        "emitJsonLd": true,
+        "items": [
+          {
+            "q": {
+              "zh": "我应该从哪一个产品开始体验？",
+              "en": "Which product should I start with?"
+            },
+            "a": {
+              "zh": "日常使用多模型与智能体处理工作任务，选择 XWorkmate；需要提升 AI 服务连接稳定性并排查网络质量，选择 XConnect；需要安全接入公司内网或私有算力，选择 XConnect Zero；需要在自有集群部署整套平台，查看 Open Platform。",
+              "en": "Start with XWorkmate for daily multi-model and agent workflows; XConnect for faster access to AI services; XConnect Zero for secure access to private networks; or Open Platform to self-host and govern the stack on your own infrastructure."
+            }
+          },
+          {
+            "q": {
+              "zh": "xworktech.com 是谁运营的？",
+              "en": "Who operates xworktech.com?"
+            },
+            "a": {
+              "zh": "xworktech.com 是 XWork Technologies LLC 的官方网站，提供全部公开产品说明、技术文档、定价与客户端下载。",
+              "en": "xworktech.com is the official website of XWork Technologies LLC, with all public product documentation, technical docs, pricing, and client downloads."
+            }
+          },
+          {
+            "q": {
+              "zh": "软件采用什么开源协议？可以完全私有化部署吗？",
+              "en": "Are the products open source, and can we self-host them?"
+            },
+            "a": {
+              "zh": "核心客户端与组件（xworkmate-app、xconnect-app、xconnect-one）均采用 Apache-2.0 许可证在 GitHub 公开，提供可校验的 Release 安装包，并可结合 Open Platform 在自有服务器或多云环境独立运行。",
+              "en": "Yes. Core repositories (xworkmate-app, xconnect-app, xconnect-one) are licensed under Apache-2.0 on GitHub with verifiable release artifacts, and can run fully self-hosted with Open Platform."
+            }
+          },
+          {
+            "q": {
+              "zh": "如何查看价格方案、隐私说明或申请删除账号？",
+              "en": "Where can I find pricing, privacy disclosures, or account deletion?"
+            },
+            "a": {
+              "zh": "客户端下载与基础体验免费开放，订阅及按量配额详见 /prices；隐私政策见 /privacy，服务条款见 /terms，网页端账号删除入口位于 /account-deletion。",
+              "en": "Client downloads and starter access are free via /download, with subscription tiers at /prices. Privacy disclosures live at /privacy, terms at /terms, and web account deletion at /account-deletion."
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
