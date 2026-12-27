@@ -29,7 +29,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      languages: {
+        "zh-CN": url,
+        en: `${BRAND_ORIGIN}/en/products/open-platform`,
+        "x-default": url,
+      },
+    },
     openGraph: {
       type: "website",
       url,

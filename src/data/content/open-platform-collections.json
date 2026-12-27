@@ -1,0 +1,640 @@
+{
+  "zh": {
+    "navLabel": "开源生态四大合集",
+    "sections": {
+      "topics": {
+        "nav": "开源专题",
+        "eyebrow": "开源专题",
+        "title": "开源工程专题",
+        "description": "围绕四大产品线提炼的核心开源工程专题，从自主部署、多云 IaC 到零信任与 AI 记忆架构，直达对应的文档与专栏入口。",
+        "unit": "个专题"
+      },
+      "columns": {
+        "nav": "技术专栏",
+        "eyebrow": "技术专栏",
+        "title": "七大开源技术专栏",
+        "description": "XWorkTech 工程博客的七个专栏，覆盖产品演进观察、身份安全、IaC 与 DevOps、可观测性、基础设施、数据与 AI 以及实战工作坊。",
+        "unit": "个专栏",
+        "cta": {
+          "label": "浏览全部博客专栏",
+          "href": "/blogs/"
+        }
+      },
+      "ebooks": {
+        "nav": "开源电子书",
+        "eyebrow": "开源电子书",
+        "title": "开源电子书合集",
+        "description": "15 本开源电子书、架构白皮书与工程实战手册，支持在线章节阅读与 SHA-256 校验的离线包下载。",
+        "unit": "本电子书",
+        "cta": {
+          "label": "浏览全部 15 本电子书",
+          "href": "/ebooks/"
+        }
+      },
+      "whitepapers": {
+        "nav": "白皮书与解决方案",
+        "eyebrow": "架构白皮书与解决方案",
+        "title": "架构白皮书与解决方案合集",
+        "description": "云中立 SaaS、多云平台工程、零信任互联与 AI 基础设施的架构白皮书，以及 Open Platform 解决方案合集的四组公开入口与开源实现仓库。",
+        "unit": "篇白皮书",
+        "solutionsUnit": "组解决方案",
+        "cta": {
+          "label": "进入文档中心",
+          "href": "/docs/"
+        },
+        "referenceCta": {
+          "label": "参考资料总览",
+          "href": "/docs/reference/overview/"
+        }
+      }
+    },
+    "labels": {
+      "readTopic": "进入专题",
+      "readColumn": "进入专栏",
+      "readBook": "在线阅读",
+      "readWhitepaper": "阅读白皮书",
+      "repo": "开源仓库",
+      "solutionsTitle": "解决方案合集",
+      "solutionsDescription": "按多云架构、部署与交付、数据迁移与容灾、安全与工程规范四组整理的公开方案入口。",
+      "whitepapersTitle": "核心架构白皮书"
+    },
+    "topics": [
+      {
+        "icon": "git-branch",
+        "title": "Open Platform 自主部署与 GitOps",
+        "description": "以 IaC 与 GitOps 管理自主部署环境，覆盖环境规划、交付流水线与部署验收。",
+        "href": "/blogs/02-iac-devops/",
+        "linkLabel": "IaC 与 DevOps 专栏",
+        "repo": {
+          "label": "shipyard-platform/orchestrator",
+          "href": "https://github.com/shipyard-platform/orchestrator"
+        }
+      },
+      {
+        "icon": "layers",
+        "title": "多云平台工程与 IaC",
+        "description": "基于四仓职责边界、工作流与 Vault 路径契约的多云平台架构、交付治理与迁移方法。",
+        "href": "/docs/reference/multi-cloud-platform-engineering-whitepaper/",
+        "linkLabel": "多云平台工程技术白皮书"
+      },
+      {
+        "icon": "shield-check",
+        "title": "零信任身份与 Vault 治理",
+        "description": "多云资源三档权限、IAM 与 Vault 安全集成、Shared CMDB 与无密钥 OIDC 接入实践。",
+        "href": "/docs/reference/multi-cloud-iam-vault-cmdb-security-whitepaper/",
+        "linkLabel": "IAM 与 Vault 安全集成白皮书"
+      },
+      {
+        "icon": "activity",
+        "title": "云原生可观测性体系",
+        "description": "指标、日志、链路追踪与 AI 时代 SaaS 可靠性实践，以及 K3s 基础与核心业务监控架构。",
+        "href": "/blogs/03-observability/",
+        "linkLabel": "可观测性专栏"
+      },
+      {
+        "icon": "brain",
+        "title": "AI Agent 工作空间与 QMD 记忆架构",
+        "description": "开源自主 AI Bot、云桌面与 QMD 三级记忆的全栈自建方案，以及 XWorkmate 智能体工作空间。",
+        "href": "/docs/reference/ai-bot-desktop-qmd-selfhost-whitepaper/",
+        "linkLabel": "AI Bot、云桌面与三级记忆白皮书"
+      },
+      {
+        "icon": "network",
+        "title": "XConnect Zero 零信任互联",
+        "description": "可私有化自建的零信任内网互联：控制面与数据面解耦、混合部署与全平台接入。",
+        "href": "/docs/reference/xconnect-zero-architecture-and-hybrid-deployment/",
+        "linkLabel": "XConnect Zero 目标架构与混合部署规范"
+      }
+    ],
+    "columns": [
+      {
+        "id": "00",
+        "title": "全局观察",
+        "description": "围绕 XWorkmate、XConnect、XConnect Zero 与 Open Platform 的产品演进、AI 工作方式与行业观察。",
+        "href": "/blogs/00-global/"
+      },
+      {
+        "id": "01",
+        "title": "身份与安全",
+        "description": "零信任身份认证、Vault 凭据治理与多云安全实践。",
+        "href": "/blogs/01-id-security/"
+      },
+      {
+        "id": "02",
+        "title": "IaC 与 DevOps",
+        "description": "Open Platform 自主部署、基础设施即代码、GitOps 与持续交付实践。",
+        "href": "/blogs/02-iac-devops/"
+      },
+      {
+        "id": "03",
+        "title": "可观测性",
+        "description": "指标、日志、链路追踪与 AI 时代 SaaS 可靠性实践。",
+        "href": "/blogs/03-observability/"
+      },
+      {
+        "id": "04",
+        "title": "基础设施与平台",
+        "description": "XConnect 跨平台加速、XConnect Zero 零信任互联与云中立平台工程。",
+        "href": "/blogs/04-infra-platform/"
+      },
+      {
+        "id": "05",
+        "title": "数据与 AI",
+        "description": "数据底座、多模型路由与智能体工作空间工程实践。",
+        "href": "/blogs/05-data-ai/"
+      },
+      {
+        "id": "06",
+        "title": "工作坊",
+        "description": "面向自主部署与云原生工程的实战工作坊。",
+        "href": "/blogs/06-workshops/"
+      }
+    ],
+    "ebookGroups": [
+      {
+        "title": "AI 工作空间与智能体实践",
+        "subtitle": "XWorkmate",
+        "books": [
+          {
+            "slug": "agent-skills-spec",
+            "title": "XWorkspace Agent Skills 工程规范 · 开放方案",
+            "version": "v0.3",
+            "description": "面向 XWorkspace 的 Agent Skills 工程规范与开放方案。",
+            "href": "/ebooks/agent-skills-spec/"
+          },
+          {
+            "slug": "illustrated-ai-agent-principles",
+            "title": "图解 AI Agent 原理系列",
+            "version": "v0.1.4",
+            "description": "以图解方式拆解 AI Agent 的核心原理。",
+            "href": "/ebooks/illustrated-ai-agent-principles/"
+          },
+          {
+            "slug": "agent-teams-9grid",
+            "title": "别再折腾 AI 工作台 · 9 宫格 AI 流水线合集",
+            "version": "v2026.12.25",
+            "description": "AgentTeams 9 场景合集，参考 9 宫格 AI 流水线搭建 AI 工作台。",
+            "href": "/ebooks/agent-teams-9grid/"
+          },
+          {
+            "slug": "ai-native",
+            "title": "AI-Native 超级个体 · 新时代游戏",
+            "version": "v0.9.6",
+            "description": "AI-Native 超级个体成长计划与方法论。",
+            "href": "/ebooks/ai-native/"
+          },
+          {
+            "slug": "design-patterns-ai",
+            "title": "图解经典设计模式 · 遇到 AI 时代",
+            "version": "v0.1",
+            "description": "以图解方式讲解经典设计模式及其在 AI 时代的应用。",
+            "href": "/ebooks/design-patterns-ai/"
+          }
+        ]
+      },
+      {
+        "title": "平台工程与云中立基础设施",
+        "subtitle": "Open Platform · XConnect · XConnect Zero",
+        "books": [
+          {
+            "slug": "it-history",
+            "title": "图解 IT 简史",
+            "version": "v4.9.1",
+            "description": "一张地图回顾 IT 六十年：从虚拟化、云计算、平台工程到 AI 时代基础设施。",
+            "href": "/ebooks/it-history/"
+          },
+          {
+            "slug": "platform-engineering",
+            "title": "图解平台工程 · 云中立实践",
+            "version": "v0.9.20",
+            "description": "从 Git 与 CI、IaC、交付引擎、身份安全到可观测与云中立的平台工程全景。",
+            "href": "/ebooks/platform-engineering/"
+          },
+          {
+            "slug": "data-infra",
+            "title": "趣谈数据基础设施 · AI 时代",
+            "version": "v5.1",
+            "description": "从 SQL、Kafka、pgvector 到 Transformer 与 Agent 的数据基础设施趣谈。",
+            "href": "/ebooks/data-infra/"
+          },
+          {
+            "slug": "cloud-neutral-saas",
+            "title": "云中立 SaaS 平台架构与演进 · 图文解决方案",
+            "version": "v2026.12.25",
+            "description": "云中立 SaaS 平台架构与演进的图文解决方案。",
+            "href": "/ebooks/cloud-neutral-saas/"
+          },
+          {
+            "slug": "devops-solutions",
+            "title": "DevOps 解决方案系列（IaC + GitOps 合集）",
+            "version": "v1.1",
+            "description": "收录 IaC DevOps 解决方案与 GitOps 渐进发布解决方案两册。",
+            "href": "/ebooks/devops-solutions/"
+          },
+          {
+            "slug": "indie-observer",
+            "title": "独立开发观察者计划：AI × 可观测 SaaS 首季",
+            "version": "v0.1-r5",
+            "description": "独立开发者视角下的 AI 与可观测 SaaS 实践首季。",
+            "href": "/ebooks/indie-observer/"
+          }
+        ]
+      },
+      {
+        "title": "独立开发与出海实战",
+        "subtitle": "Indie · Going Global",
+        "books": [
+          {
+            "slug": "chuhai-first-step",
+            "title": "出海第一步 · 一人公司合规全流程",
+            "version": "v1.3",
+            "description": "独立开发者出海与一人公司合规的全流程合集。",
+            "href": "/ebooks/chuhai-first-step/"
+          },
+          {
+            "slug": "ai-tools-overseas",
+            "title": "AI 工具出海通关 · 注册与订阅全流程",
+            "version": "v0.2.7",
+            "description": "海外 AI 工具的注册与订阅全流程指南。",
+            "href": "/ebooks/ai-tools-overseas/"
+          },
+          {
+            "slug": "cny-overseas-card-routes",
+            "title": "人民币 ⇄ 海外卡 · 三条路线攻略",
+            "version": "v1.2",
+            "description": "人民币与海外卡之间三条支付路线的实操攻略。",
+            "href": "/ebooks/cny-overseas-card-routes/"
+          },
+          {
+            "slug": "google-2026-70-tips",
+            "title": "Google 2026 年 70 条实用 AI 技巧与提示词",
+            "version": "v2026.12.25",
+            "description": "70 条实用 AI 技巧与提示词及配套图文方案。",
+            "href": "/ebooks/google-2026-70-tips/"
+          }
+        ]
+      }
+    ],
+    "whitepapers": [
+      {
+        "title": "云中立 SaaS 平台架构与演进白皮书",
+        "description": "以共享控制面、可组合产品模块和分级租户隔离支撑 XConnect、XConnect Zero 与 XWorkmate。",
+        "href": "/docs/reference/cloud-neutral-saas-architecture-whitepaper/"
+      },
+      {
+        "title": "多云平台工程技术白皮书",
+        "description": "基于四仓职责边界、工作流与 Vault 路径契约的多云平台架构、交付治理和迁移。",
+        "href": "/docs/reference/multi-cloud-platform-engineering-whitepaper/"
+      },
+      {
+        "title": "开源自主 AI Bot、云桌面与三级记忆全栈自建技术白皮书",
+        "description": "整合 AI Bot、AI 云桌面、QMD 任务看板与三级记忆、AI 聚合网关与零信任穿透网络的自建方案。",
+        "href": "/docs/reference/ai-bot-desktop-qmd-selfhost-whitepaper/"
+      },
+      {
+        "title": "Shipyard 下一版规划目标白皮书：Core + Edge、Fluxgate 与 REST/MCP",
+        "description": "云中立 Core + Edge 弹性分层、Fluxgate API 网关与 REST/MCP 双暴露的目标架构。",
+        "href": "/docs/reference/shipyard-next-core-edge-fluxgate-mcp-whitepaper/"
+      },
+      {
+        "title": "云中立架构评审指南 · 个人开发者版",
+        "description": "从真实案例提炼七维评审方法，帮助个人开发者决定保持现状、卸载负载或扩容。",
+        "href": "/docs/reference/cloud-neutral-well-architected-review/"
+      },
+      {
+        "title": "多云 IAM 与 Vault 安全集成及 Shared CMDB 技术规范白皮书",
+        "description": "面向资源与服务的 reader/operator/admin 权限合同、IaC/Vault 集成与 Shared CMDB。",
+        "href": "/docs/reference/multi-cloud-iam-vault-cmdb-security-whitepaper/"
+      },
+      {
+        "title": "K3s 基础与核心业务监控白皮书",
+        "description": "集群基础监控、入口探测、Caddy 和 PostgreSQL 的采集架构、标签、验收与生产复盘。",
+        "href": "/docs/reference/k3s-core-observability-whitepaper/"
+      },
+      {
+        "title": "XConnect VPS 与 Cloudflare 混合流量调度白皮书",
+        "description": "以 XConnect 为例，说明 VPS 入口、公开流量分流、Portal 兜底和 GitOps 交付。",
+        "href": "/docs/reference/xconnect-vps-cloudflare-hybrid-whitepaper/"
+      }
+    ]
+  },
+  "en": {
+    "navLabel": "Four open-source collections",
+    "sections": {
+      "topics": {
+        "nav": "Open-source topics",
+        "eyebrow": "Open-source topics",
+        "title": "Featured open-source engineering topics",
+        "description": "Core open-source engineering topics across the four product lines, from self-hosted deployment and multi-cloud IaC to zero trust and AI memory architecture, each linking to its docs or column.",
+        "unit": "topics"
+      },
+      "columns": {
+        "nav": "Tech columns",
+        "eyebrow": "Tech columns",
+        "title": "Seven open-source tech columns",
+        "description": "The seven columns of the XWorkTech engineering blog: product evolution and industry notes, identity and security, IaC and DevOps, observability, infrastructure, data and AI, and hands-on workshops.",
+        "unit": "columns",
+        "cta": {
+          "label": "Browse all blog columns",
+          "href": "/blogs/en/"
+        }
+      },
+      "ebooks": {
+        "nav": "Open-source e-books",
+        "eyebrow": "Open-source e-books",
+        "title": "Open-source e-book collection",
+        "description": "15 open-source e-books, architecture whitepapers, and engineering handbooks, available to read online chapter by chapter or download as SHA-256 verified offline packages.",
+        "unit": "e-books",
+        "cta": {
+          "label": "Browse all 15 e-books",
+          "href": "/ebooks/en/"
+        }
+      },
+      "whitepapers": {
+        "nav": "Whitepapers & solutions",
+        "eyebrow": "Architecture whitepapers & solutions",
+        "title": "Architecture whitepapers and solutions collection",
+        "description": "Architecture whitepapers on cloud-neutral SaaS, multi-cloud platform engineering, zero-trust connectivity, and AI infrastructure, plus the four public entry groups of the Open Platform solutions collection and its open-source repositories.",
+        "unit": "whitepapers",
+        "solutionsUnit": "solution groups",
+        "cta": {
+          "label": "Go to the documentation",
+          "href": "/docs/en/"
+        },
+        "referenceCta": {
+          "label": "Reference overview",
+          "href": "/docs/reference/overview/"
+        }
+      }
+    },
+    "labels": {
+      "readTopic": "Explore topic",
+      "readColumn": "Open column",
+      "readBook": "Read online",
+      "readWhitepaper": "Read whitepaper",
+      "repo": "Repository",
+      "solutionsTitle": "Solutions collection",
+      "solutionsDescription": "Public solution entry points organized into four groups: multi-cloud architecture, deployment and delivery, data migration and resilience, and security and engineering standards.",
+      "whitepapersTitle": "Core architecture whitepapers"
+    },
+    "topics": [
+      {
+        "icon": "git-branch",
+        "title": "Open Platform self-hosted deployment and GitOps",
+        "description": "Manage self-hosted environments with IaC and GitOps, covering environment planning, delivery pipelines, and deployment acceptance.",
+        "href": "/blogs/en/02-iac-devops/",
+        "linkLabel": "IaC & DevOps column",
+        "repo": {
+          "label": "shipyard-platform/orchestrator",
+          "href": "https://github.com/shipyard-platform/orchestrator"
+        }
+      },
+      {
+        "icon": "layers",
+        "title": "Multi-cloud platform engineering and IaC",
+        "description": "Multi-cloud platform architecture, delivery governance, and migration built on repository boundaries, workflows, and Vault path contracts.",
+        "href": "/docs/reference/multi-cloud-platform-engineering-whitepaper/",
+        "linkLabel": "Multi-Cloud Platform Engineering whitepaper"
+      },
+      {
+        "icon": "shield-check",
+        "title": "Zero-trust identity and Vault governance",
+        "description": "Three-tier permissions for multi-cloud resources, IAM and Vault security integration, Shared CMDB, and keyless OIDC bootstrap.",
+        "href": "/docs/reference/multi-cloud-iam-vault-cmdb-security-whitepaper/",
+        "linkLabel": "IAM and Vault security integration whitepaper"
+      },
+      {
+        "icon": "activity",
+        "title": "Cloud-native observability",
+        "description": "Metrics, logs, tracing, and SaaS reliability practices for the AI era, plus K3s baseline and core business monitoring architecture.",
+        "href": "/blogs/en/03-observability/",
+        "linkLabel": "Observability column"
+      },
+      {
+        "icon": "brain",
+        "title": "AI agent workspace and QMD memory architecture",
+        "description": "A fully self-hosted stack of open-source AI bots, cloud desktops, and QMD three-tier memory, together with the XWorkmate agent workspace.",
+        "href": "/docs/reference/ai-bot-desktop-qmd-selfhost-whitepaper/",
+        "linkLabel": "AI Bot, cloud desktop, and three-tier memory whitepaper"
+      },
+      {
+        "icon": "network",
+        "title": "XConnect Zero zero-trust connectivity",
+        "description": "Self-hostable zero-trust private networking: decoupled control and data planes, hybrid deployment, and cross-platform access.",
+        "href": "/docs/reference/xconnect-zero-architecture-and-hybrid-deployment/",
+        "linkLabel": "XConnect Zero target architecture and hybrid deployment"
+      }
+    ],
+    "columns": [
+      {
+        "id": "00",
+        "title": "Global Perspectives",
+        "description": "Product evolution, AI ways of working, and industry observations around XWorkmate, XConnect, XConnect Zero, and Open Platform.",
+        "href": "/blogs/en/00-global/"
+      },
+      {
+        "id": "01",
+        "title": "Identity & Security",
+        "description": "Zero-trust identity authentication, Vault credential governance, and multi-cloud security practices.",
+        "href": "/blogs/en/01-id-security/"
+      },
+      {
+        "id": "02",
+        "title": "IaC & DevOps",
+        "description": "Open Platform self-hosted deployment, infrastructure as code, GitOps, and continuous delivery practices.",
+        "href": "/blogs/en/02-iac-devops/"
+      },
+      {
+        "id": "03",
+        "title": "Observability",
+        "description": "Metrics, logs, distributed tracing, and SaaS reliability practices for the AI era.",
+        "href": "/blogs/en/03-observability/"
+      },
+      {
+        "id": "04",
+        "title": "Infrastructure & Platforms",
+        "description": "XConnect cross-platform acceleration, XConnect Zero zero-trust connectivity, and cloud-neutral platform engineering.",
+        "href": "/blogs/en/04-infra-platform/"
+      },
+      {
+        "id": "05",
+        "title": "Data & AI",
+        "description": "Data foundations, multi-model routing, and agent workspace engineering practices.",
+        "href": "/blogs/en/05-data-ai/"
+      },
+      {
+        "id": "06",
+        "title": "Workshops",
+        "description": "Hands-on workshops for self-hosted deployment and cloud-native engineering.",
+        "href": "/blogs/en/06-workshops/"
+      }
+    ],
+    "ebookGroups": [
+      {
+        "title": "AI workspace and agent practice",
+        "subtitle": "XWorkmate",
+        "books": [
+          {
+            "slug": "agent-skills-spec",
+            "title": "XWorkspace Agent Skills Engineering Specification · Open Solution",
+            "version": "v0.3",
+            "description": "The Agent Skills engineering specification and open solution for XWorkspace.",
+            "href": "/ebooks/agent-skills-spec/"
+          },
+          {
+            "slug": "illustrated-ai-agent-principles",
+            "title": "Illustrated AI Agent Principles Series",
+            "version": "v0.1.4",
+            "description": "An illustrated breakdown of the core principles behind AI agents.",
+            "href": "/ebooks/illustrated-ai-agent-principles/"
+          },
+          {
+            "slug": "agent-teams-9grid",
+            "title": "Stop Wrestling with AI Workbenches · 9-Grid AI Pipeline Collection",
+            "version": "v2026.12.25",
+            "description": "The AgentTeams nine-scenario collection for building an AI workbench around a 9-grid pipeline.",
+            "href": "/ebooks/agent-teams-9grid/"
+          },
+          {
+            "slug": "ai-native",
+            "title": "AI-Native Solo Builder · A New Era of Play",
+            "version": "v0.9.6",
+            "description": "A growth plan and methodology for the AI-native solo builder.",
+            "href": "/ebooks/ai-native/"
+          },
+          {
+            "slug": "design-patterns-ai",
+            "title": "Illustrated Classic Design Patterns · Meet the AI Era",
+            "version": "v0.1",
+            "description": "Classic design patterns, illustrated, and how they apply in the AI era.",
+            "href": "/ebooks/design-patterns-ai/"
+          }
+        ]
+      },
+      {
+        "title": "Platform engineering and cloud-neutral infrastructure",
+        "subtitle": "Open Platform · XConnect · XConnect Zero",
+        "books": [
+          {
+            "slug": "it-history",
+            "title": "Illustrated IT History",
+            "version": "v4.9.1",
+            "description": "Sixty years of IT on one map: from virtualization and cloud computing to platform engineering and AI-era infrastructure.",
+            "href": "/ebooks/it-history/"
+          },
+          {
+            "slug": "platform-engineering",
+            "title": "Illustrated Platform Engineering · Cloud-Neutral Practices",
+            "version": "v0.9.20",
+            "description": "A panorama of platform engineering, from Git and CI, IaC, and delivery engines to identity, observability, and cloud neutrality.",
+            "href": "/ebooks/platform-engineering/"
+          },
+          {
+            "slug": "data-infra",
+            "title": "A Casual Guide to Data Infrastructure · The AI Era",
+            "version": "v5.1",
+            "description": "A casual tour of data infrastructure, from SQL, Kafka, and pgvector to Transformers and agents.",
+            "href": "/ebooks/data-infra/"
+          },
+          {
+            "slug": "cloud-neutral-saas",
+            "title": "Cloud-Neutral SaaS Platform Architecture and Evolution · Illustrated Solution",
+            "version": "v2026.12.25",
+            "description": "An illustrated solution for cloud-neutral SaaS platform architecture and evolution.",
+            "href": "/ebooks/cloud-neutral-saas/"
+          },
+          {
+            "slug": "devops-solutions",
+            "title": "DevOps Solutions Series (IaC + GitOps Collection)",
+            "version": "v1.1",
+            "description": "Two volumes: the IaC DevOps solution and the GitOps progressive delivery solution.",
+            "href": "/ebooks/devops-solutions/"
+          },
+          {
+            "slug": "indie-observer",
+            "title": "Indie Developer Observer Program: AI × Observable SaaS, Season One",
+            "version": "v0.1-r5",
+            "description": "Season one of AI and observable SaaS practices from an indie developer's perspective.",
+            "href": "/ebooks/indie-observer/"
+          }
+        ]
+      },
+      {
+        "title": "Indie development and going global",
+        "subtitle": "Indie · Going Global",
+        "books": [
+          {
+            "slug": "chuhai-first-step",
+            "title": "First Step Going Global · Compliance Workflow for One-Person Companies",
+            "version": "v1.3",
+            "description": "The end-to-end compliance workflow for indie developers and one-person companies going global.",
+            "href": "/ebooks/chuhai-first-step/"
+          },
+          {
+            "slug": "ai-tools-overseas",
+            "title": "Getting Started with Overseas AI Tools · Registration and Subscription",
+            "version": "v0.2.7",
+            "description": "A complete guide to registering for and subscribing to overseas AI tools.",
+            "href": "/ebooks/ai-tools-overseas/"
+          },
+          {
+            "slug": "cny-overseas-card-routes",
+            "title": "CNY ⇄ Overseas Cards · Three Routes",
+            "version": "v1.2",
+            "description": "A practical guide to three payment routes between CNY and overseas cards.",
+            "href": "/ebooks/cny-overseas-card-routes/"
+          },
+          {
+            "slug": "google-2026-70-tips",
+            "title": "Google 2026: 70 Practical AI Tips and Prompts",
+            "version": "v2026.12.25",
+            "description": "Seventy practical AI tips and prompts with companion illustrated guides.",
+            "href": "/ebooks/google-2026-70-tips/"
+          }
+        ]
+      }
+    ],
+    "whitepapers": [
+      {
+        "title": "Cloud-Neutral SaaS Platform Architecture and Evolution Whitepaper",
+        "description": "A shared control plane, composable product modules, and tiered tenant isolation supporting XConnect, XConnect Zero, and XWorkmate.",
+        "href": "/docs/reference/cloud-neutral-saas-architecture-whitepaper/"
+      },
+      {
+        "title": "Multi-Cloud Platform Engineering Technical Whitepaper",
+        "description": "Multi-cloud platform architecture, delivery governance, and migration based on repository boundaries, workflows, and Vault path contracts.",
+        "href": "/docs/reference/multi-cloud-platform-engineering-whitepaper/"
+      },
+      {
+        "title": "Self-Hosted Open-Source AI Bot, Cloud Desktop, and Three-Tier Memory Whitepaper",
+        "description": "A self-hosted solution combining AI bots, AI cloud desktops, the QMD task board and three-tier memory, an AI aggregation gateway, and zero-trust networking.",
+        "href": "/docs/reference/ai-bot-desktop-qmd-selfhost-whitepaper/"
+      },
+      {
+        "title": "Shipyard Next-Generation Whitepaper: Core + Edge, Fluxgate, and REST/MCP",
+        "description": "Target architecture for cloud-neutral Core + Edge layering, the Fluxgate API gateway, and dual REST/MCP exposure.",
+        "href": "/docs/reference/shipyard-next-core-edge-fluxgate-mcp-whitepaper/"
+      },
+      {
+        "title": "Cloud-Neutral Well-Architected Review · Indie Developer Edition",
+        "description": "A seven-dimension review method distilled from real cases, helping indie developers decide whether to stay, offload, or scale.",
+        "href": "/docs/reference/cloud-neutral-well-architected-review/"
+      },
+      {
+        "title": "Multi-Cloud IAM and Vault Security Integration and Shared CMDB Whitepaper",
+        "description": "Reader/operator/admin permission contracts for resources and services, IaC/Vault integration, and Shared CMDB.",
+        "href": "/docs/reference/multi-cloud-iam-vault-cmdb-security-whitepaper/"
+      },
+      {
+        "title": "K3s Baseline and Core Business Monitoring Whitepaper",
+        "description": "Collection architecture, labels, acceptance, and production retrospectives for cluster monitoring, ingress probes, Caddy, and PostgreSQL.",
+        "href": "/docs/reference/k3s-core-observability-whitepaper/"
+      },
+      {
+        "title": "XConnect VPS and Cloudflare Hybrid Traffic Scheduling Whitepaper",
+        "description": "Using XConnect as the example: VPS ingress, public traffic splitting, Portal fallback, and GitOps delivery.",
+        "href": "/docs/reference/xconnect-vps-cloudflare-hybrid-whitepaper/"
+      }
+    ]
+  }
+}

@@ -157,7 +157,14 @@ const url = \`\${COMPANY_SITE_URL}/products/open-platform\`
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: url },
+  alternates: {
+    canonical: url,
+    languages: {
+      "zh-CN": url,
+      en: \`\${COMPANY_SITE_URL}/en/products/open-platform\`,
+      "x-default": url,
+    },
+  },
   openGraph: {
     type: "website",
     url,
