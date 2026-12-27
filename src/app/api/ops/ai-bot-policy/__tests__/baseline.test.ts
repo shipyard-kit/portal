@@ -11,11 +11,11 @@ vi.mock("@server/waf/auth", () => ({
 
 import { BASELINE_MANAGED_SITES } from "@/lib/seoHostPolicy";
 import {
-  GET,
   evaluateSiteBaseline,
   parseHtmlBaseline,
   parseRobotsBaseline,
-} from "@/app/api/ops/ai-bot-policy/baseline/route";
+} from "@/lib/aiBotPolicyBaseline";
+import { GET } from "@/app/api/ops/ai-bot-policy/baseline/route";
 
 describe("ai-bot-policy baseline parsers", () => {
   it("detects Cloudflare Managed robots.txt and flags missing Anthropic UAs", () => {

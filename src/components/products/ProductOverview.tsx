@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowRight, Layers } from "lucide-react";
 import BoundaryLink from "@/components/common/BoundaryLink";
 import MarketingNav from "@/components/marketing/MarketingNav";
+import { COMPANY_GITHUB_URL } from "@/lib/company";
 import XdsSiteFooter from "@/components/xds/XdsSiteFooter";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { publicDiscovery } from "@/data/content/public-discovery";
@@ -118,7 +119,12 @@ export default function ProductOverview() {
               <BoundaryLink href="/download" className={styles.primaryLink}>
                 {copy.downloadsCta[locale]}
               </BoundaryLink>
-              <BoundaryLink href="/github" className={styles.secondaryLink}>
+              <BoundaryLink
+                href={COMPANY_GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.secondaryLink}
+              >
                 GitHub
               </BoundaryLink>
             </div>

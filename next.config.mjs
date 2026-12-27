@@ -193,6 +193,41 @@ const nextConfig = {
     ];
   },
 
+  async redirects() {
+    return [
+      {
+        source: "/docs/ebooks",
+        destination: "/ebooks",
+        permanent: true,
+      },
+      {
+        source: "/panel/api",
+        destination: "/panel/connector",
+        permanent: false,
+      },
+      {
+        source: "/panel/ops/crawler-protection",
+        destination: "/panel/ops/ai-bot-policy",
+        permanent: false,
+      },
+      {
+        source: "/github",
+        destination: "https://github.com/shipyard-kit",
+        permanent: false,
+      },
+      {
+        source: "/services/openclaw",
+        destination: "/xworkmate",
+        permanent: false,
+      },
+      {
+        source: "/services/insight",
+        destination: "https://infra.svc.plus/",
+        permanent: false,
+      },
+    ];
+  },
+
   reactStrictMode: true,
   typedRoutes: false,
   serverExternalPackages: ["dd-trace"],
