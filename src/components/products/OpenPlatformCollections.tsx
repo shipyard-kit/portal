@@ -330,6 +330,26 @@ export default function OpenPlatformCollections({
           <div id="solutions" className={styles.solutions}>
             <h3 className={styles.subheading}>{labels.solutionsTitle}</h3>
             <p className={styles.lead}>{labels.solutionsDescription}</p>
+            {copy.featuredSolutions?.length ? (
+              <div
+                className={styles.featuredSolutions}
+                data-testid="open-platform-featured-solutions"
+              >
+                {copy.featuredSolutions.map((item) => (
+                  <article key={item.href} className={styles.featuredSolution}>
+                    <p className={styles.eyebrow}>
+                      {item.eyebrow ?? labels.featuredSolutionLabel}
+                    </p>
+                    <h4 className={styles.solutionTitle}>{item.title}</h4>
+                    <p className={styles.description}>{item.description}</p>
+                    <BoundaryLink href={item.href} className={styles.textLink}>
+                      {labels.readSolution}
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </BoundaryLink>
+                  </article>
+                ))}
+              </div>
+            ) : null}
             <div className={styles.solutionGrid}>
               {solutions.map((group) => (
                 <article key={group.title} className={styles.card}>

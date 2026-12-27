@@ -520,3 +520,24 @@
   background: var(--color-action);
   border-color: var(--color-action);
 }
+
+.featuredSolutions {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 24px;
+}
+
+.featuredSolution {
+  border: 1px solid var(--op-primary);
+  border-radius: 16px;
+  padding: 24px;
+  background: var(--op-muted-bg);
+}
+
+.featuredSolution .eyebrow {
+  margin: 0 0 8px;
+}
+
+.featuredSolution .description {
+  margin: 10px 0 16px;
+}
