@@ -2,20 +2,78 @@ import { createFeatureFlag } from '@lib/featureFlags'
 import { isUserCenterFeatureEnabled, resolveRuntimeEnvironment } from '@lib/featureToggles'
 
 import { builtinExtensions } from './builtin'
+import {
+  buildSidebarSections,
+  mergeSidebarSectionDefinitions,
+  resolveSidebarFooterAction,
+  resolveSidebarSections,
+} from './sidebar'
 import type {
   DashboardExtension,
   ExtensionRegistry,
+  FeatureToggleBinding,
   RegisteredExtension,
   RegisteredRoute,
-  SidebarItem,
-  SidebarSection,
+  RegisteredSidebarFooterAction,
+  RegisteredSidebarItemContribution,
+  SidebarResolutionContext,
 } from './types'
+
+const TRUTHY_ENV_VALUES = new Set(['1', 'true', 'yes', 'on', 'enable', 'enabled'])
+const FALSY_ENV_VALUES = new Set(['0', 'false', 'no', 'off', 'disable', 'disabled'])
 
 let registryCache: ExtensionRegistry | undefined
 
+function readEnvOverride(envVar: string | undefined): boolean | undefined {
+  if (!envVar || typeof process === 'undefined') {
+    return undefined
+  }
+  const raw = (process.env as Record<string, string | undefined>)[envVar]
+  if (raw === undefined) {
+    return undefined
+  }
+  const normalized = raw.trim().toLowerCase()
+  if (TRUTHY_ENV_VALUES.has(normalized)) {
+    return true
+  }
+  if (FALSY_ENV_VALUES.has(normalized)) {
+    return false
+  }
+  return undefined
+}
+
+export function evaluateFeatureToggle(
+  binding: FeatureToggleBinding,
+  fallbackEnvVar?: string,
+): boolean {
+  const override = readEnvOverride(binding.envVar ?? fallbackEnvVar)
+  if (override !== undefined) {
+    return override
+  }
+  return isUserCenterFeatureEnabled(
+    binding.category,
+    binding.feature,
+    resolveRuntimeEnvironment(),
+  )
+}
+
+function evaluateEnabledState(
+  parentEnabled: boolean,
+  featureFlag?: { envVar?: string; enabled: boolean },
+  featureToggle?: FeatureToggleBinding,
+): boolean {
+  if (!parentEnabled) {
+    return false
+  }
+  if (featureToggle) {
+    return evaluateFeatureToggle(featureToggle, featureFlag?.envVar)
+  }
+  return featureFlag ? featureFlag.enabled : true
+}
+
 function instantiateExtension(definition: DashboardExtension): RegisteredExtension {
   const extensionFlag = definition.featureFlag ? createFeatureFlag(definition.featureFlag) : undefined
-  const extensionEnabled = extensionFlag ? extensionFlag.enabled : true
+  const extensionEnabled = evaluateEnabledState(true, extensionFlag, definition.featureToggle)
 
   const registered: RegisteredExtension = {
     ...definition,
@@ -26,21 +84,7 @@ function instantiateExtension(definition: DashboardExtension): RegisteredExtensi
 
   registered.routes = definition.routes.map((route) => {
     const routeFlag = route.featureFlag ? createFeatureFlag(route.featureFlag) : undefined
-    let routeEnabled = extensionEnabled && (routeFlag ? routeFlag.enabled : true)
-
-    // AI Aggregator 作为非 stable 的开发中特性，在 PROD 用户中心对注册用户默认不开放，在 UAT 环境全面开放
-    if (route.id === 'ai-aggregator' || route.featureFlag?.id === 'user-center.ai_aggregator') {
-      const runtimeEnv = resolveRuntimeEnvironment()
-      const allowedByToggle = isUserCenterFeatureEnabled('xconnect', 'ai_aggregator', runtimeEnv)
-      const explicitEnv = process.env.NEXT_PUBLIC_FEATURE_AI_AGGREGATOR
-      if (explicitEnv === '1' || explicitEnv === 'true') {
-        routeEnabled = true
-      } else if (explicitEnv === '0' || explicitEnv === 'false') {
-        routeEnabled = false
-      } else {
-        routeEnabled = allowedByToggle
-      }
-    }
+    const routeEnabled = evaluateEnabledState(extensionEnabled, routeFlag, route.featureToggle)
 
     const registeredRoute: RegisteredRoute = {
       ...route,
@@ -56,70 +100,74 @@ function instantiateExtension(definition: DashboardExtension): RegisteredExtensi
   return registered
 }
 
-function buildSidebar(routes: RegisteredRoute[]): SidebarSection[] {
-  const sectionMap = new Map<string, SidebarSection>()
+function instantiateSidebarItems(
+  extensions: readonly RegisteredExtension[],
+): RegisteredSidebarItemContribution[] {
+  const items: RegisteredSidebarItemContribution[] = []
 
-  routes.forEach((route) => {
-    if (!route.sidebar || route.sidebar.hidden) {
-      return
+  for (const extension of extensions) {
+    for (const item of extension.sidebarItems ?? []) {
+      const itemFlag = item.featureFlag ? createFeatureFlag(item.featureFlag) : undefined
+      const enabled = evaluateEnabledState(extension.enabled, itemFlag, item.featureToggle)
+
+      items.push({
+        ...item,
+        extensionId: extension.id,
+        extensionEnabled: extension.enabled,
+        enabled,
+        featureFlag: itemFlag,
+      })
     }
+  }
 
-    const { section, order } = route.sidebar
-    const sectionId = section
-    let entry = sectionMap.get(sectionId)
-    if (!entry) {
-      entry = { id: sectionId, title: section, order, items: [] }
-      sectionMap.set(sectionId, entry)
-    }
-
-    const item: SidebarItem = {
-      route,
-      disabled: !route.enabled,
-    }
-
-    entry.items.push(item)
-  })
-
-  const sortedSections = Array.from(sectionMap.values()).sort((a, b) => {
-    const orderA = a.order ?? Number.MAX_SAFE_INTEGER
-    const orderB = b.order ?? Number.MAX_SAFE_INTEGER
-    if (orderA !== orderB) {
-      return orderA - orderB
-    }
-    return a.title.localeCompare(b.title, 'zh-CN')
-  })
-
-  sortedSections.forEach((section) => {
-    section.items.sort((a, b) => {
-      const orderA = a.route.sidebar?.order ?? Number.MAX_SAFE_INTEGER
-      const orderB = b.route.sidebar?.order ?? Number.MAX_SAFE_INTEGER
-      if (orderA !== orderB) {
-        return orderA - orderB
-      }
-      return a.route.label.localeCompare(b.route.label, 'zh-CN')
-    })
-  })
-
-  return sortedSections
+  return items
 }
 
-function createRegistry(): ExtensionRegistry {
-  const extensions = builtinExtensions.map(instantiateExtension)
+function instantiateFooterActions(
+  extensions: readonly RegisteredExtension[],
+): RegisteredSidebarFooterAction[] {
+  const actions: RegisteredSidebarFooterAction[] = []
+
+  for (const extension of extensions) {
+    for (const action of extension.sidebarFooterActions ?? []) {
+      actions.push({
+        ...action,
+        extensionId: extension.id,
+        extensionEnabled: extension.enabled,
+      })
+    }
+  }
+
+  return actions
+}
+
+export function createExtensionRegistry(
+  definitions: readonly DashboardExtension[],
+): ExtensionRegistry {
+  const extensions = definitions.map(instantiateExtension)
   const routes = extensions.flatMap((extension) => extension.routes)
   const routeMap = new Map<string, RegisteredRoute>()
 
-  routes.forEach((route) => {
+  for (const route of routes) {
     if (!routeMap.has(route.path)) {
       routeMap.set(route.path, route)
     }
-  })
+  }
 
-  const sidebar = buildSidebar(routes)
+  const sidebarSections = mergeSidebarSectionDefinitions(
+    extensions.flatMap((extension) => extension.sidebarSections ?? []),
+  )
+  const sidebarItems = instantiateSidebarItems(extensions)
+  const footerActions = instantiateFooterActions(extensions)
+  const sidebar = buildSidebarSections(routes, sidebarSections)
 
-  return {
+  const registry: ExtensionRegistry = {
     extensions,
     routes,
     sidebar,
+    sidebarSections,
+    sidebarItems,
+    footerActions,
     getRoute: (path: string) => routeMap.get(path),
     resolveComponent: async (path: string) => {
       const route = routeMap.get(path)
@@ -132,12 +180,18 @@ function createRegistry(): ExtensionRegistry {
       const loadedModule = await route.loader()
       return loadedModule.default
     },
+    resolveSidebar: (context: SidebarResolutionContext) =>
+      resolveSidebarSections(registry, context),
+    resolveFooterAction: (context: SidebarResolutionContext) =>
+      resolveSidebarFooterAction(registry, context),
   }
+
+  return registry
 }
 
 export function getExtensionRegistry(): ExtensionRegistry {
   if (!registryCache) {
-    registryCache = createRegistry()
+    registryCache = createExtensionRegistry(builtinExtensions)
   }
   return registryCache
 }

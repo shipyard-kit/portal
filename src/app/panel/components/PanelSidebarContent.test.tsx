@@ -1,7 +1,8 @@
 import type { ImgHTMLAttributes } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { PanelSidebarContent } from "./PanelSidebarContent";
+import { resetExtensionRegistryCache } from "@extensions/loader";
 
 const state = vi.hoisted(() => ({
   language: "zh",
@@ -399,5 +400,153 @@ describe("Host-aware sidebar branding and filtering", () => {
       "xds-is-active",
     );
     window.history.replaceState({}, "", "/");
+  });
+
+  it("renders exact section order for admin on console.svc.plus and expands collapsible infra section", () => {
+    state.host = "console.svc.plus";
+    state.pathname = "/panel";
+    state.language = "zh";
+    state.user = { role: "admin", groups: [], permissions: ["*"] };
+
+    render(<PanelSidebarContent />);
+
+    const nav = screen.getByRole("navigation");
+    const sectionLabels = Array.from(nav.querySelectorAll(".xds-nav-label")).map(
+      (el) => el.textContent,
+    );
+    expect(sectionLabels).toEqual([
+      "工作空间",
+      "运营与管理",
+      "生产力工具",
+      "账户与权限",
+      "平台运维",
+      "偏好设置",
+    ]);
+
+    const toggle = within(nav).getByRole("button", { name: "用户高级配置选型" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(within(nav).queryByRole("link", { name: "部署管理" })).not.toBeInTheDocument();
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(within(nav).getByRole("link", { name: "部署管理" })).toHaveAttribute(
+      "href",
+      "/panel/deployments",
+    );
+    expect(within(nav).getByRole("link", { name: "资源列表" })).toHaveAttribute(
+      "href",
+      "/panel/resources",
+    );
+    expect(within(nav).getByRole("link", { name: "接口密钥" })).toHaveAttribute(
+      "href",
+      "/panel/api-keys",
+    );
+    expect(within(nav).getByRole("link", { name: "可观测性" })).toHaveAttribute(
+      "href",
+      "/panel/observability",
+    );
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(within(nav).queryByRole("link", { name: "部署管理" })).not.toBeInTheDocument();
+  });
+
+  it("applies exact activeMatch for dashboard and hides subscription sub-tree when collapsed", () => {
+    state.host = "console.svc.plus";
+    state.pathname = "/panel/finops";
+    state.user = { role: "user", groups: [], permissions: [] };
+
+    const view = render(<PanelSidebarContent />);
+    expect(screen.getByRole("link", { name: "总览" })).not.toHaveClass(
+      "xds-is-active",
+    );
+    expect(screen.getByRole("link", { name: "FinOps" })).toHaveClass(
+      "xds-is-active",
+    );
+    expect(screen.getByRole("link", { name: "选择套餐" })).toBeInTheDocument();
+
+    view.rerender(<PanelSidebarContent collapsed />);
+    expect(screen.queryByRole("link", { name: "选择套餐" })).not.toBeInTheDocument();
+  });
+
+  it("supports ?view=records alias and xconnect:subscription-section-change sync event", () => {
+    state.host = "xconnect.svc.plus";
+    state.pathname = "/panel/subscription";
+    state.user = { role: "user", groups: [], permissions: [] };
+    window.history.replaceState({}, "", "/panel/subscription?view=records");
+
+    render(<PanelSidebarContent />);
+    expect(screen.getByRole("link", { name: "订阅记录" })).toHaveClass(
+      "xds-is-active",
+    );
+
+    window.history.replaceState({}, "", "/panel/subscription?section=manage");
+    act(() => {
+      window.dispatchEvent(new Event("xconnect:subscription-section-change"));
+    });
+    expect(screen.getByRole("link", { name: "退款与取消" })).toHaveClass(
+      "xds-is-active",
+    );
+    expect(screen.getByRole("link", { name: "订阅记录" })).not.toHaveClass(
+      "xds-is-active",
+    );
+    window.history.replaceState({}, "", "/");
+  });
+
+  it("renders disabled vs enabled states for ldp, xconnectZero, and guest public links", () => {
+    state.host = "console.svc.plus";
+    state.pathname = "/panel";
+    state.user = { role: "user", groups: [], permissions: [] };
+    const view = render(<PanelSidebarContent />);
+
+    expect(screen.getByText("身份平面").closest("[aria-disabled='true']")).not.toBeNull();
+    // xconnectZero grants access to role "user" (OR semantics with permissions)
+    expect(screen.getByRole("link", { name: "XConnect Zero" })).toHaveAttribute(
+      "href",
+      "/panel/xconnect-zero",
+    );
+
+    state.user = null;
+    view.rerender(<PanelSidebarContent />);
+    expect(screen.getByRole("link", { name: "Cloud hub 产品页" })).toHaveAttribute(
+      "href",
+      "/products/cloud-hub",
+    );
+    expect(screen.getByText("总览").closest("[aria-disabled='true']")).not.toBeNull();
+    expect(screen.queryByRole("link", { name: "XConnect Zero" })).not.toBeInTheDocument();
+
+    process.env.NEXT_PUBLIC_FEATURE_LDP_MODULE = "1";
+    resetExtensionRegistryCache();
+    state.user = { role: "user", groups: [], permissions: [] };
+    view.rerender(<PanelSidebarContent />);
+    expect(screen.getByRole("link", { name: "身份平面" })).toHaveAttribute(
+      "href",
+      "/panel/ldp",
+    );
+    delete process.env.NEXT_PUBLIC_FEATURE_LDP_MODULE;
+    resetExtensionRegistryCache();
+  });
+
+  it.each([
+    { host: "xconnect-zero.svc.plus", brand: "XConnect Zero" },
+    { host: "openplatform.svc.plus", brand: "Open Platform" },
+  ])("renders $brand branding and unrestricted nav on $host", ({ host, brand }) => {
+    state.host = host;
+    state.pathname = "/panel";
+    state.user = { role: "admin", groups: [], permissions: ["*"] };
+
+    render(<PanelSidebarContent />);
+    const brandHeader = document.querySelector(".xds-sidebar-brand") as HTMLElement;
+    expect(within(brandHeader).getByText(brand)).toBeInTheDocument();
+    const nav = screen.getByRole("navigation");
+    expect(within(nav).getByRole("link", { name: "Gateway 分组" })).toHaveAttribute(
+      "href",
+      "/panel/gateway",
+    );
+    const footer = document.querySelector(".xds-sidebar-foot") as HTMLElement;
+    expect(within(footer).getByRole("link", { name: "账号处置台" })).toHaveAttribute(
+      "href",
+      "/panel/ops/accounts",
+    );
   });
 });

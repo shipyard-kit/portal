@@ -5,62 +5,20 @@ import Link from "next/link";
 import BoundaryLink from "@/components/common/BoundaryLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState, type ComponentType } from "react";
+import { ChevronDown } from "lucide-react";
 
-import {
-  Activity,
-  ChevronDown,
-  CreditCard,
-  History,
-  LayoutGrid,
-  Package,
-  Server,
-  Settings2,
-  ShieldAlert,
-  UserCircle2,
-  type LucideIcon,
-} from "lucide-react";
 import { XWorkLogoMark } from "@/components/icons/brand";
-import {
-  isSidebarItemAllowed,
-  resolveSurfaceManifest,
-} from "@/config/surface-manifests";
+import { resolveSurfaceManifest } from "@/config/surface-manifests";
 import { usePublicNavigation } from "@/lib/use-public-navigation";
-
 import { getExtensionRegistry } from "@extensions/loader";
+import { isSidebarItemActive, resolveSubNavActiveKey } from "@extensions/sidebar";
+import type { ResolvedSidebarItem, ResolvedSidebarSection } from "@extensions/types";
 import { useLanguage } from "@i18n/LanguageProvider";
 import { translations } from "@i18n/translations";
-import { resolveAccess } from "@lib/accessControl";
 import { cn } from "@lib/utils";
 import { useUserStore } from "@lib/userStore";
-import operationsContent from "@/data/content/operations.json";
 
-const registry = getExtensionRegistry();
 const PlaceholderIcon: ComponentType<{ className?: string }> = () => null;
-
-interface NavItem {
-  id?: string;
-  href: string;
-  label: string;
-  description: string;
-  Icon: ComponentType<{ className?: string }> | LucideIcon;
-  disabled: boolean;
-}
-
-interface NavSection {
-  id: string;
-  title: string;
-  items: NavItem[];
-}
-
-function isActive(pathname: string, href: string) {
-  if (href === "/panel" || href === "/panel/operations") {
-    return pathname === "/panel";
-  }
-  if (href === "/panel/ops") {
-    return pathname === "/panel/ops";
-  }
-  return pathname.startsWith(href);
-}
 
 export interface PanelSidebarContentProps {
   onNavigate?: () => void;
@@ -68,36 +26,11 @@ export interface PanelSidebarContentProps {
 }
 
 /**
- * /panel 左侧导航 —— 结构由扩展注册表驱动（section/order/guard/featureFlag
- * 全部来自 modules/extensions/builtin/*），这里只负责渲染。视觉迁移自
- * design-system/02-user-center.html：单行 nav-item（图标 + 标签，描述文字
- * 收进 title 提示），.xds-nav-* 系列类见 app/xds.css 的 Console shell 分区。
+ * Pure kernel-driven renderer for the /panel left sidebar.
+ * All sections, items, labels, icons, ordering, RBAC guards, sub-trees,
+ * collapsible defaults, and footer CTAs are declared by registered plugins
+ * and resolved through the extension kernel.
  */
-const SUBSCRIPTION_SECTIONS = [
-  { key: "overview", href: "/panel/subscription", Icon: LayoutGrid, zh: "我的订阅", en: "My subscription" },
-  { key: "plans", href: "/panel/subscription?section=plans", Icon: Package, zh: "选择套餐", en: "Choose a plan" },
-  { key: "usage", href: "/panel/subscription?section=usage", Icon: Activity, zh: "用量明细", en: "Usage detail" },
-  { key: "records", href: "/panel/subscription?section=records", Icon: History, zh: "订阅记录", en: "Records" },
-  { key: "manage", href: "/panel/subscription?section=manage", Icon: ShieldAlert, zh: "退款与取消", en: "Refunds & cancel" },
-] as const;
-
-const SUBSCRIPTION_SECTION_EVENT = "xconnect:subscription-section-change";
-
-function readSubscriptionSection(): string {
-  if (typeof window === "undefined") {
-    return "overview";
-  }
-  const params = new URLSearchParams(window.location.search);
-  const raw = params.get("section");
-  if (raw && SUBSCRIPTION_SECTIONS.some((s) => s.key === raw)) {
-    return raw;
-  }
-  if (params.get("view") === "records") {
-    return "records";
-  }
-  return "overview";
-}
-
 export function PanelSidebarContent({
   onNavigate,
   collapsed = false,
@@ -107,135 +40,104 @@ export function PanelSidebarContent({
   const { host } = usePublicNavigation();
   const surfaceManifest = useMemo(() => resolveSurfaceManifest(host), [host]);
   const user = useUserStore((state) => state.user);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [subscriptionSection, setSubscriptionSection] = useState<string>("overview");
+  const registry = getExtensionRegistry();
+  const copy = translations[language].userCenter;
+
+  const sections = useMemo<ResolvedSidebarSection[]>(
+    () =>
+      registry.resolveSidebar({
+        user,
+        surfaceManifest,
+        language,
+      }),
+    [language, registry, surfaceManifest, user],
+  );
+
+  const footerAction = useMemo(
+    () =>
+      registry.resolveFooterAction({
+        user,
+        surfaceManifest,
+        language,
+      }),
+    [language, registry, surfaceManifest, user],
+  );
+
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
+  const [subNavKeys, setSubNavKeys] = useState<Record<string, string>>({});
+
+  const subNavItems = useMemo(() => {
+    const items: Array<{ key: string; item: ResolvedSidebarItem }> = [];
+    for (const section of sections) {
+      for (const item of section.items) {
+        if (item.subNav) {
+          items.push({ key: item.id ?? item.href, item });
+        }
+      }
+    }
+    return items;
+  }, [sections]);
 
   useEffect(() => {
-    const sync = () => setSubscriptionSection(readSubscriptionSection());
-    sync();
-    window.addEventListener("popstate", sync);
-    window.addEventListener(SUBSCRIPTION_SECTION_EVENT, sync);
-    return () => {
-      window.removeEventListener("popstate", sync);
-      window.removeEventListener(SUBSCRIPTION_SECTION_EVENT, sync);
-    };
-  }, [pathname]);
-  const copy = translations[language].userCenter;
-  const operationsCopy: Record<string, string> = operationsContent[language].ui;
-  const operationsLabels: Record<string, string> = {
-    platformOperations: operationsCopy.menuOverview,
-    platformOperationsReleases: operationsCopy.menuReleases,
-    platformOperationsEnvironments: operationsCopy.menuEnvironments,
-    platformOperationsAudit: operationsCopy.menuAudit,
-    platformOperationsVault: operationsCopy.menuVault,
-  };
+    if (subNavItems.length === 0) {
+      return;
+    }
 
-  const navSections = useMemo<NavSection[]>(() => {
-    return registry.sidebar
-      .map((section) => {
-        const items = section.items
-          .map((item) => {
-            const { route } = item;
-            if (!isSidebarItemAllowed(surfaceManifest, route.id)) {
-              return null;
-            }
-            const guardResult = route.guard
-              ? resolveAccess(user, route.guard)
-              : { allowed: true };
-            const requiresRole = Boolean(route.guard?.roles?.length);
-            if (requiresRole && !guardResult.allowed) {
-              return null;
-            }
-
-            const disabledByGuard = !requiresRole && !guardResult.allowed;
-            const disabled = item.disabled || disabledByGuard;
-
-            const Icon = route.icon ?? PlaceholderIcon;
-
-            return {
-              id: route.id,
-              href: route.path,
-              label: route.label,
-              description: route.description ?? "",
-              Icon,
-              disabled,
-            };
-          })
-          .filter((value) => Boolean(value)) as NavItem[];
-
-        if (
-          isSidebarItemAllowed(surfaceManifest, "gateway") &&
-          section.id === "admin" &&
-          resolveAccess(user, {
-            requireLogin: true,
-            roles: ["admin", "operator"],
-          }).allowed
-        ) {
-          const gatewayItem: NavItem = {
-            id: "gateway",
-            href: "/panel/gateway",
-            label: language === "zh" ? "Gateway 分组" : "Gateway Groups",
-            description:
-              language === "zh"
-                ? "查看与管理 XConnect Gateway 网关节点分组"
-                : "Inspect and manage XConnect Gateway groups",
-            Icon: Server,
-            disabled: false,
-          };
-          const agentsIndex = items.findIndex((item) => item.id === "agents");
-          if (agentsIndex >= 0) {
-            items.splice(agentsIndex + 1, 0, gatewayItem);
-          } else {
-            items.unshift(gatewayItem);
+    const syncAll = () => {
+      const search = typeof window !== "undefined" ? window.location.search : "";
+      setSubNavKeys((prev) => {
+        let changed = false;
+        const next: Record<string, string> = { ...prev };
+        for (const { key, item } of subNavItems) {
+          const resolved = resolveSubNavActiveKey(item.subNav!, search);
+          if (next[key] !== resolved) {
+            next[key] = resolved;
+            changed = true;
           }
         }
+        return changed ? next : prev;
+      });
+    };
 
-        if (items.length === 0) {
-          return null;
-        }
+    syncAll();
 
-        return {
-          id: section.id,
-          title: section.title,
-          items,
-        };
-      })
-      .filter((value) => Boolean(value)) as NavSection[];
-  }, [language, surfaceManifest, user]);
+    const syncEvents = new Set<string>();
+    for (const { item } of subNavItems) {
+      if (item.subNav?.syncEvent) {
+        syncEvents.add(item.subNav.syncEvent);
+      }
+    }
 
-  const primarySections = navSections.filter(
-    (section) => section.id !== "infra",
-  );
-  const resourceSections = navSections.filter(
-    (section) => section.id === "infra",
-  );
-  const advancedLabel =
-    language === "zh" ? "用户高级配置选型" : "Advanced configuration";
-  const advancedDescription =
-    language === "zh"
-      ? "部署、资源、密钥与可观测性"
-      : "Deployments, resources, keys, and observability";
+    window.addEventListener("popstate", syncAll);
+    for (const eventName of syncEvents) {
+      window.addEventListener(eventName, syncAll);
+    }
 
-  const sectionLabel = (section: NavSection) =>
-    section.id === "platform-operations"
-      ? operationsCopy.menuSection
-      : copy.sections[section.id as keyof typeof copy.sections] ||
-        section.title;
+    return () => {
+      window.removeEventListener("popstate", syncAll);
+      for (const eventName of syncEvents) {
+        window.removeEventListener(eventName, syncAll);
+      }
+    };
+  }, [pathname, subNavItems]);
 
-  const itemLabel = (item: NavItem) =>
-    (item.id && operationsLabels[item.id]) ||
-    (item.id && copy.items[item.id as keyof typeof copy.items]) ||
-    item.label;
+  const isSectionExpanded = (section: ResolvedSidebarSection) =>
+    expandedSections[section.id] ?? section.defaultExpanded;
 
-  const renderItem = (item: NavItem) => {
-    const active = isActive(pathname, item.href);
-    const label = itemLabel(item);
-    const tooltip = item.description ? `${label} · ${item.description}` : label;
+  const toggleSection = (section: ResolvedSidebarSection) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [section.id]: !(prev[section.id] ?? section.defaultExpanded),
+    }));
+  };
 
+  const renderItem = (item: ResolvedSidebarItem) => {
+    const Icon = item.icon ?? PlaceholderIcon;
+    const tooltip = item.description ? `${item.label} · ${item.description}` : item.label;
     const inner = (
       <>
-        <item.Icon className="xds-ico" aria-hidden="true" />
-        <span className="xds-nav-item-label truncate">{label}</span>
+        <Icon className="xds-ico" aria-hidden="true" />
+        <span className="xds-nav-item-label truncate">{item.label}</span>
       </>
     );
 
@@ -252,42 +154,49 @@ export function PanelSidebarContent({
       );
     }
 
-    const isSubscriptionItem = item.id === "subscription" && !collapsed;
-    const onSubscriptionPage = pathname.startsWith("/panel/subscription");
+    const active = isSidebarItemActive(pathname, item.href, item.activeMatch);
+    const subNav = item.subNav;
+    const showSubNav = Boolean(subNav && !(subNav.hideWhenCollapsed && collapsed));
+    const itemKey = item.id ?? item.href;
+    const activeSubKey = subNav ? (subNavKeys[itemKey] ?? subNav.defaultKey) : undefined;
+    const onItemSubTree = isSidebarItemActive(pathname, item.href, "startsWith");
 
     return (
       <div key={item.href}>
         <Link
           href={item.href}
           onClick={() => {
-            if (isSubscriptionItem) {
-              setSubscriptionSection("overview");
-              window.dispatchEvent(new Event(SUBSCRIPTION_SECTION_EVENT));
+            if (subNav) {
+              setSubNavKeys((prev) => ({ ...prev, [itemKey]: subNav.defaultKey }));
+              if (subNav.syncEvent) {
+                window.dispatchEvent(new Event(subNav.syncEvent));
+              }
             }
             onNavigate?.();
           }}
           title={tooltip}
           className={cn(
             "xds-nav-item",
-            active && !isSubscriptionItem && "xds-is-active",
-            active && isSubscriptionItem && subscriptionSection === "overview" && "xds-is-active",
+            active && !showSubNav && "xds-is-active",
+            active && showSubNav && activeSubKey === subNav?.defaultKey && "xds-is-active",
           )}
         >
           {inner}
         </Link>
-        {isSubscriptionItem ? (
+        {showSubNav && subNav ? (
           <div className="mt-0.5 ml-3 border-l border-[color:var(--color-surface-border)] pl-2 space-y-0.5">
-            {SUBSCRIPTION_SECTIONS.map((sub) => {
-              const subActive =
-                onSubscriptionPage && subscriptionSection === sub.key;
-              const subLabel = language === "zh" ? sub.zh : sub.en;
+            {subNav.items.map((sub) => {
+              const SubIcon = sub.icon ?? PlaceholderIcon;
+              const subActive = onItemSubTree && activeSubKey === sub.key;
               return (
                 <Link
                   key={sub.key}
                   href={sub.href}
                   onClick={() => {
-                    setSubscriptionSection(sub.key);
-                    window.dispatchEvent(new Event(SUBSCRIPTION_SECTION_EVENT));
+                    setSubNavKeys((prev) => ({ ...prev, [itemKey]: sub.key }));
+                    if (subNav.syncEvent) {
+                      window.dispatchEvent(new Event(subNav.syncEvent));
+                    }
                     onNavigate?.();
                   }}
                   className={cn(
@@ -295,10 +204,8 @@ export function PanelSidebarContent({
                     subActive && "xds-is-active",
                   )}
                 >
-                  <sub.Icon className="xds-ico" aria-hidden="true" />
-                  <span className="xds-nav-item-label truncate">
-                    {subLabel}
-                  </span>
+                  <SubIcon className="xds-ico" aria-hidden="true" />
+                  <span className="xds-nav-item-label truncate">{sub.label}</span>
                 </Link>
               );
             })}
@@ -308,12 +215,49 @@ export function PanelSidebarContent({
     );
   };
 
-  const renderSection = (section: NavSection) => (
-    <div key={section.id} className="xds-nav-group">
-      <div className="xds-nav-label">{sectionLabel(section)}</div>
-      {section.items.map(renderItem)}
-    </div>
-  );
+  const renderSection = (section: ResolvedSidebarSection) => {
+    if (section.collapsible) {
+      const expanded = isSectionExpanded(section);
+      const SectionIcon = section.icon ?? PlaceholderIcon;
+      const tooltip = section.description
+        ? `${section.label} · ${section.description}`
+        : section.label;
+
+      return (
+        <div key={section.id} className="xds-nav-group">
+          <button
+            type="button"
+            onClick={() => toggleSection(section)}
+            aria-expanded={expanded}
+            aria-controls={section.ariaId}
+            title={tooltip}
+            className="xds-nav-item w-full"
+          >
+            <SectionIcon className="xds-ico" aria-hidden="true" />
+            <span className="xds-nav-item-label truncate">{section.label}</span>
+            <ChevronDown
+              className={cn("xds-ico xds-caret", expanded && "xds-is-open")}
+              aria-hidden="true"
+            />
+          </button>
+          {expanded ? (
+            <div id={section.ariaId} className="mt-1">
+              {section.items.map(renderItem)}
+            </div>
+          ) : null}
+        </div>
+      );
+    }
+
+    return (
+      <div key={section.id} className="xds-nav-group">
+        <div className="xds-nav-label">{section.label}</div>
+        {section.items.map(renderItem)}
+      </div>
+    );
+  };
+
+  const FooterIcon = footerAction?.icon ?? PlaceholderIcon;
 
   return (
     <>
@@ -347,73 +291,21 @@ export function PanelSidebarContent({
         </div>
       </BoundaryLink>
 
-      <nav className="xds-sidebar-nav">
-        {primarySections.map(renderSection)}
+      <nav className="xds-sidebar-nav">{sections.map(renderSection)}</nav>
 
-        {resourceSections.length > 0 ? (
-          <div className="xds-nav-group">
-            <button
-              type="button"
-              onClick={() => setAdvancedOpen((value) => !value)}
-              aria-expanded={advancedOpen}
-              aria-controls="panel-advanced-configuration"
-              title={`${advancedLabel} · ${advancedDescription}`}
-              className="xds-nav-item w-full"
-            >
-              <Settings2 className="xds-ico" aria-hidden="true" />
-              <span className="xds-nav-item-label truncate">
-                {advancedLabel}
-              </span>
-              <ChevronDown
-                className={cn(
-                  "xds-ico xds-caret",
-                  advancedOpen && "xds-is-open",
-                )}
-                aria-hidden="true"
-              />
-            </button>
-            {advancedOpen ? (
-              <div id="panel-advanced-configuration" className="mt-1">
-                {resourceSections.flatMap((section) =>
-                  section.items.map(renderItem),
-                )}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </nav>
-
-      <div className="xds-sidebar-foot">
-        {isSidebarItemAllowed(surfaceManifest, "ops-accounts") &&
-        resolveAccess(user, {
-          requireLogin: true,
-          roles: ["admin", "operator"],
-        }).allowed ? (
+      {footerAction ? (
+        <div className="xds-sidebar-foot">
           <Link
-            href="/panel/ops/accounts"
+            href={footerAction.href}
             onClick={onNavigate}
             className="xds-btn xds-btn-primary xds-btn-block"
-            title={language === "zh" ? "账号处置台" : "Account Triage"}
+            title={footerAction.description || footerAction.label}
           >
-            <UserCircle2 className="xds-ico" aria-hidden="true" />
-            <span className="xds-nav-item-label">
-              {language === "zh" ? "账号处置台" : "Account Triage"}
-            </span>
+            <FooterIcon className="xds-ico" aria-hidden="true" />
+            <span className="xds-nav-item-label">{footerAction.label}</span>
           </Link>
-        ) : (
-          <Link
-            href="/panel/subscription"
-            onClick={onNavigate}
-            className="xds-btn xds-btn-primary xds-btn-block"
-            title={language === "zh" ? "订阅方案" : "Subscription"}
-          >
-            <CreditCard className="xds-ico" aria-hidden="true" />
-            <span className="xds-nav-item-label">
-              {language === "zh" ? "订阅方案" : "Subscription"}
-            </span>
-          </Link>
-        )}
-      </div>
+        </div>
+      ) : null}
     </>
   );
 }
