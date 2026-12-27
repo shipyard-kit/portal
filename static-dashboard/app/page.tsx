@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     canonical: COMPANY_SITE_URL,
     languages: {
       "zh-CN": COMPANY_SITE_URL,
-      en: `${COMPANY_SITE_URL}/en`,
+      en: `${COMPANY_SITE_URL}/en/`,
       "x-default": COMPANY_SITE_URL,
     },
   },
@@ -24,6 +24,22 @@ export const metadata: Metadata = {
     url: COMPANY_SITE_URL,
     title,
     description,
+    siteName: "XWork Technologies",
+    locale: "zh_CN",
+    images: [
+      {
+        url: "/marketing/xworkmate-suite-hero.png",
+        width: 1600,
+        height: 900,
+        alt: "XWorkmate · XConnect · AI Workspace — XWork Technologies Open Platform",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/marketing/xworkmate-suite-hero.png"],
   },
 }
 

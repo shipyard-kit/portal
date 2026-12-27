@@ -78,8 +78,8 @@
             "href": "/blogs/02-iac-devops/cloud-infrastructure-devsecops-baseline/11-cloud-oidc-bootstrap-contract.zh"
           },
           {
-            "label": "platform-ops-toolkit",
-            "href": "https://github.com/shipyard-platform/platform-ops-toolkit"
+            "label": "orchestrator",
+            "href": "https://github.com/shipyard-platform/orchestrator"
           },
           {
             "label": "gitops",
@@ -122,8 +122,8 @@
             "href": "https://github.com/shipyard-platform"
           },
           {
-            "label": "OIDC 无密钥 CI",
-            "href": "/blogs/02-iac-devops/cloud-infrastructure-devsecops-baseline/01-github-actions-oidc-keyless-ci"
+            "label": "Cloud OIDC 无密钥接入 TLDR",
+            "href": "/blogs/04-infra-platform/public-cloud-iaas/cloud-oidc-bootstrap-tldr.zh"
           },
           {
             "label": "参考资料总览",
@@ -224,8 +224,8 @@
             "href": "/blogs/02-iac-devops/cloud-infrastructure-devsecops-baseline/11-cloud-oidc-bootstrap-contract.zh"
           },
           {
-            "label": "platform-ops-toolkit",
-            "href": "https://github.com/shipyard-platform/platform-ops-toolkit"
+            "label": "orchestrator",
+            "href": "https://github.com/shipyard-platform/orchestrator"
           },
           {
             "label": "gitops",
@@ -268,8 +268,8 @@
             "href": "https://github.com/shipyard-platform"
           },
           {
-            "label": "OIDC keyless CI",
-            "href": "/blogs/02-iac-devops/cloud-infrastructure-devsecops-baseline/01-github-actions-oidc-keyless-ci"
+            "label": "Cloud OIDC keyless bootstrap TLDR",
+            "href": "/blogs/04-infra-platform/public-cloud-iaas/cloud-oidc-bootstrap-tldr.zh"
           },
           {
             "label": "Reference overview",

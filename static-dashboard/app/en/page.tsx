@@ -2,11 +2,11 @@ import type { Metadata } from "next"
 import { COMPANY_SITE_URL } from "../../../src/lib/company"
 
 const EN_TITLE =
-  "XWorkmate · XConnect · XConnect Zero & Open Platform | XWork Technologies"
+  "XWorkmate, XConnect, XConnect Zero & Open Platform — Open-Source AI Workspace and Zero-Trust Networking | XWork Technologies"
 const EN_DESCRIPTION =
   "XWork Technologies LLC builds three open-source products and one open platform solution: XWorkmate (DeepSeek Harness AI workspace), XConnect (cross-platform AI connectivity and diagnostics), XConnect Zero (self-hostable zero-trust overlay network), and Open Platform (open infrastructure and multi-cloud governance)."
 const DEFAULT_OG_IMAGE = "/marketing/xworkmate-suite-hero.png"
-const enUrl = `${COMPANY_SITE_URL}/en`
+const enUrl = `${COMPANY_SITE_URL}/en/`
 
 export const metadata: Metadata = {
   title: {

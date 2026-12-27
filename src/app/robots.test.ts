@@ -91,20 +91,20 @@ describe("dynamic robots.txt policy and route", () => {
     });
     expect(rules[1]).toEqual({
       userAgent: restrictedContentAgents,
-      allow: ["/", "/_next/static/", "/_next/image"],
+      allow: ["/", "/_next/static/", "/_next/image", ...brandContentPaths],
       disallow: [
         "/admin/",
         "/api/",
         "/internal/",
         "/panel/",
         "/_next/data/",
-        ...brandContentPaths,
       ],
     });
     expect(result.sitemap).toEqual([
       "https://xworktech.com/sitemap.xml",
       "https://xworktech.com/docs/sitemap.xml",
       "https://xworktech.com/blogs/sitemap.xml",
+      "https://xworktech.com/ebooks/sitemap.xml",
     ]);
   });
 
@@ -283,6 +283,7 @@ describe("dynamic robots.txt policy and route", () => {
           "Sitemap: https://xworktech.com/sitemap.xml",
           "Sitemap: https://xworktech.com/docs/sitemap.xml",
           "Sitemap: https://xworktech.com/blogs/sitemap.xml",
+          "Sitemap: https://xworktech.com/ebooks/sitemap.xml",
         ],
       },
       {

@@ -138,9 +138,11 @@ export function buildRobotsConfig(
         rules: [
           { userAgent: [...ANTHROPIC_BLOCKED_AGENTS], disallow: "/*" },
           {
+            // Chinese search/AI crawlers get the same public content access as
+            // the other allowed crawlers on the brand site.
             userAgent: [...RESTRICTED_CONTENT_AGENTS],
-            allow: BRAND_ALLOW_PATHS,
-            disallow: [...BRAND_DISALLOW_PATHS, ...BRAND_CONTENT_PATHS],
+            allow: [...BRAND_ALLOW_PATHS, ...BRAND_CONTENT_PATHS],
+            disallow: BRAND_DISALLOW_PATHS,
           },
           ...brandRules,
         ],
@@ -148,6 +150,7 @@ export function buildRobotsConfig(
           `${BRAND_ORIGIN}/sitemap.xml`,
           `${BRAND_ORIGIN}/docs/sitemap.xml`,
           `${BRAND_ORIGIN}/blogs/sitemap.xml`,
+          `${BRAND_ORIGIN}/ebooks/sitemap.xml`,
         ],
       };
     }

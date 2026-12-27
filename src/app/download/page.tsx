@@ -40,6 +40,21 @@ const catalogMetadata: Metadata = {
   description:
     "下载 XWorkmate、XConnect 与 AI Workspace 官方客户端及离线安装包，支持 macOS、Windows、Linux、iOS 与 Android，提供国内与全球镜像加速及 SHA-256 校验。",
   alternates: { canonical: "https://xworktech.com/download" },
+  openGraph: {
+    type: "website",
+    url: "https://xworktech.com/download",
+    title: "下载 XWorkmate 与 XConnect 官方客户端",
+    description:
+      "下载 XWorkmate、XConnect 与 AI Workspace 官方客户端及离线安装包，支持 macOS、Windows、Linux、iOS 与 Android，提供国内与全球镜像加速及 SHA-256 校验。",
+    images: [
+      {
+        url: "https://xworktech.com/marketing/xworkmate-suite-hero.png",
+        width: 1600,
+        height: 900,
+        alt: "XWorkmate · XConnect · AI Workspace — XWork Technologies Open Platform",
+      },
+    ],
+  },
 };
 
 const pluginsMetadata: Metadata = {

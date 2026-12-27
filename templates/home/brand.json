@@ -330,7 +330,7 @@
               "en": "Build an enterprise AI workspace platform on an open architecture, extensible and integrable."
             },
             "platforms": "Kubernetes / K3s · Terraform / OpenTofu · Flux + Flagger · Vault",
-            "repo": "shipyard-platform/platform-ops-toolkit",
+            "repo": "shipyard-platform/orchestrator",
             "license": "Open Source",
             "productHref": "/products/open-platform",
             "downloadHref": "/download?product=open-platform",
@@ -663,7 +663,7 @@
               "en": "Build an enterprise AI workspace platform on an open architecture, extensible and integrable."
             },
             "platforms": "Kubernetes / K3s · Terraform / OpenTofu · Flux + Flagger · Vault",
-            "repo": "shipyard-platform/platform-ops-toolkit",
+            "repo": "shipyard-platform/orchestrator",
             "license": "Open Source",
             "productHref": "/products/open-platform",
             "downloadHref": "/download?product=open-platform",

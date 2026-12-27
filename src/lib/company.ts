@@ -85,13 +85,13 @@ export const PRODUCT_SOURCES: Record<string, ProductSources> = {
     repositories: [
       repo("shipyard-kit/portal"),
       repo("shipyard-kit/accounts"),
-      repo("shipyard-platform/platform-ops-toolkit"),
+      repo("shipyard-platform/orchestrator"),
       repo("shipyard-platform/gitops"),
       repo("shipyard-platform/iac_modules"),
       repo("shipyard-platform/playbooks"),
     ],
     downloads: [
-      latestRelease("shipyard-platform/platform-ops-toolkit", "Platform Ops Toolkit release"),
+      latestRelease("shipyard-platform/orchestrator", "Open Platform orchestrator release"),
     ],
   },
   "global-mesh": {

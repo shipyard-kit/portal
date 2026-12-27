@@ -163,11 +163,20 @@ export const metadata: Metadata = {
     url,
     title,
     description,
+    images: [
+      {
+        url: \`\${COMPANY_SITE_URL}/marketing/xworkmate-suite-hero.png\`,
+        width: 1600,
+        height: 900,
+        alt: "XWorkmate · XConnect · AI Workspace — XWork Technologies Open Platform",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
+    images: [\`\${COMPANY_SITE_URL}/marketing/xworkmate-suite-hero.png\`],
   },
 }
 
@@ -203,11 +212,20 @@ export const metadata: Metadata = {
     url,
     title,
     description,
+    images: [
+      {
+        url: \`\${COMPANY_SITE_URL}/marketing/xworkmate-suite-hero.png\`,
+        width: 1600,
+        height: 900,
+        alt: "XWorkmate · XConnect · AI Workspace — XWork Technologies Open Platform",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
+    images: [\`\${COMPANY_SITE_URL}/marketing/xworkmate-suite-hero.png\`],
   },
 }
 

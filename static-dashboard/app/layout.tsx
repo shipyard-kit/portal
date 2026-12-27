@@ -44,7 +44,7 @@ const jsonLd = {
       name: COMPANY_LEGAL_NAME,
       alternateName: COMPANY_BRAND_NAME,
       url: COMPANY_SITE_URL,
-      logo: `${COMPANY_SITE_URL}/icons/cloudnative_32.png`,
+      logo: `${COMPANY_SITE_URL}/icons/xwork-logo-512.png`,
       description,
       sameAs: [
         COMPANY_GITHUB_URL,
@@ -118,7 +118,7 @@ const jsonLd = {
             name: "Open Platform",
             url: `${COMPANY_SITE_URL}/products/open-platform`,
             codeRepository:
-              "https://github.com/shipyard-platform/platform-ops-toolkit",
+              "https://github.com/shipyard-platform/orchestrator",
           },
         },
       ],
@@ -133,6 +133,16 @@ export const metadata: Metadata = {
     template: "%s | XWork Technologies",
   },
   description,
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icons/xwork-logo-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/xwork-logo-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    shortcut: ["/favicon.ico"],
+  },
   openGraph: {
     type: "website",
     locale: "zh_CN",
