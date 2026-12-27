@@ -16,10 +16,10 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe("/api/admin/ai-gateway route", () => {
+describe("/api/ops/ai-gateway route", () => {
   it("rejects unauthenticated requests with 401 and private no-store", async () => {
     getAccountSessionMock.mockResolvedValue({ user: null, token: null });
-    const res = await GET(new NextRequest("https://console.svc.plus/api/admin/ai-gateway"));
+    const res = await GET(new NextRequest("https://console.svc.plus/api/ops/ai-gateway"));
     expect(res.status).toBe(401);
     expect(res.headers.get("Cache-Control")).toBe("private, no-store");
   });
@@ -29,7 +29,7 @@ describe("/api/admin/ai-gateway route", () => {
       user: { id: "u1", role: "user", email: "user@svc.plus", groups: [], permissions: [] },
       token: "tok",
     });
-    const res = await GET(new NextRequest("https://console.svc.plus/api/admin/ai-gateway"));
+    const res = await GET(new NextRequest("https://console.svc.plus/api/ops/ai-gateway"));
     expect(res.status).toBe(403);
     expect(res.headers.get("Cache-Control")).toBe("private, no-store");
   });
@@ -44,12 +44,12 @@ describe("/api/admin/ai-gateway route", () => {
       token: "tok",
     });
 
-    const getRes = await GET(new NextRequest("https://console.svc.plus/api/admin/ai-gateway"));
+    const getRes = await GET(new NextRequest("https://console.svc.plus/api/ops/ai-gateway"));
     expect(getRes.status).toBe(503);
     expect(getRes.headers.get("Cache-Control")).toBe("private, no-store");
 
     const postRes = await POST(
-      new NextRequest("https://console.svc.plus/api/admin/ai-gateway", {
+      new NextRequest("https://console.svc.plus/api/ops/ai-gateway", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -72,7 +72,7 @@ describe("/api/admin/ai-gateway route", () => {
     });
 
     const res = await POST(
-      new NextRequest("https://console.svc.plus/api/admin/ai-gateway", {
+      new NextRequest("https://console.svc.plus/api/ops/ai-gateway", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

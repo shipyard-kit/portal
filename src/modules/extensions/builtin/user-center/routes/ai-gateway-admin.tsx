@@ -73,7 +73,7 @@ export default function AiGatewayAdminRoute() {
     setError(null);
     try {
       const qs = tenant.trim() ? `?tenant_id=${encodeURIComponent(tenant.trim())}` : "";
-      const res = await fetch(`/api/admin/ai-gateway${qs}`, { cache: "no-store" });
+      const res = await fetch(`/api/ops/ai-gateway${qs}`, { cache: "no-store" });
       const data = (await res.json().catch(() => null)) as OverviewResponse | null;
       if (!data) {
         setError(`HTTP ${res.status}`);
@@ -122,7 +122,7 @@ export default function AiGatewayAdminRoute() {
 
     setSubmitting(true);
     try {
-      const res = await fetch("/api/admin/ai-gateway", {
+      const res = await fetch("/api/ops/ai-gateway", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
