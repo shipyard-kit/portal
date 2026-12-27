@@ -1,0 +1,36 @@
+{
+  "zh": {
+    "intro": "在同一个工作台里选择 Bot 团队、发起任务，查看模型用量与工作进展。",
+    "dashboardAlt": "模型分析工作台，展示 Token 用量、缓存命中率、小时趋势和工作负荷。",
+    "architecture": "产品架构",
+    "architectureTitle": "一个工作台，连接人与智能体团队。",
+    "architectureLead": "从场景发起会话，按任务组织角色和工具。需要人工审批的步骤，由你决定如何继续。",
+    "nodes": [
+      ["你", "选择场景，给出目标和工作范围。"],
+      ["XWorkmate 工作台", "组织会话与工作区，查看任务进展。"],
+      ["Bot 团队", "按场景组合角色、插件与技能。"]
+    ],
+    "scenarios": "Bot 团队",
+    "scenarioTitle": "从团队每天要做的事开始。",
+    "scenarioLead": "让值班团队整理巡检晨报，让研发团队联合评审多个仓库的 PR。每个场景都列出参与的角色和所需工具。",
+    "scenarioAlt": "Bot 团队场景目录，包含巡检晨报、多仓评审、内容创作、数据对账等场景。",
+    "start": "在 XWorkmate 开始下一项任务"
+  },
+  "en": {
+    "intro": "Choose a bot team, start a task, and follow model usage and work in progress from one workspace.",
+    "dashboardAlt": "Model analysis workspace showing token usage, cache hits, hourly activity and workload.",
+    "architecture": "Product architecture",
+    "architectureTitle": "One workspace connects you with your agents.",
+    "architectureLead": "Start a session from a scenario that brings together the roles and tools for your task. You decide how to proceed at human approval steps.",
+    "nodes": [
+      ["You", "Choose a scenario and define the goal and scope."],
+      ["XWorkmate workspace", "Organize sessions and workspaces and follow progress."],
+      ["Bot team", "Bring together roles, plugins and skills for the scenario."]
+    ],
+    "scenarios": "Bot teams",
+    "scenarioTitle": "Start with the work your team does every day.",
+    "scenarioLead": "Prepare a morning inspection report or review pull requests across repositories. Each scenario lists the roles and tools involved.",
+    "scenarioAlt": "Bot team catalog with inspection reports, cross-repository review, content production and reconciliation scenarios.",
+    "start": "Start your next task in XWorkmate"
+  }
+}

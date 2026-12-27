@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import landing from "@/data/content/xworkmate-landing.json";
 import content from "@/data/content/xworkmate.json";
 import XWorkmateProductView from "@/components/products/XWorkmateProductView";
 import type { XWorkmateContent } from "@/lib/xworkmateContent";
@@ -26,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
         : BRAND_ORIGIN;
   const url =
     profile === "xworkmate" ? origin : `${origin}/products/xworkmate`;
-  const imageUrl = `${origin}${copy.zh.sharing.image}`;
+  const imageUrl = `${origin}/marketing/xworkmate/model-analysis.webp`;
 
   return {
     title,
@@ -40,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [
         {
           url: imageUrl,
-          alt: copy.zh.hero.imageAlt,
+          alt: landing.zh.dashboardAlt,
         },
       ],
     },

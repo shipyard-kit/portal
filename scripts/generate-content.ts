@@ -384,6 +384,13 @@ async function main() {
     return
   }
   await generateReferralContent();
+  // Older pinned content revisions use the bundled landing copy.
+  const landingSource = path.join(CONTENT_ROOT, 'product/xworkmate/landing.json')
+  try {
+    await fs.copyFile(landingSource, path.join(OUTPUT_ROOT, 'xworkmate-landing.json'))
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+  }
   await generatePublicDiscovery(CONTENT_ROOT)
   // Create output directory
   await fs.mkdir(OUTPUT_ROOT, { recursive: true })
