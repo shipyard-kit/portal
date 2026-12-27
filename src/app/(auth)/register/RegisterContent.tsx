@@ -642,10 +642,14 @@ export default function RegisterContent({
         return;
       }
 
-      router.push(
-        postAuthDestination || safeAuthDestination(loginData?.redirectTo) || "/",
-      );
-      router.refresh();
+      const target =
+        postAuthDestination || safeAuthDestination(loginData?.redirectTo) || "/";
+      if (target.startsWith("/")) {
+        router.push(target);
+        router.refresh();
+        return;
+      }
+      window.location.assign(target);
     } catch (error) {
       console.error("Failed to complete registration", error);
       showError(alerts.genericError);

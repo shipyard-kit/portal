@@ -61,4 +61,50 @@ describe("referral authentication navigation", () => {
     expect(parsed.searchParams.get("return_to")).toBe("/panel/subscription");
     expect(parsed.searchParams.get("ref")).toBe("AB12CD34");
   });
+
+  it("allows normalized exact remote desktop HTTPS destination", () => {
+    expect(
+      safeAuthDestination(
+        "https://xworkmate-remote-desktop.svc.plus/sessions?view=grid#active",
+      ),
+    ).toBe(
+      "https://xworkmate-remote-desktop.svc.plus/sessions?view=grid#active",
+    );
+    expect(
+      safeAuthDestination("HTTPS://XWORKMATE-REMOTE-DESKTOP.SVC.PLUS:443/"),
+    ).toBe("https://xworkmate-remote-desktop.svc.plus/");
+    expect(
+      buildAuthHref(
+        "/login",
+        "https://xworkmate-remote-desktop.svc.plus/sessions",
+      ),
+    ).toBe(
+      "/login?redirect=https%3A%2F%2Fxworkmate-remote-desktop.svc.plus%2Fsessions",
+    );
+    const oauth = new URL(
+      buildOAuthHref(
+        "google",
+        "https://xworkmate-remote-desktop.svc.plus/sessions",
+      ),
+      "https://console.svc.plus",
+    );
+    expect(oauth.searchParams.get("return_to")).toBe(
+      "https://xworkmate-remote-desktop.svc.plus/sessions",
+    );
+  });
+
+  it.each([
+    "http://xworkmate-remote-desktop.svc.plus/sessions",
+    "https://evil.com/sessions",
+    "https://xworkmate-remote-desktop.svc.plus.evil.com/sessions",
+    "https://user:pass@xworkmate-remote-desktop.svc.plus/sessions",
+    "https://user@xworkmate-remote-desktop.svc.plus/sessions",
+    "https://xworkmate-remote-desktop.svc.plus\\@evil.com",
+    "https://xworkmate-remote-desktop.svc.plus/sessions\nnext",
+    "https://xworkmate-remote-desktop.svc.plus//evil.com",
+    "https://xworkmate-remote-desktop.svc.plus:8443/sessions",
+  ])("rejects disallowed cross-origin destination %j", (value) => {
+    expect(safeAuthDestination(value)).toBeNull();
+    expect(buildAuthHref("/login", value)).toBe("/login");
+  });
 });

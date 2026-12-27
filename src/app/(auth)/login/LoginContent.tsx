@@ -439,14 +439,8 @@ export default function LoginContent({
         const data: { redirectTo?: string } = await response
           .json()
           .catch(() => ({}));
-        const redirectTarget =
-          redirectParam &&
-          redirectParam.startsWith("/") &&
-          !redirectParam.startsWith("//")
-            ? redirectParam
-            : undefined;
         const target =
-          redirectTarget || safeAuthDestination(data?.redirectTo) || "/panel";
+          redirectParam || safeAuthDestination(data?.redirectTo) || "/panel";
         window.location.assign(target);
       } catch (error) {
         console.error("Failed to submit login request", error);

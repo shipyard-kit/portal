@@ -10,6 +10,11 @@ import {
 } from "./lib/agentReadiness";
 import { SESSION_COOKIE_NAME } from "./lib/authGateway";
 import { CONSOLE_ORIGIN, isConsolePath } from "./lib/consoleNavigation";
+import {
+  applyCorsHeaders,
+  parseCorsAllowedOrigins,
+  resolveCorsAllowOrigin,
+} from "./lib/cors";
 import { copyEntryQuery, publicEntry } from "./lib/publicEntry";
 import {
   OPEN_PLATFORM_HOST,
@@ -125,8 +130,46 @@ function temporaryRedirect(target: URL, pathname: string) {
   return applyNoindexHeader(response, pathname);
 }
 
+function isApiPath(pathname: string): boolean {
+  return pathname === "/api" || pathname.startsWith("/api/");
+}
+
+function handleApiCors(request: NextRequest): NextResponse | undefined {
+  const rawOrigin = request.headers.get("origin");
+  const matchedOrigin = resolveCorsAllowOrigin(
+    rawOrigin,
+    parseCorsAllowedOrigins(process.env.CORS_ALLOWED_ORIGINS),
+  );
+
+  if (request.method === "OPTIONS") {
+    const response = new NextResponse(null, { status: 204 });
+    appendVaryHeader(response.headers, "Origin");
+    if (matchedOrigin) {
+      applyCorsHeaders(response.headers, matchedOrigin);
+    }
+    return response;
+  }
+
+  if (matchedOrigin) {
+    const response = NextResponse.next();
+    applyCorsHeaders(response.headers, matchedOrigin);
+    return response;
+  }
+
+  if (rawOrigin !== null) {
+    const response = NextResponse.next();
+    appendVaryHeader(response.headers, "Origin");
+    return response;
+  }
+
+  return undefined;
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (isApiPath(pathname)) {
+    return handleApiCors(request);
+  }
   const rawHost =
     request.headers.get("x-forwarded-host")?.trim() ||
     request.headers.get("host")?.trim();
@@ -224,6 +267,6 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:css|gif|ico|jpg|jpeg|js|map|png|svg|txt|webp|woff|woff2|xml)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:css|gif|ico|jpg|jpeg|js|map|png|svg|txt|webp|woff|woff2|xml)$).*)",
   ],
 };
