@@ -120,6 +120,7 @@ const EXPECTED_ADMIN_SECTIONS_ZH = [
       { id: "ops-ai-bot-policy", href: "/panel/ops/ai-bot-policy", label: "AI Bot 与 SEO/GEO 策略", activeMatch: "startsWith" },
       { id: "ops-traffic-dispatch", href: "/panel/ops/traffic-dispatch", label: "流量调度", activeMatch: "startsWith" },
       { id: "ops-tracing", href: "/panel/ops/tracing", label: "链路调试", activeMatch: "startsWith" },
+      { id: "ops-ai-gateway", href: "/panel/ops/ai-gateway", label: "AI Gateway 管理", activeMatch: "startsWith" },
       { id: "management", href: "/panel/management", label: "Management", activeMatch: "startsWith" },
     ],
   },
@@ -203,6 +204,7 @@ const EXPECTED_ADMIN_ITEM_LABELS_EN: Record<string, string> = {
   "ops-ai-bot-policy": "AI Bot & SEO/GEO Policy",
   "ops-traffic-dispatch": "Traffic Dispatch",
   "ops-tracing": "Trace Debugging",
+  "ops-ai-gateway": "AI Gateway Admin",
   management: "Management",
   apis: "APIs",
   "ai-aggregator": "AI Aggregator",
@@ -239,7 +241,7 @@ describe("sidebar pluginization & kernel parity", () => {
       0,
     );
     expect(registry.routes).toHaveLength(expectedTotalRoutes);
-    expect(registry.routes).toHaveLength(33);
+    expect(registry.routes).toHaveLength(34);
 
     expect(userCenterFeaturePlugins.map((p) => p.id)).toEqual([
       "user-center.workspace",
@@ -261,7 +263,7 @@ describe("sidebar pluginization & kernel parity", () => {
         seenPaths.add(route.path);
       }
     }
-    expect(seenIds.size).toBe(22);
+    expect(seenIds.size).toBe(23);
 
     // Hidden accounts route remains registered and routable
     expect(registry.getRoute("/panel/account")?.sidebar?.hidden).toBe(true);
