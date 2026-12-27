@@ -17,9 +17,7 @@ import {
 import BoundaryLink from "@/components/common/BoundaryLink";
 import LanguageToggle from "@/components/LanguageToggle";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import defaultContent from "@/data/content/xworkmate.json";
 import landing from "@/data/content/xworkmate-landing.json";
-import type { XWorkmateContent } from "@/lib/xworkmateContent";
 import styles from "./XWorkmateProductView.module.css";
 
 const dashboard = "/marketing/xworkmate/model-analysis.webp";
@@ -29,16 +27,11 @@ const benefitIcons = [Zap, Layers, UsersRound];
 const brand = "/marketing/xworkmate/brand-mark.png";
 const downloads = "/download?product=xworkmate";
 
-export default function XWorkmateProductView({
-  content = defaultContent as unknown as XWorkmateContent,
-}: {
-  content?: XWorkmateContent;
-}) {
+export default function XWorkmateProductView() {
   const { language } = useLanguage();
-  const c = content[language] || content.zh;
   const copy = landing[language] || landing.zh;
 
-  const links = c.navigation.links.map((link) => (
+  const links = copy.navigation.links.map((link) => (
     <BoundaryLink key={link.href} href={link.href}>
       {link.label}
     </BoundaryLink>
@@ -46,13 +39,13 @@ export default function XWorkmateProductView({
 
   const actions = (primaryLabel: string) => (
     <div className={styles.actions}>
-      <BoundaryLink className={styles.primary} href={c.hero.cta.href}>
+      <BoundaryLink className={styles.primary} href={copy.navigation.cta.href}>
         {primaryLabel}
         <ArrowRight size={17} aria-hidden />
       </BoundaryLink>
       <BoundaryLink className={styles.secondary} href={downloads}>
         <Download size={17} aria-hidden />
-        {c.hero.secondaryCta.label}
+        {copy.downloadLabel}
       </BoundaryLink>
     </div>
   );
@@ -64,12 +57,15 @@ export default function XWorkmateProductView({
           <Image src={brand} alt="" width={36} height={36} />
           XWorkmate
         </BoundaryLink>
-        <nav className={styles.nav} aria-label={c.navigation.label}>
+        <nav className={styles.nav} aria-label={copy.navigation.label}>
           {links}
         </nav>
         <LanguageToggle size="md" />
-        <BoundaryLink className={styles.headerCta} href={c.navigation.cta.href}>
-          {c.navigation.cta.label}
+        <BoundaryLink
+          className={styles.headerCta}
+          href={copy.navigation.cta.href}
+        >
+          {copy.navigation.cta.label}
         </BoundaryLink>
         <details
           className={styles.menu}
@@ -78,18 +74,18 @@ export default function XWorkmateProductView({
               event.currentTarget.open = false;
           }}
         >
-          <summary aria-label={c.navigation.label}>
+          <summary aria-label={copy.navigation.label}>
             <Menu aria-hidden size={22} />
           </summary>
-          <nav aria-label={c.navigation.label}>{links}</nav>
+          <nav aria-label={copy.navigation.label}>{links}</nav>
         </details>
       </header>
       <main>
         <section className={styles.hero} aria-labelledby="xworkmate-title">
           <div className={styles.heroCopy}>
-            <p className={styles.kicker}>{c.hero.badge}</p>
+            <p className={styles.kicker}>{copy.hero.badge}</p>
             <h1 id="xworkmate-title">
-              {c.hero.headline[0]} <span>{c.hero.headline[1]}</span>
+              {copy.hero.headline[0]} <span>{copy.hero.headline[1]}</span>
             </h1>
             <p className={styles.intro}>{copy.intro}</p>
             {actions(copy.heroAction)}
@@ -112,7 +108,7 @@ export default function XWorkmateProductView({
             href={dashboard}
             target="_blank"
             rel="noreferrer"
-            aria-label={c.hero.imageCaption}
+            aria-label={copy.fullDashboardLabel}
           >
             <Image
               src="/marketing/xworkmate/desktop-scene.webp"
@@ -227,25 +223,19 @@ export default function XWorkmateProductView({
           aria-labelledby="source-title"
         >
           <h2 id="source-title">{copy.start}</h2>
-          {actions(c.navigation.cta.label)}
+          {actions(copy.navigation.cta.label)}
           <p className={styles.support}>
             {copy.supports}　{platforms.join("　·　")}
           </p>
         </section>
       </main>
       <footer className={styles.footer}>
-        <span>{c.navigation.copyright}</span>
-        <BoundaryLink href={c.source.cta.href}>
-          {c.source.cta.label}
-        </BoundaryLink>
-        <BoundaryLink href={c.source.pricingCta.href}>
-          {c.source.pricingCta.label}
-        </BoundaryLink>
-        {c.team && (
-          <BoundaryLink href={c.team.contactHref}>
-            {c.team.contactLabel}
+        <span>{copy.navigation.copyright}</span>
+        {copy.footerLinks.map((link) => (
+          <BoundaryLink key={link.href} href={link.href}>
+            {link.label}
           </BoundaryLink>
-        )}
+        ))}
       </footer>
     </div>
   );

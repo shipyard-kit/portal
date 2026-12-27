@@ -24,7 +24,7 @@ import {
 
 import xconnectData from "@/data/content/xconnect.json";
 import xconnectZeroData from "@/data/content/xconnect-zero.json";
-import xworkmateData from "@/data/content/xworkmate.json";
+import landing from "@/data/content/xworkmate-landing.json";
 import openPlatformData from "@/data/content/open-platform.json";
 import aiWorkspaceData from "@/data/content/ai-workspace.json";
 import globalMeshData from "@/data/content/global-mesh.json";
@@ -32,7 +32,7 @@ import globalMeshData from "@/data/content/global-mesh.json";
 const STATIC_FALLBACKS: Record<string, any> = {
   xconnect: xconnectData,
   "xconnect-zero": xconnectZeroData,
-  xworkmate: xworkmateData,
+  xworkmate: { hero: { title: landing.zh.hero.title, subtitle: landing.zh.intro } },
   "open-platform": openPlatformData,
   "ai-workspace": aiWorkspaceData,
   "cloud-hub": globalMeshData,
