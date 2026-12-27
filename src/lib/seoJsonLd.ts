@@ -17,7 +17,7 @@ function buildOrganizationJsonLd(origin: string, includeId = true) {
     ...(includeId ? { "@id": `${origin}#organization` } : {}),
     name: "XWork Technologies LLC",
     url: origin,
-    logo: `${origin}/icons/cloudnative_32.png`,
+    logo: `${origin}/icons/xwork-logo-512.png`,
     description: DEFAULT_SITE_DESCRIPTION,
     sameAs: [
       "https://github.com/shipyard-kit",
