@@ -5,9 +5,9 @@ import {
 
 export type HomepageLocale = "zh" | "en";
 
-export const HOMEPAGE_LOCALES: readonly HomepageLocale[] = ["zh", "en"];
+const HOMEPAGE_LOCALES: readonly HomepageLocale[] = ["zh", "en"];
 
-export const VALID_SURFACE_KEYS = Object.keys(
+const VALID_SURFACE_KEYS = Object.keys(
   SURFACE_MANIFESTS,
 ) as readonly SurfaceKey[];
 
@@ -16,13 +16,13 @@ export interface LocalizedText {
   readonly en: string;
 }
 
-export interface SectionFeatureToggle {
+interface SectionFeatureToggle {
   readonly category: string;
   readonly feature: string;
   readonly envVar?: string;
 }
 
-export interface SectionVisibility {
+interface SectionVisibility {
   readonly hosts?: readonly string[];
   readonly locales?: readonly HomepageLocale[];
   readonly featureToggle?: SectionFeatureToggle;
@@ -36,7 +36,7 @@ export interface HomepageThemeTokens {
   readonly brandMarkSrc?: string;
 }
 
-export interface HomepageSeoConfig {
+interface HomepageSeoConfig {
   readonly title: LocalizedText;
   readonly description: LocalizedText;
   readonly ogImage?: string;
@@ -76,15 +76,15 @@ export function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
-export function isStringArray(value: unknown): value is string[] {
+function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
 
-export function isNonEmptyStringArray(value: unknown): value is string[] {
+function isNonEmptyStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every(isNonEmptyString);
 }
 
-export function isLocalizedText(value: unknown): value is LocalizedText {
+function isLocalizedText(value: unknown): value is LocalizedText {
   return (
     isRecord(value) &&
     isNonEmptyString(value.zh) &&

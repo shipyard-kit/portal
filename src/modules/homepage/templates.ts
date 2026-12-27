@@ -23,7 +23,7 @@ export const XCONNECT_HOMEPAGE_MANIFEST: HomepageManifest =
  * Both Cloudflare Pages SSG and VPS self-hosted Node standalone SSR bundle
  * these JSON files directly with zero external CMS or Edge KV dependency.
  */
-export const HOMEPAGE_TEMPLATES: Partial<Record<SurfaceKey, HomepageManifest>> =
+const HOMEPAGE_TEMPLATES: Partial<Record<SurfaceKey, HomepageManifest>> =
   {
     console: DEFAULT_HOMEPAGE_MANIFEST,
     xconnect: XCONNECT_HOMEPAGE_MANIFEST,
@@ -43,7 +43,7 @@ export function resolveHomepageManifestForHost(
   };
 }
 
-export function extractGoalFinderItemIds(
+function extractGoalFinderItemIds(
   props: unknown,
 ): readonly string[] | undefined {
   if (!isRecord(props) || !Array.isArray(props.items)) {

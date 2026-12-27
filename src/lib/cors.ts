@@ -1,6 +1,6 @@
 import { appendVaryHeader } from "./agentReadiness";
 
-export const DEFAULT_CORS_ALLOWED_ORIGINS = [
+const DEFAULT_CORS_ALLOWED_ORIGINS = [
   "https://console.svc.plus",
   "https://observability.svc.plus",
   "https://xworkmate.svc.plus",
@@ -8,12 +8,12 @@ export const DEFAULT_CORS_ALLOWED_ORIGINS = [
   "http://localhost:3000",
 ].join(",");
 
-export const CORS_ALLOW_METHODS = "GET,POST,PUT,PATCH,DELETE,OPTIONS";
-export const CORS_ALLOW_HEADERS =
+const CORS_ALLOW_METHODS = "GET,POST,PUT,PATCH,DELETE,OPTIONS";
+const CORS_ALLOW_HEADERS =
   "Content-Type, Authorization, X-Requested-With, X-Account-Session";
 
 /** Normalizes an HTTP(S) origin string (trimming and lowercasing scheme+host). */
-export function normalizeCorsOrigin(
+function normalizeCorsOrigin(
   value: string | null | undefined,
 ): string | null {
   const trimmed = value?.trim();

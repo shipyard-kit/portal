@@ -24,7 +24,7 @@ export interface ArchitectureLayersProps {
   readonly layers: readonly ArchLayerItem[];
 }
 
-export function validateArchitectureLayersProps(
+function validateArchitectureLayersProps(
   raw: unknown,
   path: string,
 ): ValidationResult<ArchitectureLayersProps> {

@@ -10,7 +10,7 @@ import { heroOrbitSection } from "./HeroOrbitSection";
 import { productCatalogSection } from "./ProductCatalogSection";
 import { verifyStripSection } from "./VerifyStripSection";
 
-export const BUILTIN_HOMEPAGE_SECTIONS: readonly AnyHomepageSectionDefinition[] =
+const BUILTIN_HOMEPAGE_SECTIONS: readonly AnyHomepageSectionDefinition[] =
   [
     heroOrbitSection,
     goalFinderSection,
@@ -23,12 +23,3 @@ export const BUILTIN_HOMEPAGE_SECTIONS: readonly AnyHomepageSectionDefinition[] 
 export function createDefaultHomepageSectionRegistry(): HomepageSectionRegistry {
   return createHomepageSectionRegistry(BUILTIN_HOMEPAGE_SECTIONS);
 }
-
-export {
-  heroOrbitSection,
-  goalFinderSection,
-  architectureLayersSection,
-  productCatalogSection,
-  verifyStripSection,
-  faqHairlineSection,
-};

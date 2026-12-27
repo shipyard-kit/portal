@@ -11,7 +11,7 @@ import {
   validateLocalizedText,
 } from "../schema";
 
-export interface VerifyStripLink {
+interface VerifyStripLink {
   readonly label: string | LocalizedText;
   readonly href: string;
   readonly external?: boolean;
@@ -22,7 +22,7 @@ export interface VerifyStripProps {
   readonly links: readonly VerifyStripLink[];
 }
 
-export function validateVerifyStripProps(
+function validateVerifyStripProps(
   raw: unknown,
   path: string,
 ): ValidationResult<VerifyStripProps> {

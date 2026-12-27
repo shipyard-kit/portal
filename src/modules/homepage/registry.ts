@@ -7,11 +7,11 @@ import type {
 } from "./schema";
 import { validateHomepageManifest } from "./schema";
 
-export interface HomepageJsonLdContext {
+interface HomepageJsonLdContext {
   readonly host?: string | null;
 }
 
-export interface HomepageSectionComponentProps<TProps = unknown> {
+interface HomepageSectionComponentProps<TProps = unknown> {
   readonly id: string;
   readonly props: TProps;
   readonly locale: HomepageLocale;
