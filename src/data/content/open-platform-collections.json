@@ -24,10 +24,10 @@
         "nav": "开源电子书",
         "eyebrow": "开源电子书",
         "title": "开源电子书合集",
-        "description": "15 本开源电子书、架构白皮书与工程实战手册，支持在线章节阅读与 SHA-256 校验的离线包下载。",
+        "description": "14 本开源电子书、架构白皮书与工程实战手册，支持在线章节阅读与 SHA-256 校验的离线包下载。",
         "unit": "本电子书",
         "cta": {
-          "label": "浏览全部 15 本电子书",
+          "label": "浏览全部 14 本电子书",
           "href": "/ebooks/"
         }
       },
@@ -56,7 +56,9 @@
       "repo": "开源仓库",
       "solutionsTitle": "解决方案合集",
       "solutionsDescription": "按多云架构、部署与交付、数据迁移与容灾、安全与工程规范四组整理的公开方案入口。",
-      "whitepapersTitle": "核心架构白皮书"
+      "whitepapersTitle": "核心架构白皮书",
+      "featuredSolutionLabel": "单篇解决方案",
+      "readSolution": "阅读解决方案"
     },
     "topics": [
       {
@@ -264,13 +266,6 @@
             "version": "v1.2",
             "description": "人民币与海外卡之间三条支付路线的实操攻略。",
             "href": "/ebooks/cny-overseas-card-routes/"
-          },
-          {
-            "slug": "google-2026-70-tips",
-            "title": "Google 2026 年 70 条实用 AI 技巧与提示词",
-            "version": "v2026.12.25",
-            "description": "70 条实用 AI 技巧与提示词及配套图文方案。",
-            "href": "/ebooks/google-2026-70-tips/"
           }
         ]
       }
@@ -316,6 +311,14 @@
         "description": "以 XConnect 为例，说明 VPS 入口、公开流量分流、Portal 兜底和 GitOps 交付。",
         "href": "/docs/reference/xconnect-vps-cloudflare-hybrid-whitepaper/"
       }
+    ],
+    "featuredSolutions": [
+      {
+        "eyebrow": "单篇解决方案 · 原开源电子书",
+        "title": "Google 2026 年 70 条实用 AI 技巧与提示词",
+        "description": "Google 2026 年精选的 70 条实用 AI 技巧与提示词，按办公协作、个人助手、学习研究、编程开发、生活消费、旅行出行、影像创作与账号安全 8 大场景整理为单篇解决方案，并附 GPT / Codex 与 DeepSeek / DSH 的 8 大场景对照实操与可复制提示词。",
+        "href": "/docs/open-platform/solutions/google-2026-70-ai-tips-and-prompts/"
+      }
     ]
   },
   "en": {
@@ -343,10 +346,10 @@
         "nav": "Open-source e-books",
         "eyebrow": "Open-source e-books",
         "title": "Open-source e-book collection",
-        "description": "15 open-source e-books, architecture whitepapers, and engineering handbooks, available to read online chapter by chapter or download as SHA-256 verified offline packages.",
+        "description": "14 open-source e-books, architecture whitepapers, and engineering handbooks, available to read online chapter by chapter or download as SHA-256 verified offline packages.",
         "unit": "e-books",
         "cta": {
-          "label": "Browse all 15 e-books",
+          "label": "Browse all 14 e-books",
           "href": "/ebooks/en/"
         }
       },
@@ -375,7 +378,9 @@
       "repo": "Repository",
       "solutionsTitle": "Solutions collection",
       "solutionsDescription": "Public solution entry points organized into four groups: multi-cloud architecture, deployment and delivery, data migration and resilience, and security and engineering standards.",
-      "whitepapersTitle": "Core architecture whitepapers"
+      "whitepapersTitle": "Core architecture whitepapers",
+      "featuredSolutionLabel": "Single-page solution",
+      "readSolution": "Read the solution"
     },
     "topics": [
       {
@@ -583,13 +588,6 @@
             "version": "v1.2",
             "description": "A practical guide to three payment routes between CNY and overseas cards.",
             "href": "/ebooks/cny-overseas-card-routes/"
-          },
-          {
-            "slug": "google-2026-70-tips",
-            "title": "Google 2026: 70 Practical AI Tips and Prompts",
-            "version": "v2026.12.25",
-            "description": "Seventy practical AI tips and prompts with companion illustrated guides.",
-            "href": "/ebooks/google-2026-70-tips/"
           }
         ]
       }
@@ -634,6 +632,14 @@
         "title": "XConnect VPS and Cloudflare Hybrid Traffic Scheduling Whitepaper",
         "description": "Using XConnect as the example: VPS ingress, public traffic splitting, Portal fallback, and GitOps delivery.",
         "href": "/docs/reference/xconnect-vps-cloudflare-hybrid-whitepaper/"
+      }
+    ],
+    "featuredSolutions": [
+      {
+        "eyebrow": "Single-page solution · formerly an open-source e-book",
+        "title": "Google 2026: 70 Practical AI Tips and Prompts (Chinese)",
+        "description": "Google's 70 most helpful AI tips and prompts of 2026, organized as one solution page across eight scenarios: work and documents, personal assistant, learning and languages, coding, shopping and home, travel, photo and video creation, and account security. Includes side-by-side GPT / Codex and DeepSeek / DSH walkthroughs and copy-ready prompts. The article is in Chinese.",
+        "href": "/docs/open-platform/solutions/google-2026-70-ai-tips-and-prompts/"
       }
     ]
   }
