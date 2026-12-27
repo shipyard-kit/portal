@@ -61,6 +61,17 @@ describe("XConnect website content", () => {
       "/download?product=xconnect",
     );
   });
+  it("points the guide entrypoints at the docs site instead of GitHub", () => {
+    const docsGuide =
+      "https://xworktech.com/docs/get-started/overseas-ai-service-access-guide/";
+    for (const locale of ["zh", "en"] as const) {
+      expect(content[locale].guide.cta.href).toBe(docsGuide);
+      const guideNav = content[locale].navigation.links.find((link) =>
+        ["使用攻略", "Guide"].includes(link.label),
+      );
+      expect(guideNav?.href).toBe(docsGuide);
+    }
+  });
   it("rejects incomplete plan comparisons", () => {
     const copy = contentWithCurrentServiceNames("zh");
     copy.plans.rows[0].values.pop();
