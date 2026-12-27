@@ -5,8 +5,12 @@ import {
 } from "@/config/surface-manifests";
 import brandTemplateJson from "../../../templates/home/brand.json";
 import xconnectTemplateJson from "../../../templates/home/xconnect.json";
-import { assertHomepageManifest, type HomepageManifest } from "./schema";
-import { extractGoalFinderItemIds } from "./sections/GoalFinderSection";
+import {
+  assertHomepageManifest,
+  isNonEmptyString,
+  isRecord,
+  type HomepageManifest,
+} from "./schema";
 
 export const DEFAULT_HOMEPAGE_MANIFEST: HomepageManifest =
   assertHomepageManifest(brandTemplateJson, "templates/home/brand.json");
@@ -37,6 +41,20 @@ export function resolveHomepageManifestForHost(
     surface,
     manifest: getHomepageManifest(surface.key),
   };
+}
+
+export function extractGoalFinderItemIds(
+  props: unknown,
+): readonly string[] | undefined {
+  if (!isRecord(props) || !Array.isArray(props.items)) {
+    return undefined;
+  }
+  const ids = props.items
+    .map((item) =>
+      isRecord(item) && isNonEmptyString(item.id) ? item.id : null,
+    )
+    .filter((id): id is string => id !== null);
+  return ids.length > 0 ? ids : undefined;
 }
 
 export function getManifestIntentIds(

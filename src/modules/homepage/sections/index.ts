@@ -32,4 +32,3 @@ export {
   verifyStripSection,
   faqHairlineSection,
 };
-export { extractGoalFinderItemIds } from "./GoalFinderSection";

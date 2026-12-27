@@ -6,7 +6,7 @@ import { resolveCanonicalOrigin } from "@/lib/seoHostPolicy";
 import {
   getManifestIntentIds,
   resolveHomepageManifestForHost,
-} from "@/modules/homepage";
+} from "@/modules/homepage/templates";
 
 const EN_TITLE =
   "XWorkmate · XConnect · XConnect Zero & Open Platform | XWork Technologies";

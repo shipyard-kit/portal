@@ -6,7 +6,6 @@ import BoundaryLink from "@/components/common/BoundaryLink";
 import { defineHomepageSection } from "../registry";
 import type { LocalizedText, ValidationResult } from "../schema";
 import {
-  isNonEmptyString,
   isRecord,
   pickLocalizedText,
   validateLocalizedText,
@@ -238,15 +237,3 @@ export const goalFinderSection = defineHomepageSection<GoalFinderProps>({
     );
   },
 });
-
-export function extractGoalFinderItemIds(
-  props: unknown,
-): readonly string[] | undefined {
-  if (!isRecord(props) || !Array.isArray(props.items)) {
-    return undefined;
-  }
-  const ids = props.items
-    .map((item) => (isRecord(item) && isNonEmptyString(item.id) ? item.id : null))
-    .filter((id): id is string => id !== null);
-  return ids.length > 0 ? ids : undefined;
-}

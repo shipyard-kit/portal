@@ -6,7 +6,7 @@ import { resolveCanonicalOrigin } from "@/lib/seoHostPolicy";
 import {
   getManifestIntentIds,
   resolveHomepageManifestForHost,
-} from "@/modules/homepage";
+} from "@/modules/homepage/templates";
 
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
