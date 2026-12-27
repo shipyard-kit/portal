@@ -199,8 +199,8 @@
               "en": "Cross-platform AI Acceleration"
             },
             "summary": {
-              "zh": "面向五大主流终端的开源 AI 加速客户端，支持线路选择与实时网络质量检测。",
-              "en": "Open-source cross-platform AI acceleration client with route selection and live network quality checks."
+              "zh": "免费导入自建配置，或登录同步托管节点。iOS 支持 Apple 应用内订阅。",
+              "en": "Import your own configuration for free or sign in to sync hosted nodes. Apple in-app subscriptions are available on iOS."
             },
             "short": {
               "zh": "为常用 AI 服务选择合适的加速线路。",
@@ -532,8 +532,8 @@
               "en": "Cross-platform AI Acceleration"
             },
             "summary": {
-              "zh": "面向五大主流终端的开源 AI 加速客户端，支持线路选择与实时网络质量检测。",
-              "en": "Open-source cross-platform AI acceleration client with route selection and live network quality checks."
+              "zh": "免费导入自建配置，或登录同步托管节点。iOS 支持 Apple 应用内订阅。",
+              "en": "Import your own configuration for free or sign in to sync hosted nodes. Apple in-app subscriptions are available on iOS."
             },
             "short": {
               "zh": "为常用 AI 服务选择合适的加速线路。",

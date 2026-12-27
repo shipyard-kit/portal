@@ -46,6 +46,13 @@ type XConnectTeamCopy = Record<
   >;
 
 export type XConnectLocale = {
+  apple: {
+    overview: string;
+    accountData: string;
+    vpnData: string;
+    subscriptions: string;
+    updated: string;
+  };
   plans?: {
     title: string;
     benefitLabel: string;
@@ -141,6 +148,7 @@ export function validateXConnectLocale(
       "newTeamLabel",
       "statusLabel",
     ],
+    apple: ["overview", "accountData", "vpnData", "subscriptions", "updated"],
     navigation: ["label", "copyright"],
     hero: [
       "badge",
