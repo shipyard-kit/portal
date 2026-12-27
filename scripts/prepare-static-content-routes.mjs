@@ -118,7 +118,7 @@ import type { XWorkmateContent } from "../../../../src/lib/xworkmateContent"
 const copy = content as unknown as XWorkmateContent
 const title = "XWorkmate AI 工作空间 — 多模型与 Agent 协作平台"
 const url = \`\${COMPANY_SITE_URL}/products/xworkmate\`
-const imageUrl = \`\${COMPANY_SITE_URL}/marketing/xworkmate/model-analysis.webp\`
+const imageUrl = \`\${COMPANY_SITE_URL}/marketing/xworkmate/desktop-overview.webp\`
 
 export const metadata: Metadata = {
   title,

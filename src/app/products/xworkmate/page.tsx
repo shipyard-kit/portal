@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
         : BRAND_ORIGIN;
   const url =
     profile === "xworkmate" ? origin : `${origin}/products/xworkmate`;
-  const imageUrl = `${origin}/marketing/xworkmate/model-analysis.webp`;
+  const imageUrl = `${origin}/marketing/xworkmate/desktop-overview.webp`;
 
   return {
     title,

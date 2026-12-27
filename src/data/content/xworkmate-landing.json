@@ -1,36 +1,82 @@
 {
   "zh": {
-    "intro": "在同一个工作台里选择 Bot 团队、发起任务，查看模型用量与工作进展。",
-    "dashboardAlt": "模型分析工作台，展示 Token 用量、缓存命中率、小时趋势和工作负荷。",
+    "intro": "XWorkmate 是面向工作场景的 AI 协同工作台，帮助你在同一空间中与 AI 高效协作，专注完成真实任务。",
+    "dashboardAlt": "XWorkmate 工作台示意，展示任务、消息、待处理事项和工作产出趋势。",
+    "heroAction": "立即体验工作台",
     "architecture": "产品架构",
-    "architectureTitle": "一个工作台，连接人与智能体团队。",
-    "architectureLead": "从场景发起会话，按任务组织角色和工具。需要人工审批的步骤，由你决定如何继续。",
-    "nodes": [
-      ["你", "选择场景，给出目标和工作范围。"],
-      ["XWorkmate 工作台", "组织会话与工作区，查看任务进展。"],
-      ["Bot 团队", "按场景组合角色、插件与技能。"]
+    "architectureTitle": "以工作台为核心，连接人与 AI 与团队的协同工作流",
+    "architectureLead": "XWorkmate 提供统一的工作空间，把你的任务、内容与 AI 协同组织起来，让个人工作与团队协作在同一框架中高效推进。",
+    "person": [
+      "你",
+      "提出目标、分配任务并做出最终决策"
     ],
-    "scenarios": "Bot 团队",
-    "scenarioTitle": "从团队每天要做的事开始。",
-    "scenarioLead": "让值班团队整理巡检晨报，让研发团队联合评审多个仓库的 PR。每个场景都列出参与的角色和所需工具。",
-    "scenarioAlt": "Bot 团队场景目录，包含巡检晨报、多仓评审、内容创作、数据对账等场景。",
-    "start": "在 XWorkmate 开始下一项任务"
+    "workspace": "AI 协同工作台",
+    "capabilities": [
+      "工作空间",
+      "AI 协同",
+      "团队协作"
+    ],
+    "agent": [
+      "AI 智能体",
+      "理解任务、协同执行并产出可用成果"
+    ],
+    "team": [
+      "团队",
+      "在共享空间中协作、推进并交付工作"
+    ],
+    "work": "工作方式",
+    "workTitle": [
+      "把 AI 融入日常工作，",
+      "更专注、更高效。"
+    ],
+    "workLead": "在熟悉的工作空间中与 AI 协同：从思考、执行到产出，让 AI 成为你和团队可靠的工作伙伴。",
+    "benefits": [
+      "专注完成任务",
+      "更流畅的协作",
+      "支持个人与团队"
+    ],
+    "photoAlt": "在靠窗的书桌上使用笔记本电脑工作。",
+    "start": "立即使用 XWorkmate，开启与 AI 的协同工作",
+    "supports": "支持"
   },
   "en": {
-    "intro": "Choose a bot team, start a task, and follow model usage and work in progress from one workspace.",
-    "dashboardAlt": "Model analysis workspace showing token usage, cache hits, hourly activity and workload.",
+    "intro": "XWorkmate brings AI into your everyday work. Collaborate in one workspace and focus on the task at hand.",
+    "dashboardAlt": "Illustration of the XWorkmate desktop showing tasks, messages, pending work and an output trend.",
+    "heroAction": "Try the workspace",
     "architecture": "Product architecture",
-    "architectureTitle": "One workspace connects you with your agents.",
-    "architectureLead": "Start a session from a scenario that brings together the roles and tools for your task. You decide how to proceed at human approval steps.",
-    "nodes": [
-      ["You", "Choose a scenario and define the goal and scope."],
-      ["XWorkmate workspace", "Organize sessions and workspaces and follow progress."],
-      ["Bot team", "Bring together roles, plugins and skills for the scenario."]
+    "architectureTitle": "A shared workspace for people, AI and teams",
+    "architectureLead": "Bring tasks, content and AI sessions together so individual work and team projects can move forward in the same space.",
+    "person": [
+      "You",
+      "Set goals, assign tasks and make the final decision."
     ],
-    "scenarios": "Bot teams",
-    "scenarioTitle": "Start with the work your team does every day.",
-    "scenarioLead": "Prepare a morning inspection report or review pull requests across repositories. Each scenario lists the roles and tools involved.",
-    "scenarioAlt": "Bot team catalog with inspection reports, cross-repository review, content production and reconciliation scenarios.",
-    "start": "Start your next task in XWorkmate"
+    "workspace": "AI collaboration workspace",
+    "capabilities": [
+      "Workspace",
+      "AI collaboration",
+      "Teamwork"
+    ],
+    "agent": [
+      "AI agents",
+      "Work together on tasks and deliver results."
+    ],
+    "team": [
+      "Team",
+      "Coordinate and deliver work in a shared space."
+    ],
+    "work": "Ways to work",
+    "workTitle": [
+      "Bring AI into everyday work.",
+      "Find time to focus."
+    ],
+    "workLead": "Work with AI in a familiar space, from the first idea through execution and delivery.",
+    "benefits": [
+      "Focus on tasks",
+      "Collaborate smoothly",
+      "Work solo or together"
+    ],
+    "photoAlt": "Working on a laptop at a desk by the window.",
+    "start": "Start working with AI in XWorkmate",
+    "supports": "Available on"
   }
 }

@@ -4,7 +4,12 @@ import Image from "next/image";
 import {
   ArrowLeftRight,
   ArrowRight,
-  Blocks,
+  Bot,
+  CheckSquare,
+  ChevronDown,
+  Layers,
+  UsersRound,
+  Zap,
   Download,
   Menu,
   UserRound,
@@ -18,7 +23,9 @@ import type { XWorkmateContent } from "@/lib/xworkmateContent";
 import styles from "./XWorkmateProductView.module.css";
 
 const dashboard = "/marketing/xworkmate/model-analysis.webp";
-const scenarios = "/marketing/xworkmate/team-scenarios.webp";
+const platforms = ["Windows", "macOS", "Linux", "iOS", "Android", "Web"];
+const capabilityIcons = [CheckSquare, Layers, UsersRound];
+const benefitIcons = [Zap, Layers, UsersRound];
 const brand = "/marketing/xworkmate/brand-mark.png";
 const downloads = "/download?product=xworkmate";
 
@@ -37,10 +44,10 @@ export default function XWorkmateProductView({
     </BoundaryLink>
   ));
 
-  const actions = (
+  const actions = (primaryLabel: string) => (
     <div className={styles.actions}>
       <BoundaryLink className={styles.primary} href={c.hero.cta.href}>
-        {c.navigation.cta.label}
+        {primaryLabel}
         <ArrowRight size={17} aria-hidden />
       </BoundaryLink>
       <BoundaryLink className={styles.secondary} href={downloads}>
@@ -51,7 +58,7 @@ export default function XWorkmateProductView({
   );
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} lang={language}>
       <header className={styles.header}>
         <BoundaryLink href="#xworkmate-title" className={styles.brand}>
           <Image src={brand} alt="" width={36} height={36} />
@@ -79,29 +86,49 @@ export default function XWorkmateProductView({
       </header>
       <main>
         <section className={styles.hero} aria-labelledby="xworkmate-title">
-          <div>
+          <div className={styles.heroCopy}>
             <p className={styles.kicker}>{c.hero.badge}</p>
             <h1 id="xworkmate-title">
               {c.hero.headline[0]} <span>{c.hero.headline[1]}</span>
             </h1>
             <p className={styles.intro}>{copy.intro}</p>
-            {actions}
-            <p className={styles.platforms}>{c.hero.supportedPlatforms}</p>
+            {actions(copy.heroAction)}
+            <ul className={styles.platforms}>
+              {platforms.map((name) => (
+                <li key={name}>
+                  <Image
+                    src={`/marketing/xworkmate/platform-${name.toLowerCase()}.webp`}
+                    width={17}
+                    height={18}
+                    alt=""
+                  />
+                  {name}
+                </li>
+              ))}
+            </ul>
           </div>
           <a
-            className={styles.shot}
+            className={styles.scene}
             href={dashboard}
             target="_blank"
             rel="noreferrer"
+            aria-label={c.hero.imageCaption}
           >
             <Image
-              src={dashboard}
+              src="/marketing/xworkmate/desktop-scene.webp"
+              width={523}
+              height={432}
+              sizes="(max-width: 760px) 100vw, 51vw"
               alt={copy.dashboardAlt}
-              width={1584}
-              height={832}
-              sizes="(max-width: 840px) 94vw, 52vw"
               priority
             />
+          </a>
+          <a
+            className={styles.down}
+            href="#architecture"
+            aria-label={copy.architecture}
+          >
+            <ChevronDown size={25} />
           </a>
         </section>
         <section
@@ -114,51 +141,85 @@ export default function XWorkmateProductView({
           </p>
           <h2 id="architecture-title">{copy.architectureTitle}</h2>
           <p className={styles.lead}>{copy.architectureLead}</p>
-          <ol className={styles.diagram}>
-            {copy.nodes.map(([name, detail], i) => (
-              <li key={name}>
-                {i === 0 ? (
-                  <UserRound aria-hidden />
-                ) : i === 1 ? (
-                  <Image src={brand} width={38} height={38} alt="" />
-                ) : (
-                  <Blocks aria-hidden />
-                )}
+          <div className={styles.diagram}>
+            <div className={styles.actor}>
+              <i>
+                <UserRound aria-hidden />
+              </i>
+              <div>
+                <h3>{copy.person[0]}</h3>
+                <p>{copy.person[1]}</p>
+              </div>
+            </div>
+            <ArrowLeftRight className={styles.connector} aria-hidden />
+            <div className={styles.hub}>
+              <div className={styles.hubName}>
+                <Image src={brand} width={56} height={56} alt="" />
                 <div>
-                  <h3>{name}</h3>
-                  <p>{detail}</p>
+                  <h3>XWorkmate</h3>
+                  <p>{copy.workspace}</p>
                 </div>
-                {i < 2 && (
-                  <ArrowLeftRight
-                    className={styles.connector}
-                    size={22}
-                    aria-hidden
-                  />
-                )}
-              </li>
-            ))}
-          </ol>
+              </div>
+              <ul>
+                {copy.capabilities.map((label, index) => {
+                  const Icon = capabilityIcons[index];
+                  return (
+                    <li key={label}>
+                      <Icon aria-hidden />
+                      {label}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+            <ArrowLeftRight className={styles.connector} aria-hidden />
+            <div className={styles.peers}>
+              {[copy.agent, copy.team].map(([title, description], index) => {
+                const Icon = index === 0 ? Bot : UsersRound;
+                return (
+                  <div key={title}>
+                    <i>
+                      <Icon aria-hidden />
+                    </i>
+                    <div>
+                      <h3>{title}</h3>
+                      <p>{description}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </section>
         <section className={styles.guide} aria-labelledby="guide-title">
           <div>
-            <p className={styles.kicker}>{copy.scenarios}</p>
-            <h2 id="guide-title">{copy.scenarioTitle}</h2>
-            <p className={styles.lead}>{copy.scenarioLead}</p>
+            <p className={styles.kicker}>{copy.work}</p>
+            <h2 id="guide-title">
+              {copy.workTitle.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </h2>
+            <p className={styles.lead}>{copy.workLead}</p>
+            <ul className={styles.benefits}>
+              {copy.benefits.map((label, index) => {
+                const Icon = benefitIcons[index];
+                return (
+                  <li key={label}>
+                    <Icon aria-hidden />
+                    {label}
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-          <a
-            className={styles.shot}
-            href={scenarios}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Image
-              src={scenarios}
-              alt={copy.scenarioAlt}
-              width={1400}
-              height={693}
-              sizes="(max-width: 840px) 94vw, 52vw"
-            />
-          </a>
+          <Image
+            className={styles.photo}
+            src="/marketing/xworkmate/focused-work.webp"
+            alt={copy.photoAlt}
+            width={482}
+            height={301}
+            sizes="(max-width: 760px) 94vw, 47vw"
+          />
         </section>
         <section
           className={styles.start}
@@ -166,7 +227,10 @@ export default function XWorkmateProductView({
           aria-labelledby="source-title"
         >
           <h2 id="source-title">{copy.start}</h2>
-          {actions}
+          {actions(c.navigation.cta.label)}
+          <p className={styles.support}>
+            {copy.supports}　{platforms.join("　·　")}
+          </p>
         </section>
       </main>
       <footer className={styles.footer}>
