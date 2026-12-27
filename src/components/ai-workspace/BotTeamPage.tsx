@@ -2,9 +2,10 @@
 
 import { Bot, Loader2, LogIn, RefreshCw, Send } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import BoundaryLink from "@/components/common/BoundaryLink";
+import { AgentTeamsScenarioCatalog } from "@/components/ai-workspace/AgentTeamsScenarioCatalog";
 import {
   formatRelativeTime,
   sessionStatusLabel,
@@ -54,6 +55,7 @@ export function BotTeamPage() {
   const [text, setText] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const composerSectionRef = useRef<HTMLElement | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -121,8 +123,11 @@ export function BotTeamPage() {
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto bg-[#f8fafc] px-4 py-6 dark:bg-surface">
-        <div className="mx-auto w-full max-w-[760px] space-y-5">
-          <section className="rounded-2xl border border-[#e1e6ed] bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.04)] dark:border-surface-border">
+        <div className="mx-auto w-full max-w-[1120px] space-y-6">
+          <section
+            ref={composerSectionRef}
+            className="rounded-2xl border border-[#e1e6ed] bg-white p-4 shadow-[0_4px_18px_rgba(15,23,42,0.04)] dark:border-surface-border"
+          >
             <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="角色">
               {ROLE_CHOICES.map((choice) => (
                 <button
@@ -168,6 +173,16 @@ export function BotTeamPage() {
               </button>
             </div>
           </section>
+
+          <AgentTeamsScenarioCatalog
+            onApplyTemplate={(template) => {
+              setText(template.promptZh);
+              composerSectionRef.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest",
+              });
+            }}
+          />
 
           <section>
             <h2 className="mb-2 px-1 text-xs font-medium text-[#8a93a2] dark:text-text-subtle">任务</h2>
