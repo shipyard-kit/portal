@@ -353,6 +353,8 @@ function emitFlagAction(
   try {
     rumClient?.addAction?.("gfeature_flag_evaluation", {
       flag_key: flagKey,
+      gfeature_flag_key: flagKey,
+      gfeature_outcome: source === "fallback_error" ? "error" : "success",
       value,
       source,
       ...(variant ? { variant } : {}),
@@ -360,6 +362,107 @@ function emitFlagAction(
     });
   } catch {
     // Observability must never interrupt product flows.
+  }
+}
+
+export type GuanceSdkModules = {
+  datafluxRum: DatafluxRumGlobal;
+  OpenFeature: {
+    setContext?: (context: Record<string, unknown>) => Promise<void> | void;
+    setProviderAndWait: (provider: unknown) => Promise<void>;
+    getClient: () => OpenFeatureLikeClient;
+  };
+  GFeatureWebProvider: new (options: Record<string, unknown>) => unknown;
+  Mode: { RemoteOfrep: unknown };
+};
+
+export type InitOpenFeatureBridgeOptions = {
+  targetingKey?: string;
+  rumClient?: DatafluxRumGlobal | null;
+  loader?: () => Promise<GuanceSdkModules>;
+};
+
+export function resolveGFeatureOfrepUrl(endpoint: string, flagKey: string): string {
+  const base = endpoint.replace(/\/$/, "");
+  const encodedKey = encodeURIComponent(flagKey);
+  if (base.endsWith("/ofrep/v1")) {
+    return `${base}/evaluate/flags/${encodedKey}`;
+  }
+  if (base.endsWith("/v1/gfeature")) {
+    return `${base}/ofrep/v1/evaluate/flags/${encodedKey}`;
+  }
+  return `${base}/v1/gfeature/ofrep/v1/evaluate/flags/${encodedKey}`;
+}
+
+/**
+ * 可选旁路初始化器：动态加载 @cloudcare/browser-rum、@openfeature/web-sdk 与 @cloudcare/gfeature-web。
+ * - 默认关闭：未开启 bypass 或缺少 gfeature 配置时直接返回 null，零动态 import；
+ * - 零硬编码：全部参数来自 resolveGuanceBypassConfig()，applicationId 与 RUM 共享同一值；
+ * - 失败开放：任何模块缺失、网络异常或初始化失败都静默返回 null，不影响业务主流程。
+ */
+export async function initGuanceOpenFeatureBridge(
+  config: GuanceBypassConfig,
+  options: InitOpenFeatureBridgeOptions = {},
+): Promise<OpenFeatureLikeClient | null> {
+  if (!config.enabled || !config.gfeature) {
+    return null;
+  }
+
+  try {
+    const modules = options.loader
+      ? await options.loader()
+      : await (async (): Promise<GuanceSdkModules> => {
+          const dynamicImport = (specifier: string) =>
+            import(/* @vite-ignore */ /* webpackIgnore: true */ specifier);
+          const [rumMod, ofMod, gfMod] = await Promise.all([
+            dynamicImport("@cloudcare/browser-rum"),
+            dynamicImport("@openfeature/web-sdk"),
+            dynamicImport("@cloudcare/gfeature-web"),
+          ]);
+          return {
+            datafluxRum: rumMod.datafluxRum as DatafluxRumGlobal,
+            OpenFeature: ofMod.OpenFeature as GuanceSdkModules["OpenFeature"],
+            GFeatureWebProvider:
+              gfMod.GFeatureWebProvider as GuanceSdkModules["GFeatureWebProvider"],
+            Mode: gfMod.Mode as GuanceSdkModules["Mode"],
+          };
+        })();
+
+    const rumClient =
+      options.rumClient !== undefined ? options.rumClient : modules.datafluxRum;
+
+    if (
+      config.rum &&
+      options.rumClient === undefined &&
+      rumClient &&
+      typeof rumClient.init === "function"
+    ) {
+      rumClient.init(buildGuanceRumInitPayload(config.rum));
+      if (config.rum.canaryLane) {
+        rumClient.setGlobalContextProperty?.("canary_lane", config.rum.canaryLane);
+      }
+    }
+
+    const provider = new modules.GFeatureWebProvider({
+      endpoint: config.gfeature.endpoint,
+      environment: config.gfeature.environment,
+      mode: modules.Mode.RemoteOfrep,
+      ...(config.gfeature.applicationId
+        ? { applicationId: config.gfeature.applicationId }
+        : {}),
+      ...(config.gfeature.clientToken
+        ? { clientToken: config.gfeature.clientToken }
+        : {}),
+      guanceRum: { client: rumClient },
+    });
+
+    if (options.targetingKey && typeof modules.OpenFeature.setContext === "function") {
+      await modules.OpenFeature.setContext({ targetingKey: options.targetingKey });
+    }
+    await modules.OpenFeature.setProviderAndWait(provider);
+    return modules.OpenFeature.getClient();
+  } catch {
+    return null;
   }
 }
 
@@ -420,7 +523,7 @@ export async function evaluateGuanceFeatureFlag<T extends boolean | string | num
     };
   }
 
-  const url = `${config.gfeature.endpoint}/ofrep/v1/evaluate/flags/${encodeURIComponent(flagKey)}`;
+  const url = resolveGFeatureOfrepUrl(config.gfeature.endpoint, flagKey);
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     "X-Guance-Environment": config.gfeature.environment,
