@@ -81,4 +81,58 @@ describe("LanguageProvider & LanguageToggle route-aware bilingual behavior", () 
 
     expect(navState.push).toHaveBeenCalledWith("/?intent=open-platform&utm_source=ads");
   });
+
+  it("navigates from /products/open-platform/ to the English URL when selecting English", () => {
+    navState.pathname = "/products/open-platform/";
+    window.history.replaceState({}, "", "/products/open-platform/?utm_source=test");
+
+    render(
+      <LanguageProvider>
+        <LanguageToggle size="md" />
+      </LanguageProvider>,
+    );
+
+    fireEvent.change(screen.getByLabelText("Language switcher"), {
+      target: { value: "en" },
+    });
+
+    expect(navState.push).toHaveBeenCalledWith(
+      "/en/products/open-platform?utm_source=test",
+    );
+  });
+
+  it("navigates from /en/products/open-platform/ to the Chinese URL when selecting Chinese", () => {
+    navState.pathname = "/en/products/open-platform/";
+    window.history.replaceState({}, "", "/en/products/open-platform/?utm_source=test");
+
+    render(
+      <LanguageProvider>
+        <LanguageToggle size="md" />
+      </LanguageProvider>,
+    );
+
+    fireEvent.change(screen.getByLabelText("Language switcher"), {
+      target: { value: "zh" },
+    });
+
+    expect(navState.push).toHaveBeenCalledWith(
+      "/products/open-platform?utm_source=test",
+    );
+  });
+
+  it("keeps other product pages in place when switching language", () => {
+    navState.pathname = "/products/xconnect/";
+
+    render(
+      <LanguageProvider>
+        <LanguageToggle size="md" />
+      </LanguageProvider>,
+    );
+
+    fireEvent.change(screen.getByLabelText("Language switcher"), {
+      target: { value: "en" },
+    });
+
+    expect(navState.push).not.toHaveBeenCalled();
+  });
 });

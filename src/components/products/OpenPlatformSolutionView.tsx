@@ -8,6 +8,7 @@ import { useLanguage } from "@/i18n/LanguageProvider";
 import { publicDiscovery } from "@/data/content/public-discovery";
 import openPlatformData from "@/data/content/open-platform.json";
 import { ProductCards } from "./ProductOverview";
+import OpenPlatformCollections from "./OpenPlatformCollections";
 import styles from "./ProductCatalog.module.css";
 
 const CAPABILITY_ICONS = [Layers, ShieldCheck, Activity];
@@ -40,6 +41,10 @@ export default function OpenPlatformSolutionView() {
             </div>
           </div>
         </section>
+        <OpenPlatformCollections
+          locale={locale}
+          solutions={product.solutions}
+        />
         <section className={styles.section}>
           <div className={styles.container}>
             <p className={styles.eyebrow}>{copy.architectureLabel[locale]}</p>
@@ -76,32 +81,6 @@ export default function OpenPlatformSolutionView() {
                 </li>
               ))}
             </ol>
-          </div>
-        </section>
-        <section className={styles.section}>
-          <div className={styles.container}>
-            <h2>{copy.pathsTitle[locale]}</h2>
-            <div className={styles.resourceGrid}>
-              {product.solutions.map((group) => (
-                <article key={group.title} className={styles.card}>
-                  <h3>{group.title}</h3>
-                  <p className={styles.description}>{group.description}</p>
-                  <ul>
-                    {group.links.map((link) => (
-                      <li key={link.href}>
-                        <BoundaryLink
-                          href={link.href}
-                          className={styles.textLink}
-                        >
-                          {link.label}
-                          <ArrowRight size={16} aria-hidden="true" />
-                        </BoundaryLink>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
-            </div>
           </div>
         </section>
         <section className={styles.solutionSection}>

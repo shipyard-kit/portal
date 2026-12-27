@@ -26,10 +26,18 @@ export default function LanguageToggle({
   const handleChange = (next: "en" | "zh") => {
     setLanguage(next);
     const search = typeof window !== "undefined" ? window.location.search : "";
-    if (pathname === "/" && next === "en") {
+    // The static export uses trailing slashes; compare without them.
+    const route =
+      pathname && pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+    if (route === "/" && next === "en") {
       router.push(`/en${search}`);
-    } else if (pathname === "/en" && next === "zh") {
+    } else if (route === "/en" && next === "zh") {
       router.push(`/${search}`);
+    } else if (route === "/products/open-platform" && next === "en") {
+      // Open Platform has a dedicated English URL under /en/.
+      router.push(`/en/products/open-platform${search}`);
+    } else if (route === "/en/products/open-platform" && next === "zh") {
+      router.push(`/products/open-platform${search}`);
     }
   };
 
