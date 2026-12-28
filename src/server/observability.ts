@@ -10,24 +10,9 @@ import { metrics as sdkMetrics, NodeSDK } from '@opentelemetry/sdk-node'
 
 ;(globalThis as { __OTEL_TRACE_API__?: typeof trace }).__OTEL_TRACE_API__ = trace
 
-export type TracingProvider = 'otel' | 'ddtrace' | 'none'
-
-export interface DDTraceRuntimeConfig {
-  hostname: string
-  port: string
-  service: string
-  env: string
-  logInjection: boolean
-}
+export type TracingProvider = 'otel' | 'none'
 
 let started = false
-let activeProvider: TracingProvider = 'none'
-let activeDDTracer: typeof import('dd-trace').default | null = null
-
-function getGlobalDDTracer(): typeof import('dd-trace').default | null {
-  return (globalThis as { __DD_TRACER__?: typeof import('dd-trace').default }).__DD_TRACER__ ?? null
-}
-
 function firstNonEmpty(...values: Array<string | undefined>): string {
   for (const value of values) {
     const trimmed = value?.trim()
@@ -80,80 +65,16 @@ export function resolveOtelMetricsEndpoint(
  */
 export function resolveTracingProvider(env: NodeJS.ProcessEnv = process.env): TracingProvider {
   const explicit = env.TRACING_PROVIDER?.trim().toLowerCase()
-  if (explicit === 'otel' || explicit === 'ddtrace' || explicit === 'none') {
-    return explicit
-  }
-
-  const hasOtelEndpoint = Boolean(
-    resolveOtelTracesEndpoint(env) || resolveOtelMetricsEndpoint(env),
-  )
-  if (hasOtelEndpoint) {
-    return 'otel'
-  }
-
-  const ddHost = env.DD_AGENT_HOST?.trim()
-  if (ddHost && env.DD_TRACE_ENABLED?.trim().toLowerCase() !== 'false') {
-    return 'ddtrace'
-  }
-
-  return 'none'
+  if (env.APM_COMPILED === 'false' || (explicit && explicit !== 'otel')) return 'none'
+  return resolveOtelTracesEndpoint(env) || resolveOtelMetricsEndpoint(env) ? 'otel' : 'none'
 }
 
-export function resolveDDTraceConfig(env: NodeJS.ProcessEnv = process.env): DDTraceRuntimeConfig {
-  return {
-    hostname: firstNonEmpty(env.DD_AGENT_HOST, 'datakit-service.datakit.svc'),
-    port: firstNonEmpty(env.DD_TRACE_AGENT_PORT, '9529'),
-    service: firstNonEmpty(env.DD_SERVICE, env.OTEL_SERVICE_NAME, 'web-saas-console'),
-    env: firstNonEmpty(
-      env.DD_ENV,
-      env.OTEL_ENVIRONMENT,
-      env.RUNTIME_ENV,
-      env.NEXT_PUBLIC_RUNTIME_ENVIRONMENT,
-      env.ENVIRONMENT,
-    ),
-    logInjection: env.DD_LOGS_INJECTION?.trim().toLowerCase() !== 'false',
-  }
-}
-
-/**
- * Starts tracing for the resolved provider (OTel first, DDTrace fallback).
- */
 export async function startTracing() {
   if (started) return
 
   const provider = resolveTracingProvider(process.env)
   if (provider === 'none') {
-    console.warn('[tracing] Console tracing disabled: neither OTLP nor DD_AGENT_HOST is active')
-    return
-  }
-
-  if (provider === 'ddtrace') {
-    const preloaded = getGlobalDDTracer()
-    if (preloaded) {
-      activeDDTracer = preloaded
-      activeProvider = 'ddtrace'
-      started = true
-      return
-    }
-    const cfg = resolveDDTraceConfig(process.env)
-    const ddtrace = (await import('dd-trace')).default
-    ddtrace.init({
-      hostname: cfg.hostname,
-      port: cfg.port,
-      service: cfg.service,
-      env: cfg.env,
-      logInjection: cfg.logInjection,
-    })
-    activeDDTracer = ddtrace
-    ;(globalThis as { __DD_TRACER__?: typeof ddtrace }).__DD_TRACER__ = ddtrace
-    activeProvider = 'ddtrace'
-    started = true
-    console.info('[ddtrace] Console tracing started', {
-      service: cfg.service,
-      env: cfg.env,
-      hostname: cfg.hostname,
-      port: cfg.port,
-    })
+    console.warn('[tracing] Console tracing disabled: no active OTLP provider')
     return
   }
 
@@ -189,7 +110,6 @@ export async function startTracing() {
     : undefined
 
   started = true
-  activeProvider = 'otel'
   const sdk = new NodeSDK({
     resource: resourceFromAttributes({
       'service.name': serviceName,
@@ -283,15 +203,14 @@ export function parseTracingTTLMs(raw?: string | null): number {
 
 export function getConsoleTracingDebugStatus(): ConsoleTracingDebugStatus {
   const state = getDebugState()
-  const cfg = resolveDDTraceConfig(process.env)
   const now = Date.now()
   const hasActiveExpiry = state.expiresAtMs !== null && state.expiresAtMs > now
   return {
-    service: cfg.service,
+    service: firstNonEmpty(process.env.OTEL_SERVICE_NAME, 'web-saas-console'),
     provider: state.provider,
     enabled: state.enabled,
     defaultEnabled: state.defaultEnabled,
-    agentAddr: `${cfg.hostname}:${cfg.port}`,
+    agentAddr: state.provider === 'otel' ? 'OTLP' : '',
     ...(hasActiveExpiry && state.expiresAtMs !== null
       ? { expiresAt: new Date(state.expiresAtMs).toISOString() }
       : {}),
@@ -313,16 +232,13 @@ export function setConsoleTracingDebugEnabled(
   }
   state.expiresAtMs = null
 
-  if (!enabled) {
+  if (!enabled || state.provider === 'none') {
     state.enabled = false
     return getConsoleTracingDebugStatus()
   }
 
   const ttlMs = parseTracingTTLMs(ttlRaw)
   state.enabled = true
-  if (state.provider === 'none') {
-    state.provider = 'ddtrace'
-  }
   state.expiresAtMs = Date.now() + ttlMs
   state.timer = setTimeout(() => {
     state.enabled = state.defaultEnabled

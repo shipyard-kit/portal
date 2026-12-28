@@ -146,8 +146,9 @@ export async function handleOfrepBulkEvaluate(
   }
 
   const router = deps?.router ?? createOfrepRouter({ bundle, env });
+  const evaluationStarted = performance.now();
   const outcome = await router.evaluateAllPublicFlags(trustedContext);
-  const latencyMs = Date.now() - startedAt;
+  const latencyMs = performance.now() - evaluationStarted;
 
   for (const flag of outcome.flags) {
     const provider: BackendId =
@@ -160,7 +161,8 @@ export async function handleOfrepBulkEvaluate(
         : undefined);
     recordOfrepEvaluation({
       flagKey: flag.key,
-      variant: flag.variant ?? String(flag.value),
+      variant: flag.variant ?? "",
+      sharedBatch: outcome.flags.length > 1,
       reason: flag.reason,
       provider,
       cacheStatus: outcome.degraded ? "FALLBACK" : "MISS",
@@ -251,8 +253,9 @@ export async function handleOfrepSingleEvaluate(
   }
 
   const router = deps?.router ?? createOfrepRouter({ bundle, env });
+  const evaluationStarted = performance.now();
   const outcome = await router.evaluateFlag(flag, trustedContext);
-  const latencyMs = Date.now() - startedAt;
+  const latencyMs = performance.now() - evaluationStarted;
 
   const errorType =
     outcome.errorType ??
@@ -262,7 +265,7 @@ export async function handleOfrepSingleEvaluate(
 
   recordOfrepEvaluation({
     flagKey: flag.key,
-    variant: outcome.result.variant ?? String(outcome.result.value),
+    variant: outcome.result.variant ?? "",
     reason: outcome.result.reason,
     provider: outcome.provider,
     cacheStatus: outcome.degraded ? "FALLBACK" : "MISS",

@@ -10,7 +10,7 @@ import {
   COMPANY_SITE_URL,
   COMPANY_SUPPORT_EMAIL,
 } from "../../src/lib/company"
-import { resolveSiteAnalytics } from "../../src/lib/siteAnalytics"
+
 import { StaticProviders } from "./StaticProviders"
 
 function resolveStaticSiteUrl(rawUrl: string | undefined): string {
@@ -159,11 +159,6 @@ export default function StaticDashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  const analytics = resolveSiteAnalytics("brand")
-  const shouldInitGtag = Boolean(
-    analytics.googleTagManagerId || analytics.googleId,
-  )
-
   return (
     <html lang="zh" style={{ colorScheme: "light" }} suppressHydrationWarning>
       <head>
@@ -173,34 +168,6 @@ export default function StaticDashboardLayout({
             __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
           }}
         />
-        {analytics.googleTagManagerId ? (
-          <script
-            async
-            src={`https://www.googletagmanager.com/gtm.js?id=${analytics.googleTagManagerId}`}
-          />
-        ) : null}
-        {analytics.googleId ? (
-          <script
-            async
-            src={`https://www.googletagmanager.com/gtag/js?id=${analytics.googleId}`}
-          />
-        ) : null}
-        {shouldInitGtag ? (
-          <script
-            dangerouslySetInnerHTML={{
-              __html: [
-                "window.dataLayer = window.dataLayer || [];",
-                "function gtag(){dataLayer.push(arguments);}",
-                "gtag('js', new Date());",
-                analytics.googleId
-                  ? `gtag('config', ${JSON.stringify(analytics.googleId)});`
-                  : "",
-              ]
-                .filter(Boolean)
-                .join("\n"),
-            }}
-          />
-        ) : null}
       </head>
       <body className="bg-[var(--color-background)] text-[var(--color-text)]">
         <StaticProviders>{children}</StaticProviders>

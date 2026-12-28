@@ -7,17 +7,6 @@ type ActiveOtelTraceApi = {
   getActiveSpan?: () => { spanContext?: () => ActiveSpanContext | undefined } | undefined
 }
 
-type ActiveDDTracer = {
-  scope?: () => {
-    active?: () => {
-      context?: () => {
-        toTraceId?: () => string
-        toSpanId?: () => string
-      } | null
-    } | null
-  }
-}
-
 function firstNonEmpty(...values: Array<string | undefined>): string {
   for (const value of values) {
     const trimmed = value?.trim()
@@ -27,26 +16,17 @@ function firstNonEmpty(...values: Array<string | undefined>): string {
 }
 
 /**
- * Emits trace/service metadata without importing Node-only OTel or dd-trace SDKs,
+ * Emits trace/service metadata without importing Node-only OTel SDKs,
  * keeping Cloudflare Worker bundles lightweight while K3s Node Pods populate globals.
  */
 export function traceLogFields(): Record<string, string> {
   const globals = globalThis as {
     __OTEL_TRACE_API__?: ActiveOtelTraceApi
-    __DD_TRACER__?: ActiveDDTracer
   }
 
   const spanContext = globals.__OTEL_TRACE_API__?.getActiveSpan?.()?.spanContext?.()
-  let traceId = spanContext?.traceId ?? ''
-  let spanId = spanContext?.spanId ?? ''
-
-  if (!traceId && globals.__DD_TRACER__) {
-    const ddCtx = globals.__DD_TRACER__.scope?.()?.active?.()?.context?.()
-    if (ddCtx) {
-      traceId = ddCtx.toTraceId?.() ?? ''
-      spanId = ddCtx.toSpanId?.() ?? ''
-    }
-  }
+  const traceId = spanContext?.traceId ?? ''
+  const spanId = spanContext?.spanId ?? ''
 
   return {
     trace_id: traceId,

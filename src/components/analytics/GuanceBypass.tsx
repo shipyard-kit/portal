@@ -1,17 +1,14 @@
 "use client";
 
-import Script from "next/script";
-import { useCallback, useEffect, useRef } from "react";
-import EmailPrivacyBoundary from "./EmailPrivacyBoundary";
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import {
   installFluxgateHeaderBypass,
   type FluxgateHeaderObservation,
 } from "@/lib/fluxgateHeaderBypass";
 import {
-  buildGuanceRumInitPayload,
   evaluateGuanceFeatureFlag,
   toSanitizedBypassSnapshot,
-  type DatafluxRumGlobal,
   type GuanceBypassConfig,
   type GuanceBypassRuntimeSnapshot,
   type GFeatureEvalResult,
@@ -19,7 +16,6 @@ import {
 
 declare global {
   interface Window {
-    DATAFLUX_RUM?: DatafluxRumGlobal;
     __SHIPYARD_GUANCE_BYPASS__?: {
       status: GuanceBypassRuntimeSnapshot;
       evaluateFlag: <T extends boolean | string | number>(
@@ -35,45 +31,18 @@ declare global {
 /**
  * 观测云（Guance）旁路验证组件。
  * - 默认关闭：config.enabled === false 时渲染 null，不加载任何脚本，不发任何请求；
- * - 包裹在 EmailPrivacyBoundary 内，确保 /email* 路径零追踪；
+ * - 按路由隔离，确保 /email* 路径零追踪；
  * - 在 window.__SHIPYARD_GUANCE_BYPASS__ 暴露脱敏状态、fail-open 评估入口与可选 FluxGate 响应头观测缓存。
  */
 export function GuanceBypass({ config }: { config: GuanceBypassConfig }) {
-  const rumInitializedRef = useRef(false);
-
-  const initRum = useCallback(() => {
-    if (!config.rum || rumInitializedRef.current || typeof window === "undefined") {
-      return;
-    }
-    const rum = window.DATAFLUX_RUM;
-    if (!rum || typeof rum.init !== "function") {
-      return;
-    }
-    const payload = buildGuanceRumInitPayload(config.rum);
-    const applyInit = () => {
-      if (rumInitializedRef.current) return;
-      rumInitializedRef.current = true;
-      rum.init?.(payload);
-      if (config.rum?.canaryLane) {
-        rum.setGlobalContextProperty?.("canary_lane", config.rum.canaryLane);
-      }
-    };
-
-    if (typeof rum.onReady === "function") {
-      rum.onReady(applyInit);
-    } else {
-      applyInit();
-    }
-  }, [config.rum]);
-
+  const pathname = usePathname();
   useEffect(() => {
-    if (!config.enabled || typeof window === "undefined") {
+    if (pathname?.startsWith("/email") || !config.enabled || typeof window === "undefined") {
       return;
     }
     const fluxgateHandle = config.fluxgateHeaderBypass
       ? installFluxgateHeaderBypass({
           targetWindow: window,
-          getRumClient: () => window.DATAFLUX_RUM ?? null,
         })
       : null;
 
@@ -83,31 +52,10 @@ export function GuanceBypass({ config }: { config: GuanceBypassConfig }) {
         evaluateGuanceFeatureFlag(config, key, defaultValue, context),
       getFluxgateObservations: () => fluxgateHandle?.getObservations() ?? [],
     };
-    initRum();
     return () => {
       fluxgateHandle?.uninstall();
       delete window.__SHIPYARD_GUANCE_BYPASS__;
     };
-  }, [config, initRum]);
-
-  if (
-    !config.enabled ||
-    (!config.rum && !config.gfeature && !config.fluxgateHeaderBypass)
-  ) {
-    return null;
-  }
-
-  return (
-    <EmailPrivacyBoundary>
-      {config.rum ? (
-        <Script
-          id="guance-rum-sdk"
-          src={config.rum.sdkUrl}
-          strategy="afterInteractive"
-          crossOrigin="anonymous"
-          onLoad={initRum}
-        />
-      ) : null}
-    </EmailPrivacyBoundary>
-  );
+  }, [config, pathname]);
+  return null;
 }

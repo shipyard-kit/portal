@@ -159,9 +159,6 @@ COPY --from=builder /app/dashboard/node_modules/supports-color ./node_modules/su
 COPY --from=builder /app/dashboard/node_modules/has-flag ./node_modules/has-flag
 ARG ENABLE_APM=true
 ENV APM_COMPILED=${ENABLE_APM}
-COPY --from=builder /app/dashboard/node_modules/dd-trace ./node_modules/dd-trace
-COPY --from=builder /app/dashboard/node_modules/dc-polyfill ./node_modules/dc-polyfill
-COPY --from=builder /app/dashboard/node_modules/opentracing ./node_modules/opentracing
 # Next's standalone trace excludes the compiled instrumentation entrypoint.
 # Copy it explicitly so the runtime server executes instrumentation.ts before
 # accepting requests when APM/OTel is explicitly enabled.
@@ -173,15 +170,8 @@ COPY --from=builder /app/dashboard/.next/server/instrumentation.js ./.next/serve
 COPY --from=builder /app/dashboard/static-dashboard/out /usr/share/nginx/html
 COPY --from=builder /app/dashboard/.next/static /usr/share/nginx/html/_next/static
 COPY deploy/nginx/all-in-one.conf /etc/nginx/conf.d/default.conf
-COPY scripts/ddtrace-preload.cjs ./scripts/ddtrace-preload.cjs
 RUN if [ "$ENABLE_APM" != "true" ]; then \
-      rm -rf ./node_modules/dd-trace ./node_modules/@datadog ./node_modules/dc-polyfill ./node_modules/opentracing \
-             ./node_modules/@opentelemetry/sdk-node ./node_modules/@opentelemetry/sdk-trace-base ./node_modules/@opentelemetry/sdk-trace-node \
-             ./node_modules/@opentelemetry/exporter-trace-otlp-grpc ./node_modules/@opentelemetry/exporter-trace-otlp-proto \
-             ./node_modules/@opentelemetry/otlp-exporter-base ./node_modules/@opentelemetry/otlp-transformer \
-             ./node_modules/@opentelemetry/instrumentation-http ./node_modules/@opentelemetry/instrumentation-undici \
-             ./node_modules/require-in-the-middle ./node_modules/import-in-the-middle \
-             ./scripts/ddtrace-preload.cjs; \
+      rm -rf ./node_modules/@opentelemetry/sdk-* ./node_modules/@opentelemetry/exporter-*; \
     fi && \
     rm -rf ./node_modules/next/dist/compiled/@vercel/og && \
     find ./node_modules -type f \( -name "*.map" -o -name "*.md" -o -name "*.ts" ! -name "*.d.ts" \) -delete 2>/dev/null || true

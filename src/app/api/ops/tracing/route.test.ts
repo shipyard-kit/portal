@@ -20,8 +20,8 @@ describe("/api/ops/tracing admin-only debug toggle route", () => {
     process.env.RUNTIME_AUTH_URL = "http://accounts.internal";
     process.env.RUNTIME_BILLING_SERVICE_URL = "http://billing.internal";
     process.env.RUNTIME_DOCS_SERVICE_URL = "http://content.internal";
-    process.env.DD_TRACE_ENABLED = "false";
-    process.env.DD_AGENT_HOST = "datakit-service.observability-prod.svc";
+    process.env.OTEL_SDK_DISABLED = "false";
+    process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "http://collector:4318";
   });
 
   afterEach(() => {
@@ -72,7 +72,7 @@ describe("/api/ops/tracing admin-only debug toggle route", () => {
       return new Response(
         JSON.stringify({
           service: name,
-          provider: "ddtrace",
+          provider: "otel",
           enabled: true,
           defaultEnabled: false,
           agentAddr: "datakit-service.observability-prod.svc:9529",

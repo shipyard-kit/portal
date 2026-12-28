@@ -1,39 +1,6 @@
-import type { TWebReleaseMetadata } from "./webReleaseMetadata";
-
-/**
- * 观测云（Guance）旁路验证层 — 零硬编码绑定、默认关闭、失败开放（fail-open）。
- *
- * 设计约束：
- * - RUM 可选加载，特性求值仅使用同源 OFREP；
- * - 源码中不硬编码任何 applicationId / clientToken / site / DataWay endpoint / environmentKey；
- * - 未显式开启 GUANCE_BYPASS_ENABLED（或触发 NEXT_PUBLIC_ANALYTICS_DISABLED=1）时零脚本、零网络请求；
- * - 服务端使用动态 bracket 读取 process.env[key]，保证同一不可变 Docker digest 可在多环境按运行时配置切换，
- *   并兼容静态构建期的 NEXT_PUBLIC_GUANCE_* 前缀回退。
- */
-
-export const DEFAULT_GUANCE_RUM_SDK_URL =
-  "https://static.guance.com/browser-sdk/v3/dataflux-rum.js";
-
+// Optional same-origin OFREP inspector and local routing diagnostics.
 const DISABLED_VALUES = new Set(["", "0", "false", "off", "no"]);
 const ENABLED_VALUES = new Set(["1", "true", "on", "yes"]);
-
-export type GuanceRumTransport = "openway" | "datakit";
-
-export type GuanceRumConfig = {
-  sdkUrl: string;
-  transport: GuanceRumTransport;
-  applicationId: string;
-  site?: string;
-  clientToken?: string;
-  datakitOrigin?: string;
-  service: string;
-  env: string;
-  version?: string;
-  canaryLane?: string;
-  sessionSampleRate: number;
-  sessionReplaySampleRate: number;
-  trackInteractions: boolean;
-};
 
 export type GuanceGFeatureConfig = {
   timeoutMs: number;
@@ -41,7 +8,7 @@ export type GuanceGFeatureConfig = {
 
 export type GuanceBypassConfig = {
   enabled: boolean;
-  rum: GuanceRumConfig | null;
+  rum: null;
   gfeature: GuanceGFeatureConfig | null;
   fluxgateHeaderBypass: boolean;
 };
@@ -49,7 +16,7 @@ export type GuanceBypassConfig = {
 export type GuanceBypassRuntimeSnapshot = {
   enabled: boolean;
   rumEnabled: boolean;
-  rumTransport: GuanceRumTransport | "none";
+  rumTransport: "none";
   gfeatureEnabled: boolean;
   gfeatureMode: "remote_ofrep" | "none";
   fluxgateHeaderBypass: boolean;
@@ -142,7 +109,6 @@ function sanitizeHttpUrl(raw: string | undefined): string | null {
 
 export function resolveGuanceBypassConfig(
   env: EnvRecord = typeof process !== "undefined" ? process.env : {},
-  releaseMeta?: Partial<TWebReleaseMetadata>,
 ): GuanceBypassConfig {
   if (isFlagEnabled(readEnv(env, "NEXT_PUBLIC_ANALYTICS_DISABLED"), false)) {
     return { enabled: false, rum: null, gfeature: null, fluxgateHeaderBypass: false };
@@ -154,104 +120,6 @@ export function resolveGuanceBypassConfig(
   );
   if (!bypassEnabled) {
     return { enabled: false, rum: null, gfeature: null, fluxgateHeaderBypass: false };
-  }
-
-  const applicationId = readEnv(
-    env,
-    "GUANCE_RUM_APPLICATION_ID",
-    "NEXT_PUBLIC_GUANCE_RUM_APPLICATION_ID",
-  );
-  const siteRaw = readEnv(env, "GUANCE_RUM_SITE", "NEXT_PUBLIC_GUANCE_RUM_SITE");
-  const clientToken = readEnv(
-    env,
-    "GUANCE_RUM_CLIENT_TOKEN",
-    "NEXT_PUBLIC_GUANCE_RUM_CLIENT_TOKEN",
-  );
-  const datakitOrigin = sanitizeHttpUrl(
-    readEnv(env, "GUANCE_RUM_DATAKIT_ORIGIN", "NEXT_PUBLIC_GUANCE_RUM_DATAKIT_ORIGIN"),
-  );
-  const site = sanitizeHttpUrl(siteRaw);
-  const sdkUrl =
-    sanitizeHttpUrl(readEnv(env, "GUANCE_RUM_SDK_URL", "NEXT_PUBLIC_GUANCE_RUM_SDK_URL")) ??
-    DEFAULT_GUANCE_RUM_SDK_URL;
-
-  const service =
-    readEnv(env, "GUANCE_RUM_SERVICE", "NEXT_PUBLIC_GUANCE_RUM_SERVICE") ??
-    "web-saas-console";
-  const runtimeEnv =
-    readEnv(
-      env,
-      "GUANCE_RUM_ENV",
-      "NEXT_PUBLIC_GUANCE_RUM_ENV",
-      "RUNTIME_ENV",
-      "NEXT_PUBLIC_RUNTIME_ENVIRONMENT",
-    ) ?? "prod";
-  const version =
-    readEnv(env, "GUANCE_RUM_VERSION", "NEXT_PUBLIC_GUANCE_RUM_VERSION") ??
-    releaseMeta?.version ??
-    releaseMeta?.tag ??
-    releaseMeta?.commit ??
-    undefined;
-  const canaryLane = readEnv(env, "GUANCE_CANARY_LANE", "NEXT_PUBLIC_GUANCE_CANARY_LANE");
-
-  let rum: GuanceRumConfig | null = null;
-  if (applicationId) {
-    if (datakitOrigin) {
-      rum = {
-        sdkUrl,
-        transport: "datakit",
-        applicationId,
-        datakitOrigin,
-        service,
-        env: runtimeEnv,
-        version: version || undefined,
-        canaryLane,
-        sessionSampleRate: clampNumber(
-          readEnv(env, "GUANCE_RUM_SESSION_SAMPLE_RATE", "NEXT_PUBLIC_GUANCE_RUM_SESSION_SAMPLE_RATE"),
-          100,
-          0,
-          100,
-        ),
-        sessionReplaySampleRate: clampNumber(
-          readEnv(env, "GUANCE_RUM_SESSION_REPLAY_SAMPLE_RATE", "NEXT_PUBLIC_GUANCE_RUM_SESSION_REPLAY_SAMPLE_RATE"),
-          0,
-          0,
-          100,
-        ),
-        trackInteractions: isFlagEnabled(
-          readEnv(env, "GUANCE_RUM_TRACK_INTERACTIONS", "NEXT_PUBLIC_GUANCE_RUM_TRACK_INTERACTIONS"),
-          false,
-        ),
-      };
-    } else if (site && clientToken) {
-      rum = {
-        sdkUrl,
-        transport: "openway",
-        applicationId,
-        site,
-        clientToken,
-        service,
-        env: runtimeEnv,
-        version: version || undefined,
-        canaryLane,
-        sessionSampleRate: clampNumber(
-          readEnv(env, "GUANCE_RUM_SESSION_SAMPLE_RATE", "NEXT_PUBLIC_GUANCE_RUM_SESSION_SAMPLE_RATE"),
-          100,
-          0,
-          100,
-        ),
-        sessionReplaySampleRate: clampNumber(
-          readEnv(env, "GUANCE_RUM_SESSION_REPLAY_SAMPLE_RATE", "NEXT_PUBLIC_GUANCE_RUM_SESSION_REPLAY_SAMPLE_RATE"),
-          0,
-          0,
-          100,
-        ),
-        trackInteractions: isFlagEnabled(
-          readEnv(env, "GUANCE_RUM_TRACK_INTERACTIONS", "NEXT_PUBLIC_GUANCE_RUM_TRACK_INTERACTIONS"),
-          false,
-        ),
-      };
-    }
   }
 
   const gfeatureEndpoint = sanitizeHttpUrl(
@@ -284,54 +152,28 @@ export function resolveGuanceBypassConfig(
     false,
   );
 
-  const enabled = Boolean(rum || gfeature || fluxgateHeaderBypass);
+  const enabled = Boolean(gfeature || fluxgateHeaderBypass);
   return {
     enabled,
-    rum,
+    rum: null,
     gfeature,
     fluxgateHeaderBypass: enabled && fluxgateHeaderBypass,
   };
 }
 
-export function buildGuanceRumInitPayload(rum: GuanceRumConfig): Record<string, unknown> {
-  const payload: Record<string, unknown> = {
-    applicationId: rum.applicationId,
-    service: rum.service,
-    env: rum.env,
-    sessionSampleRate: rum.sessionSampleRate,
-    sessionReplaySampleRate: rum.sessionReplaySampleRate,
-    trackInteractions: rum.trackInteractions,
-  };
-
-  if (rum.transport === "datakit" && rum.datakitOrigin) {
-    payload.datakitOrigin = rum.datakitOrigin;
-  } else {
-    if (rum.site) payload.site = rum.site;
-    if (rum.clientToken) payload.clientToken = rum.clientToken;
-  }
-
-  if (rum.version) payload.version = rum.version;
-  return payload;
-}
-
 export function toSanitizedBypassSnapshot(config: GuanceBypassConfig): GuanceBypassRuntimeSnapshot {
   return {
     enabled: config.enabled,
-    rumEnabled: Boolean(config.rum),
-    rumTransport: config.rum?.transport ?? "none",
+    rumEnabled: false,
+    rumTransport: "none",
     gfeatureEnabled: Boolean(config.gfeature),
     gfeatureMode: config.gfeature ? "remote_ofrep" : "none",
     fluxgateHeaderBypass: config.enabled && config.fluxgateHeaderBypass,
-    service: config.rum?.service ?? null,
-    env: config.rum?.env ?? null,
-    version: config.rum?.version ?? null,
-    canaryLane: config.rum?.canaryLane ?? null,
+    service: null,
+    env: null,
+    version: null,
+    canaryLane: null,
   };
-}
-
-function getDefaultRumClient(): DatafluxRumGlobal | null {
-  const g = globalThis as { DATAFLUX_RUM?: DatafluxRumGlobal };
-  return g.DATAFLUX_RUM ?? null;
 }
 
 function emitFlagAction(
@@ -373,7 +215,7 @@ export async function evaluateGuanceFeatureFlag<T extends boolean | string | num
     };
   }
 
-  const rumClient = options.rumClient !== undefined ? options.rumClient : getDefaultRumClient();
+  const rumClient = options.rumClient ?? null;
   const bridge = options.openFeatureClient;
   if (bridge) {
     try {

@@ -1,30 +1,14 @@
 'use client';
 
-import Giscus from '@giscus/react';
-import { useThemeStore } from '../theme';
 import { useLanguage } from '../../i18n/LanguageProvider';
 
 export default function Discussions() {
-    const isDark = useThemeStore((state) => state.isDark);
     const { language } = useLanguage();
-
+    const repo = process.env.NEXT_PUBLIC_GISCUS_REPO;
+    if (!repo || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) return null;
     return (
-        <div className="w-full">
-            <Giscus
-                id="comments"
-                repo={process.env.NEXT_PUBLIC_GISCUS_REPO as `${string}/${string}`}
-                repoId={process.env.NEXT_PUBLIC_GISCUS_REPO_ID!}
-                category={process.env.NEXT_PUBLIC_GISCUS_CATEGORY!}
-                categoryId={process.env.NEXT_PUBLIC_GISCUS_CATEGORY_ID!}
-                mapping="pathname"
-                term="Welcome to console.svc.plus Discussions!"
-                reactionsEnabled="1"
-                emitMetadata="0"
-                inputPosition="top"
-                theme={isDark ? 'dark' : 'light'}
-                lang={language === 'zh' ? 'zh-CN' : 'en'}
-                loading="lazy"
-            />
-        </div>
+        <a id="comments" href={`https://github.com/${repo}/discussions`} target="_blank" rel="noopener noreferrer">
+            {language === 'zh' ? '在 GitHub 参与讨论' : 'Join the discussion on GitHub'}
+        </a>
     );
 }

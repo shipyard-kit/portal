@@ -109,7 +109,6 @@ await writeFile(
     `  generateBuildId: async () => "${boundary}-${releaseId()}-cf-edge",`,
     "  serverExternalPackages: Array.from(new Set([",
     "    ...(baseConfig.serverExternalPackages ?? []),",
-    '    "dd-trace",',
     "  ])),",
     "  outputFileTracingExcludes: {",
     '    "*": [',

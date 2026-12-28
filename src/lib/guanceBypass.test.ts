@@ -1,7 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  DEFAULT_GUANCE_RUM_SDK_URL,
-  buildGuanceRumInitPayload,
   evaluateGuanceFeatureFlag,
   resolveGuanceBypassConfig,
   toSanitizedBypassSnapshot,
@@ -62,67 +60,15 @@ describe("resolveGuanceBypassConfig", () => {
     expect(cfg).toEqual({ enabled: false, rum: null, gfeature: null, fluxgateHeaderBypass: false });
   });
 
-  it("resolves Public OpenWay config with release metadata and canary lane", () => {
-    const cfg = resolveGuanceBypassConfig(
-      {
-        GUANCE_BYPASS_ENABLED: "true",
-        GUANCE_RUM_APPLICATION_ID: "app_123",
-        GUANCE_RUM_SITE: "https://rum-openway.example/",
-        GUANCE_RUM_CLIENT_TOKEN: "tok_secret",
-        GUANCE_CANARY_LANE: "mode-a-deadbeef",
-        GUANCE_RUM_SESSION_SAMPLE_RATE: "150",
-        GUANCE_RUM_SESSION_REPLAY_SAMPLE_RATE: "-5",
-      },
-      { version: "v2026.12.25", commit: "deadbeef" },
-    );
-
-    expect(cfg.enabled).toBe(true);
-    expect(cfg.rum).toMatchObject({
-      sdkUrl: DEFAULT_GUANCE_RUM_SDK_URL,
-      transport: "openway",
-      applicationId: "app_123",
-      site: "https://rum-openway.example",
-      clientToken: "tok_secret",
-      service: "web-saas-console",
-      env: "prod",
-      version: "v2026.12.25",
-      canaryLane: "mode-a-deadbeef",
-      sessionSampleRate: 100,
-      sessionReplaySampleRate: 0,
-      trackInteractions: false,
+  it("does not serialize browser SDK or token settings", () => {
+    const config = resolveGuanceBypassConfig({
+      GUANCE_BYPASS_ENABLED: "true", OFREP_INSPECTOR_ENABLED: "true",
+      GUANCE_RUM_APPLICATION_ID: "app_test", GUANCE_RUM_CLIENT_TOKEN: "secret-marker",
+      GUANCE_RUM_SITE: "https://rum-openway.example",
     });
-
-    const payload = buildGuanceRumInitPayload(cfg.rum!);
-    expect(payload).toEqual({
-      applicationId: "app_123",
-      service: "web-saas-console",
-      env: "prod",
-      site: "https://rum-openway.example",
-      clientToken: "tok_secret",
-      version: "v2026.12.25",
-      sessionSampleRate: 100,
-      sessionReplaySampleRate: 0,
-      trackInteractions: false,
-    });
-
-    const snapshot = toSanitizedBypassSnapshot(cfg);
-    expect(JSON.stringify(snapshot)).not.toContain("tok_secret");
-    expect(JSON.stringify(snapshot)).not.toContain("app_123");
-    expect(snapshot.rumTransport).toBe("openway");
-    expect(snapshot.canaryLane).toBe("mode-a-deadbeef");
-  });
-
-  it("supports DataKit transport without clientToken", () => {
-    const cfg = resolveGuanceBypassConfig({
-      GUANCE_BYPASS_ENABLED: "true",
-      GUANCE_RUM_APPLICATION_ID: "app_dk",
-      GUANCE_RUM_DATAKIT_ORIGIN: "http://127.0.0.1:9529/",
-      GUANCE_RUM_ENV: "uat",
-    });
-    expect(cfg.enabled).toBe(true);
-    expect(cfg.rum?.transport).toBe("datakit");
-    expect(cfg.rum?.datakitOrigin).toBe("http://127.0.0.1:9529");
-    expect(buildGuanceRumInitPayload(cfg.rum!)).not.toHaveProperty("clientToken");
+    expect(config.rum).toBeNull();
+    expect(config.gfeature).toBeTruthy();
+    expect(JSON.stringify(config)).not.toContain("secret-marker");
   });
 
   it("rejects insecure non-localhost HTTP and javascript: URLs", () => {

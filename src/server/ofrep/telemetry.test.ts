@@ -28,7 +28,7 @@ class TestManualMetricReader extends sdkMetrics.MetricReader {
   protected async onShutdown(): Promise<void> {}
 }
 
-describe("OFREP OTel metrics per-flag dimensions and gfeature.evaluate span", () => {
+describe("OFREP OTel metrics per-flag dimensions and feature_flag.evaluation span", () => {
   let meterProvider: InstanceType<typeof sdkMetrics.MeterProvider> | null = null;
   let tracerProvider: InstanceType<typeof sdkTracing.BasicTracerProvider> | null =
     null;
@@ -50,7 +50,7 @@ describe("OFREP OTel metrics per-flag dimensions and gfeature.evaluate span", ()
     vi.restoreAllMocks();
   });
 
-  it("exports ofrep_evaluations_total & ofrep_evaluation_duration_ms with per-flag attributes and emits gfeature.evaluate span", async () => {
+  it("exports ofrep_evaluations_total & ofrep_evaluation_duration_ms with per-flag attributes and emits feature_flag.evaluation span", async () => {
     vi.spyOn(console, "info").mockImplementation(() => {});
 
     const reader = new TestManualMetricReader();
@@ -149,23 +149,22 @@ describe("OFREP OTel metrics per-flag dimensions and gfeature.evaluate span", ()
 
     const spans = spanExporter.getFinishedSpans();
     expect(spans).toHaveLength(2);
-    expect(spans[0].name).toBe("gfeature.evaluate");
+    expect(spans[0].attributes).not.toHaveProperty("gfeature.outcome");
+    expect(spans[0].name).toBe("feature_flag.evaluation");
     expect(spans[0].attributes).toMatchObject({
       "feature_flag.key": "panel-ai-workspace-cloud-web",
       "feature_flag.result.variant": "treatment",
       "feature_flag.result.reason": "TARGETING_MATCH",
       "feature_flag.provider.name": "guance",
       "feature_flag.version": "R4",
-      "gfeature.outcome": "success",
     });
-    expect(spans[1].name).toBe("gfeature.evaluate");
+    expect(spans[1].name).toBe("feature_flag.evaluation");
     expect(spans[1].status.code).toBe(SpanStatusCode.ERROR);
     expect(spans[1].attributes).toMatchObject({
       "feature_flag.key": "panel-ai-workspace-cloud-web",
       "feature_flag.result.variant": "false",
       "feature_flag.result.reason": "ERROR",
       "feature_flag.provider.name": "guance",
-      "gfeature.outcome": "error",
       "error.type": "UPSTREAM_TIMEOUT",
     });
   });
@@ -248,11 +247,11 @@ describe("OFREP OTel metrics per-flag dimensions and gfeature.evaluate span", ()
 
     const spans = spanExporter.getFinishedSpans();
     expect(spans).toHaveLength(1);
-    expect(spans[0].name).toBe("gfeature.evaluate");
+    expect(spans[0].attributes).not.toHaveProperty("gfeature.outcome");
+    expect(spans[0].name).toBe("feature_flag.evaluation");
     expect(spans[0].attributes).toMatchObject({
       "feature_flag.key": "panel-ai-workspace-cloud-web",
       "feature_flag.version": "R4",
-      "gfeature.outcome": "success",
     });
   });
 });

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  resolveDDTraceConfig,
   resolveOtelMetricsEndpoint,
   resolveOtelTracesEndpoint,
   resolveTracingProvider,
@@ -17,13 +16,13 @@ describe("observability tracing provider selection", () => {
     ).toBe("otel");
   });
 
-  it("selects ddtrace when OTel is not active and DD_AGENT_HOST is set", () => {
+  it("keeps telemetry off when only a vendor agent is configured", () => {
     expect(
       resolveTracingProvider({
         NODE_ENV: "production",
         DD_AGENT_HOST: "datakit-service.observability-sit.svc",
       }),
-    ).toBe("ddtrace");
+    ).toBe("none");
 
     expect(
       resolveTracingProvider({
@@ -32,7 +31,7 @@ describe("observability tracing provider selection", () => {
         OTEL_SDK_DISABLED: "true",
         DD_AGENT_HOST: "datakit-service.observability-sit.svc",
       }),
-    ).toBe("ddtrace");
+    ).toBe("none");
   });
 
   it("honors explicit TRACING_PROVIDER override and defaults to none when unconfigured", () => {
@@ -43,7 +42,7 @@ describe("observability tracing provider selection", () => {
         OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: "http://otel:4317",
         DD_AGENT_HOST: "datakit-service.observability-sit.svc",
       }),
-    ).toBe("ddtrace");
+    ).toBe("none");
 
     expect(
       resolveTracingProvider({
@@ -54,22 +53,6 @@ describe("observability tracing provider selection", () => {
     ).toBe("none");
 
     expect(resolveTracingProvider({ NODE_ENV: "production" })).toBe("none");
-  });
-
-  it("resolves DDTrace agent host, port 9529 default, service, and env", () => {
-    expect(
-      resolveDDTraceConfig({
-        NODE_ENV: "production",
-        DD_AGENT_HOST: "datakit-service.observability-prod.svc",
-        RUNTIME_ENV: "prod",
-      }),
-    ).toEqual({
-      hostname: "datakit-service.observability-prod.svc",
-      port: "9529",
-      service: "web-saas-console",
-      env: "prod",
-      logInjection: true,
-    });
   });
 
   it("resolves OTLP metrics & traces endpoints from explicit or base endpoint and respects OTEL_SDK_DISABLED", () => {
