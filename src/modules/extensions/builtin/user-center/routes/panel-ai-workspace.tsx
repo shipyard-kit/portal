@@ -7,11 +7,20 @@ import { DEFAULT_XWORKMATE_DSH_URL } from "@/components/ai-workspace/DshCloudWor
 
 export const PANEL_AI_WORKSPACE_FLAG_KEY = "panel-ai-workspace-cloud-web";
 
-type FlagsApiResponse = {
-  ok?: boolean;
-  meta?: Record<string, { degraded?: boolean }>;
-  flags?: Record<string, boolean>;
+type OfrepResult = {
+  key?: unknown;
+  value?: unknown;
+  reason?: unknown;
+  errorCode?: unknown;
 };
+
+const REDIRECT_REASONS = new Set([
+  "STATIC",
+  "DEFAULT",
+  "TARGETING_MATCH",
+  "SPLIT",
+  "CACHED",
+]);
 
 export default function PanelAiWorkspaceRoute() {
   const [status, setStatus] = useState<"loading" | "disabled">("loading");
@@ -23,30 +32,40 @@ export default function PanelAiWorkspaceRoute() {
     async function loadFlag() {
       try {
         const response = await fetch(
-          `/api/feature-flags?keys=${encodeURIComponent(PANEL_AI_WORKSPACE_FLAG_KEY)}`,
+          `/ofrep/v1/evaluate/flags/${encodeURIComponent(PANEL_AI_WORKSPACE_FLAG_KEY)}`,
           {
-            credentials: "include",
+            method: "POST",
+            credentials: "same-origin",
             cache: "no-store",
-            headers: { Accept: "application/json" },
+            headers: {
+              Accept: "application/json",
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ context: {} }),
             signal: controller.signal,
           },
         );
         if (!active) return;
 
-        if (!response.ok) {
+        if (
+          !response.ok ||
+          response.headers.get("X-OFREP-Cache") === "FALLBACK"
+        ) {
           setStatus("disabled");
           return;
         }
 
         const payload = (await response
           .json()
-          .catch(() => null)) as FlagsApiResponse | null;
+          .catch(() => null)) as OfrepResult | null;
         if (!active) return;
 
         if (
-          payload?.ok === true &&
-          payload.flags?.[PANEL_AI_WORKSPACE_FLAG_KEY] === true &&
-          payload.meta?.[PANEL_AI_WORKSPACE_FLAG_KEY]?.degraded !== true
+          payload?.key === PANEL_AI_WORKSPACE_FLAG_KEY &&
+          payload.value === true &&
+          typeof payload.reason === "string" &&
+          REDIRECT_REASONS.has(payload.reason) &&
+          payload.errorCode === undefined
         ) {
           window.location.replace(DEFAULT_XWORKMATE_DSH_URL);
           return;
@@ -88,8 +107,7 @@ export default function PanelAiWorkspaceRoute() {
           AI Workspace（Cloud DSH）
         </h1>
         <p className="text-sm text-slate-600 dark:text-text-muted">
-          当前未自动跳转（GFeature: {PANEL_AI_WORKSPACE_FLAG_KEY}
-          ）。您可以先通过独立窗口访问云端 DSH 工作台。
+          当前未自动跳转。您可以通过独立窗口访问云端 DSH 工作台。
         </p>
       </div>
       <a

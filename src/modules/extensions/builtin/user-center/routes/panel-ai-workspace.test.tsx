@@ -6,25 +6,29 @@ import PanelAiWorkspaceRoute, {
   PANEL_AI_WORKSPACE_FLAG_KEY,
 } from "./panel-ai-workspace";
 
+const enabledFlag = {
+  key: PANEL_AI_WORKSPACE_FLAG_KEY,
+  value: true,
+  reason: "TARGETING_MATCH",
+};
+
 describe("PanelAiWorkspaceRoute", () => {
   const replace = vi.fn();
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
+
   beforeEach(() => {
     replace.mockReset();
     vi.stubGlobal("location", { replace });
-    vi.restoreAllMocks();
   });
 
-  it("renders standalone launch link fallback when GFeature flag is off", async () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps the standalone launch link when the flag is off", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
-        Response.json({
-          ok: true,
-          flags: { [PANEL_AI_WORKSPACE_FLAG_KEY]: false },
-        }),
+        Response.json({ ...enabledFlag, value: false, reason: "DEFAULT" }),
       ),
     );
 
@@ -36,63 +40,68 @@ describe("PanelAiWorkspaceRoute", () => {
     expect(
       screen.getByTestId("panel-ai-workspace-launch-link"),
     ).toHaveAttribute("href", DEFAULT_XWORKMATE_DSH_URL);
-    expect(
-      screen.queryByTestId("panel-ai-workspace-embedded"),
-    ).not.toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
   });
 
-  it("redirects to the cloud workspace when GFeature flag is on", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (input: RequestInfo | URL) => {
-        const url = String(input);
-        if (url.startsWith("/api/feature-flags")) {
-          return Response.json({
-            ok: true,
-            flags: { [PANEL_AI_WORKSPACE_FLAG_KEY]: true },
-          });
-        }
-        return Response.json({ profile: {} });
-      }),
-    );
+  it("requests the public OFREP flag and redirects on a valid enabled result", async () => {
+    const fetchFlag = vi.fn(async () => Response.json(enabledFlag));
+    vi.stubGlobal("fetch", fetchFlag);
 
     render(<PanelAiWorkspaceRoute />);
 
     await waitFor(() =>
-      expect(replace).toHaveBeenCalledWith("https://xworkmate-cloud.svc.plus"),
+      expect(replace).toHaveBeenCalledWith(DEFAULT_XWORKMATE_DSH_URL),
+    );
+    expect(fetchFlag).toHaveBeenCalledExactlyOnceWith(
+      `/ofrep/v1/evaluate/flags/${PANEL_AI_WORKSPACE_FLAG_KEY}`,
+      expect.objectContaining({
+        method: "POST",
+        credentials: "same-origin",
+        body: JSON.stringify({ context: {} }),
+      }),
     );
   });
 
-  it("does not redirect on degraded true", async () => {
+  it.each([
+    ["degraded result", { ...enabledFlag, reason: "ERROR" }],
+    ["provider error", { ...enabledFlag, errorCode: "PROVIDER_NOT_READY" }],
+    ["wrong flag key", { ...enabledFlag, key: "another-flag" }],
+    ["wrong value type", { ...enabledFlag, value: "true" }],
+    ["missing reason", { ...enabledFlag, reason: undefined }],
+    ["disabled result", { ...enabledFlag, reason: "DISABLED" }],
+  ])("falls back for a %s", async (_label, result) => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () =>
-        Response.json({
-          ok: true,
-          flags: { [PANEL_AI_WORKSPACE_FLAG_KEY]: true },
-          meta: { [PANEL_AI_WORKSPACE_FLAG_KEY]: { degraded: true } },
-        }),
-      ),
+      vi.fn(async () => Response.json(result)),
     );
     render(<PanelAiWorkspaceRoute />);
     await screen.findByTestId("panel-ai-workspace-fallback");
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("falls back safely when the feature-flags endpoint errors", async () => {
+  it.each([
+    [
+      "fallback response",
+      () =>
+        Response.json(enabledFlag, {
+          headers: { "X-OFREP-Cache": "FALLBACK" },
+        }),
+    ],
+    ["HTTP error", () => new Response(null, { status: 503 })],
+    ["invalid JSON", () => new Response("invalid")],
+    [
+      "network error",
+      () => {
+        throw new Error("network down");
+      },
+    ],
+  ])("keeps the standalone link on %s", async (_label, fetchFlag) => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => {
-        throw new Error("network down");
-      }),
+      vi.fn(async () => fetchFlag()),
     );
-
     render(<PanelAiWorkspaceRoute />);
-
-    await waitFor(() =>
-      expect(
-        screen.getByTestId("panel-ai-workspace-fallback"),
-      ).toBeInTheDocument(),
-    );
+    await screen.findByTestId("panel-ai-workspace-fallback");
+    expect(replace).not.toHaveBeenCalled();
   });
 });

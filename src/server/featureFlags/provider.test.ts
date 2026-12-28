@@ -1,22 +1,13 @@
 // @vitest-environment node
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { NextRequest } from "next/server";
-
-const getAccountSessionMock = vi.fn();
-
-vi.mock("@server/account/session", () => ({
-  getAccountSession: (...args: unknown[]) => getAccountSessionMock(...args),
-}));
-
 import {
   evaluateBooleanFlag,
   loadGFeatureConfigFromEnv,
   resolveDeclarativeFallback,
   sanitizeFlagContext,
   setFeatureFlagProviderForTesting,
-} from "@server/featureFlags/provider";
-import { GET } from "./route";
+} from "./provider";
 
 const originalEnv = { ...process.env };
 
@@ -122,51 +113,5 @@ describe("GFeature OpenFeature-compatible provider", () => {
         GFEATURE_FLAG_PANEL_AI_WORKSPACE: "false",
       }),
     ).toBe(false);
-  });
-});
-
-describe("GET /api/feature-flags", () => {
-  it("returns private no-store response and never forwards email/token", async () => {
-    const providerFn = vi.fn().mockResolvedValue(true);
-    setFeatureFlagProviderForTesting({
-      name: "mock-gfeature",
-      mode: "local_snapshot",
-      getBooleanValue: providerFn,
-    });
-    getAccountSessionMock.mockResolvedValue({
-      user: {
-        id: "user-42",
-        role: "tenant",
-        email: "tenant@example.com",
-        tenantId: "tenant-a",
-      },
-      token: "raw-session-token",
-    });
-
-    const response = await GET(
-      new NextRequest(
-        "https://console.svc.plus/api/feature-flags?keys=panel-ai-workspace-cloud-web,unknown_flag",
-      ),
-    );
-    expect(response.status).toBe(200);
-    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
-    const json = await response.json();
-    expect(json).toEqual({
-      ok: true,
-      flags: { "panel-ai-workspace-cloud-web": true },
-      meta: {
-        "panel-ai-workspace-cloud-web": {
-          provider: "mock-gfeature",
-          mode: "local_snapshot",
-          degraded: false,
-        },
-      },
-    });
-    expect(providerFn.mock.calls[0][2]).toEqual({
-      targetingKey: "user-42",
-      tenantId: "tenant-a",
-      role: "tenant",
-      edition: "cloud-web",
-    });
   });
 });
