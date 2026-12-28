@@ -3,5 +3,5 @@ import { redirect } from "next/navigation";
 export const dynamic = "force-dynamic";
 
 export default function ConversationPage() {
-  redirect("/ai-workspace");
+  redirect("https://xworkmate-remote-desktop.svc.plus/");
 }
