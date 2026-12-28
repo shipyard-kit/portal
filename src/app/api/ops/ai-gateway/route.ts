@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 
 import {
+  filterAllowedModels,
   validateCreateVirtualKeyPayload,
   validateUpdateVirtualKeyPayload,
 } from "@extensions/builtin/user-center/lib/ai-gateway-admin";
@@ -20,6 +21,29 @@ const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
 
 function privateJson(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: NO_STORE_HEADERS });
+}
+
+function extractModelIds(raw: unknown): string[] {
+  if (Array.isArray(raw)) {
+    return filterAllowedModels(raw.map((item) => String(item ?? "")));
+  }
+  if (raw && typeof raw === "object" && "data" in raw) {
+    const data = (raw as { data?: unknown }).data;
+    if (Array.isArray(data)) {
+      return filterAllowedModels(
+        data
+          .map((item) =>
+            item && typeof item === "object" && "id" in item
+              ? String((item as { id?: unknown }).id ?? "")
+              : typeof item === "string"
+                ? item
+                : "",
+          )
+          .filter(Boolean),
+      );
+    }
+  }
+  return [];
 }
 
 export async function GET(request: NextRequest) {
@@ -69,10 +93,21 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const [health, demoInfo, logs] = await Promise.all([
+  if (op === "models") {
+    const resp = await callGateway(config, "GET", "/v1/models");
+    return privateJson(
+      resp.ok
+        ? { ok: true, data: extractModelIds(resp.data) }
+        : { ok: false, error: resp.error },
+      resp.status,
+    );
+  }
+
+  const [health, demoInfo, logs, modelsResp] = await Promise.all([
     callGateway(config, "GET", "/health"),
     callGateway(config, "GET", `/user/info?tenant_id=${encodeURIComponent(tenantId || "demo-shared")}`),
     callGateway(config, "GET", `/spend/logs?limit=25${tenantId ? `&tenant_id=${encodeURIComponent(tenantId)}` : ""}`),
+    callGateway(config, "GET", "/v1/models"),
   ]);
 
   return privateJson(
@@ -82,6 +117,7 @@ export async function GET(request: NextRequest) {
       noClaudePolicy: true,
       health: health.ok ? health.data : null,
       healthError: health.ok ? null : health.error,
+      models: modelsResp.ok ? extractModelIds(modelsResp.data) : [],
       tenantInfo: demoInfo.ok ? demoInfo.data : null,
       spendLogs: logs.ok && Array.isArray(logs.data) ? logs.data : [],
     },

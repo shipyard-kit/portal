@@ -69,6 +69,7 @@ export interface CreateVirtualKeyInput {
 export interface UpdateVirtualKeyInput {
   key: string;
   enabled?: boolean;
+  models?: string[];
   max_budget?: number;
   daily_budget?: number;
   rpm_limit?: number;
@@ -161,6 +162,15 @@ export function validateUpdateVirtualKeyPayload(
   if (!key) {
     return { ok: false, error: "key_required" };
   }
+  const hasModels = Array.isArray(obj.models);
+  const rawModels = hasModels
+    ? (obj.models as unknown[]).map((m) => String(m ?? "").trim()).filter(Boolean)
+    : [];
+  for (const model of rawModels) {
+    if (isForbiddenClaudeModel(model)) {
+      return { ok: false, error: "claude_models_forbidden" };
+    }
+  }
   const enabled = typeof obj.enabled === "boolean" ? obj.enabled : undefined;
   const maxBudget = positiveOptionalNumber(obj.max_budget);
   const dailyBudget = positiveOptionalNumber(obj.daily_budget);
@@ -179,6 +189,7 @@ export function validateUpdateVirtualKeyPayload(
     data: {
       key,
       ...(enabled !== undefined ? { enabled } : {}),
+      ...(hasModels && rawModels.length > 0 ? { models: Array.from(new Set(rawModels)) } : {}),
       ...(maxBudget !== undefined ? { max_budget: maxBudget } : {}),
       ...(dailyBudget !== undefined ? { daily_budget: dailyBudget } : {}),
       ...(rpmLimit !== undefined ? { rpm_limit: Math.floor(rpmLimit) } : {}),
@@ -238,4 +249,50 @@ export function formatUsd(amount: number | null | undefined): string {
   if (amount === 0) return "$0.00";
   if (amount < 0.01) return `$${amount.toFixed(6)}`;
   return `$${amount.toFixed(2)}`;
+}
+
+export function filterAllowedModels(models: readonly string[]): string[] {
+  const seen = new Set<string>();
+  for (const raw of models) {
+    const trimmed = raw.trim();
+    if (!trimmed || isForbiddenClaudeModel(trimmed)) continue;
+    seen.add(trimmed);
+  }
+  return Array.from(seen).sort((a, b) => a.localeCompare(b));
+}
+
+export function filterSpendLogs(
+  logs: readonly SpendLogEntry[],
+  filters: {
+    tenant?: string;
+    model?: string;
+    windowHours?: number | null;
+    nowMs?: number;
+  },
+): SpendLogEntry[] {
+  const tenantQ = filters.tenant?.trim().toLowerCase() ?? "";
+  const modelQ = filters.model?.trim().toLowerCase() ?? "";
+  const hasWindow =
+    typeof filters.windowHours === "number" &&
+    Number.isFinite(filters.windowHours) &&
+    filters.windowHours > 0;
+  const cutoffMs = hasWindow
+    ? (filters.nowMs ?? Date.now()) - filters.windowHours! * 3600 * 1000
+    : null;
+
+  return logs.filter((log) => {
+    if (tenantQ && !log.tenant_id.toLowerCase().includes(tenantQ)) {
+      return false;
+    }
+    if (modelQ && !log.model.toLowerCase().includes(modelQ)) {
+      return false;
+    }
+    if (cutoffMs !== null) {
+      const ts = Date.parse(log.created_at);
+      if (!Number.isFinite(ts) || ts < cutoffMs) {
+        return false;
+      }
+    }
+    return true;
+  });
 }

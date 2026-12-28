@@ -670,6 +670,28 @@ export const capabilities = {
             "section": "admin",
             "order": 19
           }
+        },
+        {
+          "id": "ops-xworkmate-runtime",
+          "path": "/panel/ops/xworkmate-runtime",
+          "label": "XWorkmate 运行时",
+          "description": "治理 DSH 云端/桌面插件矩阵、Remote Desktop 节点健康、JuiceFS/R2 配额与 FluxGate 灰度旁路",
+          "match": "startsWith",
+          "guard": {
+            "require_login": true,
+            "roles": [
+              "admin",
+              "operator"
+            ]
+          },
+          "redirect": {
+            "unauthenticated": "/login",
+            "forbidden": "/panel"
+          },
+          "sidebar": {
+            "section": "admin",
+            "order": 20
+          }
         }
       ]
     },
@@ -1563,6 +1585,28 @@ export const capabilities = {
         "sidebar": {
           "section": "admin",
           "order": 19
+        }
+      },
+      {
+        "id": "ops-xworkmate-runtime",
+        "path": "/panel/ops/xworkmate-runtime",
+        "label": "XWorkmate 运行时",
+        "description": "治理 DSH 云端/桌面插件矩阵、Remote Desktop 节点健康、JuiceFS/R2 配额与 FluxGate 灰度旁路",
+        "match": "startsWith",
+        "guard": {
+          "requireLogin": true,
+          "roles": [
+            "admin",
+            "operator"
+          ]
+        },
+        "redirect": {
+          "unauthenticated": "/login",
+          "forbidden": "/panel"
+        },
+        "sidebar": {
+          "section": "admin",
+          "order": 20
         }
       }
     ],

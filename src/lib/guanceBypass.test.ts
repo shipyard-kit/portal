@@ -18,18 +18,40 @@ afterEach(() => {
 describe("resolveGuanceBypassConfig", () => {
   it("stays completely disabled with zero config", () => {
     const cfg = resolveGuanceBypassConfig({});
-    expect(cfg).toEqual({ enabled: false, rum: null, gfeature: null });
+    expect(cfg).toEqual({
+      enabled: false,
+      rum: null,
+      gfeature: null,
+      fluxgateHeaderBypass: false,
+    });
     expect(toSanitizedBypassSnapshot(cfg)).toEqual({
       enabled: false,
       rumEnabled: false,
       rumTransport: "none",
       gfeatureEnabled: false,
       gfeatureMode: "none",
+      fluxgateHeaderBypass: false,
       service: null,
       env: null,
       version: null,
       canaryLane: null,
     });
+  });
+
+  it("enables fluxgateHeaderBypass only when explicitly opted in alongside GUANCE_BYPASS_ENABLED", () => {
+    expect(
+      resolveGuanceBypassConfig({
+        GUANCE_FLUXGATE_HEADER_BYPASS_ENABLED: "1",
+      }),
+    ).toMatchObject({ enabled: false, fluxgateHeaderBypass: false });
+
+    const optedIn = resolveGuanceBypassConfig({
+      GUANCE_BYPASS_ENABLED: "1",
+      GUANCE_FLUXGATE_HEADER_BYPASS_ENABLED: "true",
+    });
+    expect(optedIn.enabled).toBe(true);
+    expect(optedIn.fluxgateHeaderBypass).toBe(true);
+    expect(toSanitizedBypassSnapshot(optedIn).fluxgateHeaderBypass).toBe(true);
   });
 
   it("honors NEXT_PUBLIC_ANALYTICS_DISABLED kill-switch over GUANCE_BYPASS_ENABLED", () => {
@@ -40,7 +62,7 @@ describe("resolveGuanceBypassConfig", () => {
       GUANCE_RUM_SITE: "https://rum-openway.example",
       GUANCE_RUM_CLIENT_TOKEN: "tok_test",
     });
-    expect(cfg).toEqual({ enabled: false, rum: null, gfeature: null });
+    expect(cfg).toEqual({ enabled: false, rum: null, gfeature: null, fluxgateHeaderBypass: false });
   });
 
   it("resolves Public OpenWay config with release metadata and canary lane", () => {
@@ -115,7 +137,7 @@ describe("resolveGuanceBypassConfig", () => {
       GUANCE_GFEATURE_ENDPOINT: "javascript:alert(1)",
       GUANCE_GFEATURE_ENVIRONMENT: "prod",
     });
-    expect(cfg).toEqual({ enabled: false, rum: null, gfeature: null });
+    expect(cfg).toEqual({ enabled: false, rum: null, gfeature: null, fluxgateHeaderBypass: false });
   });
 });
 
@@ -123,7 +145,7 @@ describe("evaluateGuanceFeatureFlag", () => {
   it("returns default without calling fetch when bypass is disabled", async () => {
     const fetchMock = vi.fn();
     const res = await evaluateGuanceFeatureFlag(
-      { enabled: false, rum: null, gfeature: null },
+      { enabled: false, rum: null, gfeature: null, fluxgateHeaderBypass: false },
       "new_panel_layout",
       false,
       { targetingKey: "user-1" },
@@ -312,7 +334,7 @@ describe("initGuanceOpenFeatureBridge", () => {
   it("skips dynamic SDK loading when bypass is disabled", async () => {
     const loader = vi.fn();
     const client = await initGuanceOpenFeatureBridge(
-      { enabled: false, rum: null, gfeature: null },
+      { enabled: false, rum: null, gfeature: null, fluxgateHeaderBypass: false },
       { loader },
     );
     expect(client).toBeNull();

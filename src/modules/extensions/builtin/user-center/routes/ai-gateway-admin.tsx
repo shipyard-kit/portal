@@ -16,6 +16,7 @@ import BoundaryLink from "@/components/common/BoundaryLink";
 import {
   AI_GATEWAY_ALLOWED_MODELS,
   AI_GATEWAY_VAULT_PATHS,
+  filterSpendLogs,
   formatUsd,
   validateCreateVirtualKeyPayload,
   type AiGatewayHealth,
@@ -29,6 +30,7 @@ interface OverviewResponse {
   noClaudePolicy?: boolean;
   health?: AiGatewayHealth | null;
   healthError?: string | null;
+  models?: string[];
   tenantInfo?: TenantUserInfo | null;
   spendLogs?: SpendLogEntry[];
   error?: string;
@@ -67,6 +69,17 @@ export default function AiGatewayAdminRoute() {
   const [formError, setFormError] = useState<string | null>(null);
   const [generatedKey, setGeneratedKey] = useState<GeneratedKeyResult | null>(null);
   const [copied, setCopied] = useState(false);
+
+  // Spend logs & key management UI state
+  const [logModelFilter, setLogModelFilter] = useState("");
+  const [logWindowHours, setLogWindowHours] = useState<string>("all");
+  const [keyActionError, setKeyActionError] = useState<string | null>(null);
+  const [keyActionBusy, setKeyActionBusy] = useState<string | null>(null);
+  const [editingKeyPrefix, setEditingKeyPrefix] = useState<string | null>(null);
+  const [editMaxBudget, setEditMaxBudget] = useState("");
+  const [editDailyBudget, setEditDailyBudget] = useState("");
+  const [editRpmLimit, setEditRpmLimit] = useState("");
+  const [editTpmLimit, setEditTpmLimit] = useState("");
 
   const loadOverview = useCallback(async (tenant: string) => {
     setLoading(true);
@@ -156,6 +169,72 @@ export default function AiGatewayAdminRoute() {
       setCopied(false);
     }
   };
+
+  const postKeyAction = async (payload: Record<string, unknown>, busyId: string) => {
+    setKeyActionError(null);
+    setKeyActionBusy(busyId);
+    try {
+      const res = await fetch("/api/ops/ai-gateway", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify(payload),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+      } | null;
+      if (!res.ok || !json?.ok) {
+        setKeyActionError(json?.error ?? `HTTP ${res.status}`);
+        return false;
+      }
+      await loadOverview(tenantFilter);
+      return true;
+    } catch {
+      setKeyActionError("network_error");
+      return false;
+    } finally {
+      setKeyActionBusy(null);
+    }
+  };
+
+  const handleToggleKey = async (keyPrefix: string, nextEnabled: boolean) => {
+    await postKeyAction(
+      { action: "update_key", key: keyPrefix, enabled: nextEnabled },
+      keyPrefix,
+    );
+  };
+
+  const handleSaveKeyQuota = async (keyPrefix: string) => {
+    const ok = await postKeyAction(
+      {
+        action: "update_key",
+        key: keyPrefix,
+        ...(editMaxBudget.trim() ? { max_budget: Number(editMaxBudget) } : {}),
+        ...(editDailyBudget.trim() ? { daily_budget: Number(editDailyBudget) } : {}),
+        ...(editRpmLimit.trim() ? { rpm_limit: Number(editRpmLimit) } : {}),
+        ...(editTpmLimit.trim() ? { tpm_limit: Number(editTpmLimit) } : {}),
+      },
+      keyPrefix,
+    );
+    if (ok) {
+      setEditingKeyPrefix(null);
+    }
+  };
+
+  const handleRevokeKey = async (keyPrefix: string) => {
+    if (typeof window !== "undefined" && !window.confirm(`确认吊销虚拟 Key ${keyPrefix}？`)) {
+      return;
+    }
+    await postKeyAction({ action: "delete_key", keys: [keyPrefix] }, keyPrefix);
+  };
+
+  const filteredSpendLogs = filterSpendLogs(overview?.spendLogs ?? [], {
+    tenant: tenantFilter,
+    model: logModelFilter,
+    windowHours: logWindowHours === "all" ? null : Number(logWindowHours),
+  });
+  const liveModels = overview?.models ?? [];
 
   return (
     <div className="space-y-6" data-testid="ai-gateway-admin-page">
@@ -251,6 +330,30 @@ export default function AiGatewayAdminRoute() {
               {formatUsd(overview?.tenantInfo?.user_info?.max_budget)}
             </p>
           </div>
+        </div>
+
+        {/* Live /v1/models catalog */}
+        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-600">
+              实时 /v1/models 发现目录（已过滤 Claude / Anthropic / Bedrock）
+            </span>
+            <span className="text-xs text-slate-500">
+              {liveModels.length > 0 ? `${liveModels.length} 个可用模型` : "待网关连接"}
+            </span>
+          </div>
+          {liveModels.length > 0 ? (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {liveModels.map((modelId) => (
+                <span
+                  key={modelId}
+                  className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 font-mono text-xs text-slate-700"
+                >
+                  {modelId}
+                </span>
+              ))}
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -409,39 +512,143 @@ export default function AiGatewayAdminRoute() {
           <h2 className="text-base font-semibold text-slate-900">
             租户虚拟 Key 列表（{overview?.tenantInfo?.tenant_id ?? tenantFilter}）
           </h2>
+          {keyActionError ? (
+            <p className="mt-2 rounded-lg bg-rose-50 px-3 py-1.5 text-xs text-rose-700">
+              操作失败：{keyActionError}
+            </p>
+          ) : null}
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-200 text-slate-500">
                 <tr>
                   <th className="py-2 pr-3">前缀 / 别名</th>
                   <th className="py-2 pr-3">消耗 / 预算</th>
-                  <th className="py-2">状态</th>
+                  <th className="py-2 pr-3">状态</th>
+                  <th className="py-2">管理操作</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {(overview?.tenantInfo?.keys ?? []).map((k) => (
-                  <tr key={k.key_prefix + (k.key_alias ?? "")}>
-                    <td className="py-2 pr-3 font-mono text-slate-800">
-                      {k.key_prefix}
-                      {k.key_alias ? <div className="font-sans text-slate-500">{k.key_alias}</div> : null}
-                    </td>
-                    <td className="py-2 pr-3 text-slate-700">
-                      {formatUsd(k.spend)} / {formatUsd(k.max_budget)}
-                    </td>
-                    <td className="py-2">
-                      <span
-                        className={`rounded-full px-2 py-0.5 font-medium ${
-                          k.enabled ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        {k.enabled ? "启用" : "禁用"}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
+                {(overview?.tenantInfo?.keys ?? []).map((k) => {
+                  const isEditing = editingKeyPrefix === k.key_prefix;
+                  const busy = keyActionBusy === k.key_prefix;
+                  return (
+                    <tr key={k.key_prefix + (k.key_alias ?? "")}>
+                      <td className="py-2 pr-3 font-mono text-slate-800">
+                        {k.key_prefix}
+                        {k.key_alias ? <div className="font-sans text-slate-500">{k.key_alias}</div> : null}
+                      </td>
+                      <td className="py-2 pr-3 text-slate-700">
+                        <div>
+                          {formatUsd(k.spend)} / {formatUsd(k.max_budget)}
+                        </div>
+                        {isEditing ? (
+                          <div className="mt-2 grid grid-cols-2 gap-1.5">
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.5"
+                              value={editMaxBudget}
+                              onChange={(e) => setEditMaxBudget(e.target.value)}
+                              placeholder="总预算"
+                              className="rounded border border-slate-300 px-2 py-1 text-xs"
+                            />
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.5"
+                              value={editDailyBudget}
+                              onChange={(e) => setEditDailyBudget(e.target.value)}
+                              placeholder="日预算"
+                              className="rounded border border-slate-300 px-2 py-1 text-xs"
+                            />
+                            <input
+                              type="number"
+                              min="0"
+                              value={editRpmLimit}
+                              onChange={(e) => setEditRpmLimit(e.target.value)}
+                              placeholder="RPM"
+                              className="rounded border border-slate-300 px-2 py-1 text-xs"
+                            />
+                            <input
+                              type="number"
+                              min="0"
+                              value={editTpmLimit}
+                              onChange={(e) => setEditTpmLimit(e.target.value)}
+                              placeholder="TPM"
+                              className="rounded border border-slate-300 px-2 py-1 text-xs"
+                            />
+                          </div>
+                        ) : null}
+                      </td>
+                      <td className="py-2 pr-3">
+                        <span
+                          className={`rounded-full px-2 py-0.5 font-medium ${
+                            k.enabled ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"
+                          }`}
+                        >
+                          {k.enabled ? "启用" : "禁用"}
+                        </span>
+                      </td>
+                      <td className="py-2">
+                        <div className="flex flex-wrap gap-1.5">
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void handleToggleKey(k.key_prefix, !k.enabled)}
+                            className="rounded border border-slate-300 px-2 py-0.5 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                          >
+                            {k.enabled ? "停用" : "启用"}
+                          </button>
+                          {isEditing ? (
+                            <>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => void handleSaveKeyQuota(k.key_prefix)}
+                                className="rounded bg-slate-900 px-2 py-0.5 text-white disabled:opacity-50"
+                              >
+                                保存
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingKeyPrefix(null)}
+                                className="rounded border border-slate-300 px-2 py-0.5 text-slate-600"
+                              >
+                                取消
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => {
+                                setEditingKeyPrefix(k.key_prefix);
+                                setEditMaxBudget(k.max_budget != null ? String(k.max_budget) : "");
+                                setEditDailyBudget(k.daily_budget != null ? String(k.daily_budget) : "");
+                                setEditRpmLimit("");
+                                setEditTpmLimit("");
+                              }}
+                              className="rounded border border-slate-300 px-2 py-0.5 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                            >
+                              调配额
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void handleRevokeKey(k.key_prefix)}
+                            className="rounded border border-rose-200 bg-rose-50 px-2 py-0.5 text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                          >
+                            吊销
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
                 {(overview?.tenantInfo?.keys ?? []).length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="py-4 text-center text-slate-400">
+                    <td colSpan={4} className="py-4 text-center text-slate-400">
                       暂无记录
                     </td>
                   </tr>
@@ -452,7 +659,28 @@ export default function AiGatewayAdminRoute() {
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-semibold text-slate-900">近期消耗审计日志</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-slate-900">近期消耗审计日志</h2>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={logModelFilter}
+                onChange={(e) => setLogModelFilter(e.target.value)}
+                placeholder="按模型筛选"
+                className="w-32 rounded border border-slate-300 px-2 py-1 text-xs"
+              />
+              <select
+                value={logWindowHours}
+                onChange={(e) => setLogWindowHours(e.target.value)}
+                className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+              >
+                <option value="all">全部时间</option>
+                <option value="1">近 1 小时</option>
+                <option value="24">近 24 小时</option>
+                <option value="168">近 7 天</option>
+              </select>
+            </div>
+          </div>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-slate-200 text-slate-500">
@@ -464,7 +692,7 @@ export default function AiGatewayAdminRoute() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {(overview?.spendLogs ?? []).map((log) => (
+                {filteredSpendLogs.map((log) => (
                   <tr key={log.id}>
                     <td className="py-2 pr-3">
                       <div className="font-medium text-slate-800">{log.tenant_id}</div>
@@ -477,7 +705,7 @@ export default function AiGatewayAdminRoute() {
                     </td>
                   </tr>
                 ))}
-                {(overview?.spendLogs ?? []).length === 0 ? (
+                {filteredSpendLogs.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="py-4 text-center text-slate-400">
                       暂无审计记录

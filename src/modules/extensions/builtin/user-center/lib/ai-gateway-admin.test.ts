@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  filterAllowedModels,
+  filterSpendLogs,
   formatUsd,
   isForbiddenClaudeModel,
   validateCreateVirtualKeyPayload,
@@ -50,6 +52,63 @@ describe("ai-gateway-admin pure validators", () => {
     expect(
       validateUpdateVirtualKeyPayload({ key: "hash-1", max_budget: -5 }).error,
     ).toBe("invalid_quota_value");
+
+    expect(
+      validateUpdateVirtualKeyPayload({ key: "hash-1", models: ["aws-bedrock-claude"] }).error,
+    ).toBe("claude_models_forbidden");
+  });
+
+  it("filters forbidden models and spend logs accurately", () => {
+    expect(
+      filterAllowedModels([
+        "gemini-3.5-flash",
+        "claude-sonnet-4-5",
+        "anthropic/claude-3",
+        "aws-bedrock-claude",
+        "gemini-3.5-flash",
+        "deepseek-chat",
+      ]),
+    ).toEqual(["deepseek-chat", "gemini-3.5-flash"]);
+
+    const nowMs = Date.parse("2026-12-28T02:00:00Z");
+    const sample = [
+      {
+        id: "1",
+        request_id: "r1",
+        tenant_id: "demo-shared",
+        user_id: "u1",
+        model: "gemini-3.5-flash",
+        upstream_id: "google-aistudio",
+        prompt_tokens: 10,
+        completion_tokens: 5,
+        total_tokens: 15,
+        cost_usd: 0.001,
+        status_code: 200,
+        latency_ms: 100,
+        created_at: "2026-12-28T01:30:00Z",
+      },
+      {
+        id: "2",
+        request_id: "r2",
+        tenant_id: "tenant-b",
+        user_id: "u2",
+        model: "deepseek-chat",
+        upstream_id: "deepseek",
+        prompt_tokens: 10,
+        completion_tokens: 5,
+        total_tokens: 15,
+        cost_usd: 0.002,
+        status_code: 200,
+        latency_ms: 150,
+        created_at: "2026-12-26T01:00:00Z",
+      },
+    ];
+    expect(
+      filterSpendLogs(sample, { model: "gemini", windowHours: 1, nowMs }).map((l) => l.id),
+    ).toEqual(["1"]);
+    expect(
+      filterSpendLogs(sample, { tenant: "tenant-b", windowHours: null, nowMs }).map((l) => l.id),
+    ).toEqual(["2"]);
   });
 
   it("formats USD values safely", () => {

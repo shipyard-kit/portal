@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   Bug,
+  Cpu,
   CreditCard,
   FileClock,
   KeyRound,
@@ -204,6 +205,25 @@ export const opsPlugin: UserCenterFeaturePlugin = {
       },
       redirect: { unauthenticated: "/login", forbidden: "/panel" },
       sidebar: { section: "admin", order: 19 },
+    },
+    {
+      id: "ops-xworkmate-runtime",
+      path: "/panel/ops/xworkmate-runtime",
+      label: "XWorkmate 运行时",
+      labels: {
+        zh: "XWorkmate 运行时",
+        en: "XWorkmate Runtime",
+      },
+      description: "治理 DSH 云端/桌面插件矩阵、Remote Desktop 节点健康、JuiceFS/R2 配额与 FluxGate 灰度旁路",
+      icon: Cpu,
+      loader: () => import("../routes/xworkmate-runtime-admin"),
+      match: "startsWith",
+      guard: {
+        requireLogin: true,
+        roles: ["admin", "operator"] as Array<"admin" | "operator">,
+      },
+      redirect: { unauthenticated: "/login", forbidden: "/panel" },
+      sidebar: { section: "admin", order: 20 },
     },
   ],
   sidebarFooterActions: [
