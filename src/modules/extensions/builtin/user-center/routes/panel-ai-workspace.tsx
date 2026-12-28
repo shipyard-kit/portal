@@ -3,22 +3,18 @@
 import { ExternalLink, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import {
-  DEFAULT_XWORKMATE_DSH_URL,
-  DshCloudWorkspaceShell,
-} from "@/components/ai-workspace/DshCloudWorkspaceShell";
+import { DEFAULT_XWORKMATE_DSH_URL } from "@/components/ai-workspace/DshCloudWorkspaceShell";
 
 export const PANEL_AI_WORKSPACE_FLAG_KEY = "panel-ai-workspace-cloud-web";
 
 type FlagsApiResponse = {
   ok?: boolean;
+  meta?: Record<string, { degraded?: boolean }>;
   flags?: Record<string, boolean>;
 };
 
 export default function PanelAiWorkspaceRoute() {
-  const [status, setStatus] = useState<"loading" | "enabled" | "disabled">(
-    "loading",
-  );
+  const [status, setStatus] = useState<"loading" | "disabled">("loading");
 
   useEffect(() => {
     let active = true;
@@ -47,11 +43,15 @@ export default function PanelAiWorkspaceRoute() {
           .catch(() => null)) as FlagsApiResponse | null;
         if (!active) return;
 
-        setStatus(
-          payload?.flags?.[PANEL_AI_WORKSPACE_FLAG_KEY] === true
-            ? "enabled"
-            : "disabled",
-        );
+        if (
+          payload?.ok === true &&
+          payload.flags?.[PANEL_AI_WORKSPACE_FLAG_KEY] === true &&
+          payload.meta?.[PANEL_AI_WORKSPACE_FLAG_KEY]?.degraded !== true
+        ) {
+          window.location.replace(DEFAULT_XWORKMATE_DSH_URL);
+          return;
+        }
+        setStatus("disabled");
       } catch {
         if (!active || controller.signal.aborted) return;
         setStatus("disabled");
@@ -78,17 +78,6 @@ export default function PanelAiWorkspaceRoute() {
     );
   }
 
-  if (status === "enabled") {
-    return (
-      <div
-        data-testid="panel-ai-workspace-embedded"
-        className="h-[calc(100dvh-7rem)] w-full overflow-hidden rounded-xl border border-slate-200 dark:border-surface-border"
-      >
-        <DshCloudWorkspaceShell />
-      </div>
-    );
-  }
-
   return (
     <section
       data-testid="panel-ai-workspace-fallback"
@@ -99,7 +88,7 @@ export default function PanelAiWorkspaceRoute() {
           AI Workspace（Cloud DSH）
         </h1>
         <p className="text-sm text-slate-600 dark:text-text-muted">
-          当前租户尚未开启控制台内嵌灰度（GFeature: {PANEL_AI_WORKSPACE_FLAG_KEY}
+          当前未自动跳转（GFeature: {PANEL_AI_WORKSPACE_FLAG_KEY}
           ）。您可以先通过独立窗口访问云端 DSH 工作台。
         </p>
       </div>

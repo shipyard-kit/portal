@@ -53,7 +53,7 @@ export const FEATURE_FLAG_CATALOG: readonly FeatureFlagDescriptor[] = [
     key: "panel-ai-workspace-cloud-web",
     label: "控制台内嵌 AI Workspace",
     description:
-      "控制 /panel/ai-workspace 是否内嵌云端 DSH Workspace；关闭时回退到独立窗口启动卡片。",
+      "控制 /panel/ai-workspace 是否自动跳转至云端 DSH Workspace；关闭时回退到独立窗口启动卡片。",
     valueType: "boolean",
     defaultValue: false,
     targetRoles: ["admin", "operator", "tenant"],

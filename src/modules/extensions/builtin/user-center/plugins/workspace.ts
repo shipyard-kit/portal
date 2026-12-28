@@ -89,21 +89,13 @@ export const workspacePlugin: UserCenterFeaturePlugin = {
         zh: "AI Workspace",
         en: "AI Workspace",
       },
-      description: "嵌入云端 DSH Workspace（支持 GFeature 灰度开关）",
+      description: "跳转至云端 DSH Workspace（支持 GFeature 灰度开关）",
       icon: Bot,
       loader: () => import("../routes/panel-ai-workspace"),
       match: "startsWith",
       guard: { requireLogin: true },
       redirect: { unauthenticated: "/login" },
       sidebar: { section: "workspace", order: 4 },
-      featureFlag: {
-        id: "panel-ai-workspace-cloud-web",
-        title: "AI Workspace 云端工作台",
-        description:
-          "控制 /panel/ai-workspace 是否内嵌云端 DSH Workspace（关闭时回退到独立窗口启动卡片）。",
-        envVar: "NEXT_PUBLIC_GFEATURE_PANEL_AI_WORKSPACE",
-        defaultEnabled: false,
-      },
     },
   ],
 };
