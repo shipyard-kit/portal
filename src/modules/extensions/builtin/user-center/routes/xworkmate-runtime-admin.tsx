@@ -23,7 +23,9 @@ import {
   DSH_BUILTIN_PLUGIN_MATRIX,
   DSH_KERNEL_BASELINE,
   FORBIDDEN_HOST_SERVICES,
+  HOST_SECURITY_BASELINE,
   JUICEFS_STORAGE_CONTRACT,
+  MCP_MANAGER_POLICY,
   REMOTE_DESKTOP_SYSTEMD_SERVICES,
   filterPluginMatrix,
   summarizePluginMatrix,
@@ -152,7 +154,8 @@ export default function XWorkmateRuntimeAdminRoute() {
               </span>
             </div>
             <p className="text-sm text-slate-600">
-              集中观测 {kernel.hostDomain} 节点健康、cloud-web 与 desktop 内置插件拆分矩阵、JuiceFS/R2 零落盘契约及 FluxGate × RUM/GFeature 灰度旁路。
+              {kernel.editionEnvVar}=<code className="rounded bg-slate-100 px-1 font-mono text-xs">{kernel.activeEdition}</code>
+              {" · "}核心 bundle：<strong>{kernel.cloudWebBundleCount}</strong> 个已启用（桌面端 {kernel.desktopBundleCount} 个 / 排除 {kernel.cloudWebExcludedBundles.length} 个 / 禁用条目 {kernel.cloudWebDisabledEntries.join(", ")}）
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
@@ -413,7 +416,10 @@ export default function XWorkmateRuntimeAdminRoute() {
               DSH 内置插件矩阵（cloud-web vs desktop）
             </h2>
             <p className="mt-0.5 text-xs text-slate-600">
-              总计 {pluginSummary.total} 项：cloud-web {pluginSummary.cloudWebCount} · desktop {pluginSummary.desktopCount}（仅桌面端 {pluginSummary.desktopOnlyCount}）· 云端扩展 {pluginSummary.cloudExtensionCount} · 连接器 {pluginSummary.connectorCount}
+              总计 {pluginSummary.total} 项：已挂载 {pluginSummary.mountedCount} · 待挂载 {pluginSummary.pendingMountCount} · cloud-web {pluginSummary.cloudWebCount} · desktop {pluginSummary.desktopCount}（仅桌面端 {pluginSummary.desktopOnlyCount}）· 云端扩展 {pluginSummary.cloudExtensionCount} · 连接器 {pluginSummary.connectorCount}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              MCP 策略：<code className="rounded bg-slate-100 px-1">allowNonAdminStdio={String(MCP_MANAGER_POLICY.allowNonAdminStdio)}</code> · 白名单变量 <code className="rounded bg-slate-100 px-1">{MCP_MANAGER_POLICY.allowlistEnvVar}</code>
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -451,6 +457,7 @@ export default function XWorkmateRuntimeAdminRoute() {
               <tr>
                 <th className="py-2 pr-4">插件名称</th>
                 <th className="py-2 pr-4">层级</th>
+                <th className="py-2 pr-4">挂载状态</th>
                 <th className="py-2 pr-4">版本</th>
                 <th className="py-2 pr-4">desktop</th>
                 <th className="py-2 pr-4">cloud-web</th>
@@ -466,6 +473,19 @@ export default function XWorkmateRuntimeAdminRoute() {
                   <td className="py-2.5 pr-4">
                     <span className="rounded bg-slate-100 px-2 py-0.5 text-slate-700">
                       {entry.layer}
+                    </span>
+                  </td>
+                  <td className="py-2.5 pr-4">
+                    <span
+                      className={`rounded-full px-2 py-0.5 font-medium ${
+                        entry.mountState === "mounted"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : entry.mountState === "declared_metadata_pending_mount"
+                            ? "bg-amber-50 text-amber-700"
+                            : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {entry.mountState}
                     </span>
                   </td>
                   <td className="py-2.5 pr-4 text-slate-600">{entry.version}</td>
@@ -525,9 +545,18 @@ export default function XWorkmateRuntimeAdminRoute() {
               <dt className="text-slate-500">租户隔离根目录与默认配额</dt>
               <dd className="mt-1 font-mono text-slate-900">{storage.tenantRootTemplate}</dd>
               <dd className="mt-1 text-slate-600">
-                单租户默认：最多 {storage.defaultTenantQuota.maxWorkspaces} 个工作区 ·{" "}
+                本地默认工作区重定向：<code className="rounded bg-white px-1">{storage.localSsdRedirectPath}</code> · 单租户默认：最多 {storage.defaultTenantQuota.maxWorkspaces} 个工作区 ·{" "}
                 {storage.defaultTenantQuota.maxStorageMiB} MiB · 单次备份上限{" "}
                 {storage.defaultTenantQuota.maxBackupMiBPerRun} MiB
+              </dd>
+            </div>
+            <div className="rounded-lg bg-slate-50 p-3 sm:col-span-2">
+              <dt className="text-slate-500">安全隔离与 SSO 基线</dt>
+              <dd className="mt-1 text-slate-700">
+                公网 TCP 仅开放：<strong>{HOST_SECURITY_BASELINE.publicTcpPorts.join(" / ")}</strong> · 回环端口：{HOST_SECURITY_BASELINE.loopbackPorts.join(" / ")} · SSO：{HOST_SECURITY_BASELINE.ssoProvider}
+              </dd>
+              <dd className="mt-1 font-mono text-slate-600">
+                frame-ancestors: {HOST_SECURITY_BASELINE.frameAncestors.join(" ")}
               </dd>
             </div>
           </dl>
@@ -548,6 +577,7 @@ export default function XWorkmateRuntimeAdminRoute() {
               >
                 <span className="font-mono font-medium text-slate-900">{svc.unit}</span>
                 <span className="text-slate-500">{svc.listen}</span>
+                <span className="rounded bg-white px-1.5 py-0.5 text-slate-600">{svc.memoryMax}</span>
                 <span className="hidden text-slate-600 sm:inline">{svc.role}</span>
               </div>
             ))}

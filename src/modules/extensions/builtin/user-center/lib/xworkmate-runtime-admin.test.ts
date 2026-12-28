@@ -14,6 +14,8 @@ describe("xworkmate-runtime-admin pure helpers", () => {
       cloudWebCount: 26,
       desktopCount: 24,
       desktopOnlyCount: 8,
+      mountedCount: 16,
+      pendingMountCount: 10,
       cloudExtensionCount: 5,
       connectorCount: 5,
     });

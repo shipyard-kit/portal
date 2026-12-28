@@ -1,12 +1,12 @@
 /**
  * XWorkmate Remote Desktop / DSH 0.4.0-rc.1 运行时治理纯模块（无 "use client"）。
  * 供 Server Route Handler、服务端探活客户端与 Admin UI 共同复用，避免 RSC 边界报错。
- * 插件清单严格对齐 xworkmate-dsh-distro `distro.manifest.json` (v1.2.7 / DSH 0.4.0-rc.1)。
+ * 插件清单严格对齐 `xworkmate-dsh-plugin-editions.yaml` 与 `distro.manifest.json` (v1.2.7 / DSH 0.4.0-rc.1)。
  */
 
 type DshEdition = "desktop" | "cloud-web";
-
 type PluginLayer = "default" | "distro" | "cloud-extension" | "connector";
+type PluginMountState = "mounted" | "declared_metadata_pending_mount" | "excluded";
 
 export interface DshPluginEntry {
   readonly name: string;
@@ -14,6 +14,7 @@ export interface DshPluginEntry {
   readonly source: string;
   readonly layer: PluginLayer;
   readonly editions: readonly DshEdition[];
+  readonly mountState: PluginMountState;
   readonly repository?: string;
   readonly notes?: string;
   readonly excludedInCloudWebReason?: string;
@@ -45,6 +46,7 @@ export interface GatewayWiringStatus {
 interface SystemdServiceSpec {
   readonly unit: string;
   readonly listen: string;
+  readonly memoryMax: string;
   readonly role: string;
 }
 
@@ -70,6 +72,8 @@ export interface RuntimeSnapshotResponse {
     readonly cloudWebCount: number;
     readonly desktopCount: number;
     readonly desktopOnlyCount: number;
+    readonly mountedCount: number;
+    readonly pendingMountCount: number;
     readonly cloudExtensionCount: number;
     readonly connectorCount: number;
   };
@@ -81,17 +85,39 @@ export const DSH_KERNEL_BASELINE = {
   cordisVersion: "~4.3.0",
   nodeVersion: "24.20.0",
   profileName: "xworkmate-distro",
+  editionEnvVar: "XWORKMATE_RUNTIME_EDITION",
+  activeEdition: "cloud-web",
+  desktopBundleCount: 23,
+  cloudWebBundleCount: 17,
+  baseBundles: ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app"] as readonly string[],
   hostDomain: "xworkmate-remote-desktop.svc.plus",
   cloudWebDisabledEntries: ["ui-cua", "cua-runtime"] as readonly string[],
   cloudWebExcludedBundles: [
     "@deepseek-ai/dsh-subagent-claude-code",
     "dsh-chat-import",
     "ds-harness-remote",
-    "@ai-workspace-lab/dsh-subagent-antigravity",
-    "@ai-workspace-lab/dsh-browser-use-bundle",
-    "@ai-workspace-lab/dsh-xconnect-one",
+    "dsh-subagent-antigravity",
+    "dsh-browser-use-bundle",
+    "dsh-xconnect-one",
   ] as readonly string[],
   requiredFrameAncestors: [
+    "'self'",
+    "https://console.svc.plus",
+    "https://xworkmate.svc.plus",
+  ] as readonly string[],
+} as const;
+
+export const MCP_MANAGER_POLICY = {
+  allowNonAdminStdio: false,
+  allowlistEnvVar: "XWORKMATE_MCP_ALLOWLIST",
+  enforcement: "admin-allowlist-only",
+} as const;
+
+export const HOST_SECURITY_BASELINE = {
+  publicTcpPorts: [22, 80, 443] as readonly number[],
+  loopbackPorts: [3000, 4000, 8090, 8787] as readonly number[],
+  ssoProvider: "https://accounts.svc.plus",
+  frameAncestors: [
     "'self'",
     "https://console.svc.plus",
     "https://xworkmate.svc.plus",
@@ -101,12 +127,12 @@ export const DSH_KERNEL_BASELINE = {
 export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
   // 20 defaultPlugins (12 shared desktop + cloud-web, 8 desktop-only)
   {
-    name: "@ai-workspace-lab/dsh-xconnect-one",
+    name: "dsh-xconnect-one",
     version: "workspace:*",
     source: "workspace",
     layer: "default",
     editions: ["desktop"],
-    repository: "https://github.com/ai-workspace-xstream/xconnect-one",
+    mountState: "excluded",
     excludedInCloudWebReason: "本地隧道客户端，云端容器不运行",
   },
   {
@@ -115,7 +141,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "workspace",
     layer: "default",
     editions: ["desktop", "cloud-web"],
-    repository: "https://github.com/ai-workspace-lab/dsh-mobile-plugin",
+    mountState: "mounted",
   },
   {
     name: "dshmarket",
@@ -123,23 +149,23 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "npm",
     layer: "default",
     editions: ["desktop", "cloud-web"],
-    repository: "https://github.com/ai-workspace-lab/dsh-market",
+    mountState: "mounted",
   },
   {
-    name: "@ai-workspace-lab/dsh-connectors",
+    name: "dsh-connectors",
     version: "workspace:*",
     source: "workspace",
     layer: "default",
     editions: ["desktop", "cloud-web"],
-    repository: "https://github.com/ai-workspace-lab/dsh-connectors",
+    mountState: "mounted",
   },
   {
-    name: "@ai-workspace-lab/dsh-subagent-antigravity",
+    name: "dsh-subagent-antigravity",
     version: "workspace:*",
     source: "workspace",
     layer: "default",
     editions: ["desktop"],
-    repository: "https://github.com/ai-workspace-lab/dsh-subagent-antigravity",
+    mountState: "excluded",
     excludedInCloudWebReason: "依赖本机 Antigravity CLI",
   },
   {
@@ -148,7 +174,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "npm",
     layer: "default",
     editions: ["desktop"],
-    repository: "https://github.com/ai-workspace-lab/deepseek-harness",
+    mountState: "excluded",
     excludedInCloudWebReason: "由 dsh-browser-use-bundle 挂载，仅桌面端启用",
   },
   {
@@ -157,7 +183,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "npm",
     layer: "default",
     editions: ["desktop"],
-    repository: "https://github.com/ai-workspace-lab/deepseek-harness",
+    mountState: "excluded",
     excludedInCloudWebReason: "依赖本机 Playwright / Chromium",
   },
   {
@@ -166,7 +192,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "npm",
     layer: "default",
     editions: ["desktop"],
-    repository: "https://github.com/ai-workspace-lab/deepseek-harness",
+    mountState: "excluded",
     excludedInCloudWebReason: "No Claude 强制合规策略禁用",
   },
   {
@@ -175,23 +201,23 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "npm",
     layer: "default",
     editions: ["desktop", "cloud-web"],
-    repository: "https://github.com/ai-workspace-lab/dsh-ollama-cloud-provider",
+    mountState: "mounted",
   },
   {
-    name: "@ai-workspace-lab/dsh-nvidia-cloud-provider",
+    name: "dsh-nvidia-cloud-provider",
     version: "workspace:*",
     source: "workspace",
     layer: "default",
     editions: ["desktop", "cloud-web"],
-    repository: "https://github.com/ai-workspace-lab/dsh-nvidia-cloud-provider",
+    mountState: "mounted",
   },
   {
-    name: "@ai-workspace-lab/dsh-aistudio-cloud-provider",
+    name: "dsh-aistudio-cloud-provider",
     version: "workspace:*",
     source: "workspace",
     layer: "default",
     editions: ["desktop", "cloud-web"],
-    repository: "https://github.com/ai-workspace-lab/dsh-aistudio-cloud-provider",
+    mountState: "mounted",
   },
   {
     name: "@linxin666/dsh-client-ui-task-board",
@@ -199,7 +225,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "npm",
     layer: "default",
     editions: ["desktop", "cloud-web"],
-    repository: "https://github.com/ai-workspace-lab/dsh-client-ui-task-board",
+    mountState: "mounted",
   },
   {
     name: "@nanmicoder/dsh-agent-teams",
@@ -207,7 +233,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "npm",
     layer: "default",
     editions: ["desktop", "cloud-web"],
-    repository: "https://github.com/ai-workspace-lab/dsh-agent-teams",
+    mountState: "mounted",
   },
   {
     name: "ds-harness-remote",
@@ -215,7 +241,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "npm",
     layer: "default",
     editions: ["desktop"],
-    repository: "https://github.com/ai-workspace-lab/ds-harness-remote",
+    mountState: "excluded",
     excludedInCloudWebReason: "桌面远程控制桥接，云端不启用",
   },
   {
@@ -224,15 +250,15 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "npm",
     layer: "default",
     editions: ["desktop", "cloud-web"],
-    repository: "https://github.com/ai-workspace-lab/DSH-better-sidebar",
+    mountState: "mounted",
   },
   {
-    name: "@ai-workspace-lab/dsh-browser-use-bundle",
+    name: "dsh-browser-use-bundle",
     version: "workspace:*",
     source: "workspace",
     layer: "default",
     editions: ["desktop"],
-    repository: "https://github.com/ai-workspace-lab/deepseek-harness",
+    mountState: "excluded",
     excludedInCloudWebReason: "本地浏览器自动化合集",
   },
   {
@@ -241,7 +267,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "npm",
     layer: "default",
     editions: ["desktop"],
-    repository: "https://github.com/ai-workspace-lab/dsh-chat-import",
+    mountState: "excluded",
     excludedInCloudWebReason: "禁止读取宿主机 dotfiles 与本地会话文件",
   },
   {
@@ -250,7 +276,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "npm",
     layer: "default",
     editions: ["desktop", "cloud-web"],
-    repository: "https://github.com/ai-workspace-lab/dsh-deja",
+    mountState: "mounted",
   },
   {
     name: "dsh-slack",
@@ -258,60 +284,65 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "npm",
     layer: "default",
     editions: ["desktop", "cloud-web"],
-    repository: "https://github.com/STARDUSTLC666/dsh-slack",
+    mountState: "mounted",
   },
   {
-    name: "@ai-workspace-lab/dsh-profile-backup-rollback-and-cloud-sync",
+    name: "dsh-profile-backup-rollback-and-cloud-sync",
     version: "workspace:*",
     source: "workspace",
     layer: "default",
     editions: ["desktop", "cloud-web"],
-    repository: "https://github.com/ai-workspace-lab/dsh-profile-backup-rollback-and-cloud-sync",
+    mountState: "mounted",
   },
 
   // 4 distroPlugins
   {
-    name: "@ai-workspace-lab/dsh-xworkmate-account",
+    name: "dsh-xworkmate-account",
     version: "distro",
     source: "distro",
     layer: "distro",
     editions: ["desktop", "cloud-web"],
+    mountState: "mounted",
     notes: "统一 accounts.svc.plus SSO 认证",
   },
   {
-    name: "@ai-workspace-lab/dsh-bridge-connector",
+    name: "dsh-bridge-connector",
     version: "distro",
     source: "distro",
     layer: "distro",
     editions: ["desktop", "cloud-web"],
+    mountState: "mounted",
     notes: "连接 xworkmate-bridge (/acp/rpc)",
   },
   {
-    name: "@ai-workspace-lab/dsh-profile-backup-rollback-and-cloud-sync",
+    name: "dsh-profile-backup-rollback-and-cloud-sync",
     version: "distro",
     source: "distro",
     layer: "distro",
     editions: ["desktop", "cloud-web"],
-    notes: "Profile 备份回滚与云同步",
+    mountState: "mounted",
+    notes: "Profile 备份回滚与云同步（与 defaultPlugins 去重）",
   },
   {
-    name: "@ai-workspace-lab/xworkmate-ui",
+    name: "xworkmate-ui",
     version: "distro",
     source: "distro",
     layer: "distro",
     editions: ["desktop", "cloud-web"],
+    mountState: "mounted",
     notes: "XWorkmate 统一工作台 UI 发行包",
   },
 
-  // 5 cloudExtensions.plugins
+  // 5 cloudExtensions.plugins (shipyard-products/*)
   {
     name: "dsh-litellm-panel",
     version: "multi-tenant",
     source: "github",
     layer: "cloud-extension",
     editions: ["cloud-web"],
+    mountState: "declared_metadata_pending_mount",
     repository: "https://github.com/shipyard-products/dsh-litellm-panel",
-    notes: "租户隔离状态目录，接入 litellm-rs 虚拟 Key",
+    notes: "集中 XWORKMATE_LLM_GATEWAY_URL + 租户虚拟 Key / 额度",
   },
   {
     name: "dsh-isolated-workspaces",
@@ -319,6 +350,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "github",
     layer: "cloud-extension",
     editions: ["cloud-web"],
+    mountState: "declared_metadata_pending_mount",
     repository: "https://github.com/shipyard-products/dsh-isolated-workspaces",
     notes: "/mnt/xworkmate/tenants/<tenant_id>/workspaces 防逃逸与配额守卫",
   },
@@ -328,6 +360,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "github",
     layer: "cloud-extension",
     editions: ["cloud-web"],
+    mountState: "declared_metadata_pending_mount",
     repository: "https://github.com/shipyard-products/dsh-daily-backup",
     notes: "按租户 R2/JuiceFS 备份前缀与单次大小守卫",
   },
@@ -337,6 +370,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "github",
     layer: "cloud-extension",
     editions: ["cloud-web"],
+    mountState: "declared_metadata_pending_mount",
     repository: "https://github.com/shipyard-products/dsh-butler-memory",
     notes: "MCP Bridge 透传 BUTLER_MEMORY_TENANT_ID / NAMESPACE",
   },
@@ -346,6 +380,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "github",
     layer: "cloud-extension",
     editions: ["cloud-web"],
+    mountState: "declared_metadata_pending_mount",
     repository: "https://github.com/shipyard-products/dsh-mcp-manager",
     notes: "allowNonAdminStdio: false，集中 XWORKMATE_MCP_ALLOWLIST",
   },
@@ -357,6 +392,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "connector",
     layer: "connector",
     editions: ["cloud-web"],
+    mountState: "declared_metadata_pending_mount",
     notes: "观测诊断连接器",
   },
   {
@@ -365,6 +401,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "connector",
     layer: "connector",
     editions: ["cloud-web"],
+    mountState: "declared_metadata_pending_mount",
     notes: "OTel / Prometheus 指标连接器",
   },
   {
@@ -373,6 +410,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "connector",
     layer: "connector",
     editions: ["cloud-web"],
+    mountState: "declared_metadata_pending_mount",
     notes: "工作台使用分析连接器",
   },
   {
@@ -381,6 +419,7 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "connector",
     layer: "connector",
     editions: ["cloud-web"],
+    mountState: "declared_metadata_pending_mount",
     notes: "SRE 巡检自动化闭环连接器",
   },
   {
@@ -389,12 +428,14 @@ export const DSH_BUILTIN_PLUGIN_MATRIX: readonly DshPluginEntry[] = [
     source: "connector",
     layer: "connector",
     editions: ["cloud-web"],
+    mountState: "declared_metadata_pending_mount",
     notes: "发布编排闭环连接器",
   },
 ];
 
 export const JUICEFS_STORAGE_CONTRACT = {
   mountPath: "/mnt/xworkmate",
+  localSsdRedirectPath: "/mnt/xworkmate/",
   tenantRootTemplate: "/mnt/xworkmate/tenants/<tenant_id>/workspaces",
   cacheDir: "/dev/shm/jfs-cache",
   cacheSizeMiB: 256,
@@ -409,13 +450,13 @@ export const JUICEFS_STORAGE_CONTRACT = {
 } as const;
 
 export const REMOTE_DESKTOP_SYSTEMD_SERVICES: readonly SystemdServiceSpec[] = [
-  { unit: "fluxgate.service", listen: ":80 / :443", role: "Fluxgate v0.2.2 TLS 终结与路由分流" },
-  { unit: "xworkmate-web.service", listen: "127.0.0.1:3000", role: "DSH 0.4.0-rc.1 Web（v1.2.7）" },
-  { unit: "xworkmate-bridge.service", listen: "127.0.0.1:8787", role: "统一 /acp/rpc 桥接" },
-  { unit: "xworkmate-remote-desktop.service", listen: "127.0.0.1:8090", role: "AI Desktop 控制面" },
-  { unit: "xworkmate-xvfb.service", listen: "DISPLAY=:1", role: "虚拟显示服务" },
-  { unit: "xworkmate-juicefs.service", listen: "/mnt/xworkmate", role: "JuiceFS v1.4.2 → Cloudflare R2" },
-  { unit: "litellm-rs.service", listen: "127.0.0.1:4000", role: "纯 Rust 无 UI 多租户 AI 网关" },
+  { unit: "fluxgate.service", listen: ":80 / :443", memoryMax: "512M", role: "Fluxgate v0.2.2 TLS 终结与路由分流" },
+  { unit: "xworkmate-web.service", listen: "127.0.0.1:3000", memoryMax: "1800M", role: "DSH 0.4.0-rc.1 Web（v1.2.7）" },
+  { unit: "xworkmate-bridge.service", listen: "127.0.0.1:8787", memoryMax: "256M", role: "统一 /acp/rpc 桥接" },
+  { unit: "xworkmate-remote-desktop.service", listen: "127.0.0.1:8090", memoryMax: "768M", role: "AI Desktop 控制面" },
+  { unit: "xworkmate-xvfb.service", listen: "DISPLAY=:1", memoryMax: "128M", role: "虚拟显示服务" },
+  { unit: "xworkmate-juicefs.service", listen: "/mnt/xworkmate", memoryMax: "384M", role: "JuiceFS v1.4.2 → Cloudflare R2" },
+  { unit: "litellm-rs.service", listen: "127.0.0.1:4000", memoryMax: "256M", role: "纯 Rust 无 UI 多租户 AI 网关" },
 ];
 
 export const FORBIDDEN_HOST_SERVICES: readonly string[] = [
@@ -432,6 +473,10 @@ export function summarizePluginMatrix(entries: readonly DshPluginEntry[]) {
   const desktopOnlyCount = entries.filter(
     (e) => e.editions.includes("desktop") && !e.editions.includes("cloud-web"),
   ).length;
+  const mountedCount = entries.filter((e) => e.mountState === "mounted").length;
+  const pendingMountCount = entries.filter(
+    (e) => e.mountState === "declared_metadata_pending_mount",
+  ).length;
   const cloudExtensionCount = entries.filter((e) => e.layer === "cloud-extension").length;
   const connectorCount = entries.filter((e) => e.layer === "connector").length;
 
@@ -440,6 +485,8 @@ export function summarizePluginMatrix(entries: readonly DshPluginEntry[]) {
     cloudWebCount,
     desktopCount,
     desktopOnlyCount,
+    mountedCount,
+    pendingMountCount,
     cloudExtensionCount,
     connectorCount,
   };
@@ -491,8 +538,10 @@ export function evaluateRuntimeCompliance(probes: readonly RuntimeProbeResult[])
 
   return {
     noClaudeEnforced: !claudeInCloudWeb,
-    zeroLocalDiskPolicy: JUICEFS_STORAGE_CONTRACT.cacheDir.startsWith("/dev/shm/"),
-    nonAdminStdioBlocked: true,
+    zeroLocalDiskPolicy:
+      JUICEFS_STORAGE_CONTRACT.cacheDir.startsWith("/dev/shm/") &&
+      JUICEFS_STORAGE_CONTRACT.localSsdRedirectPath.startsWith("/mnt/xworkmate"),
+    nonAdminStdioBlocked: !MCP_MANAGER_POLICY.allowNonAdminStdio,
     desktopTokenLeakFree,
     allEdgeProbesHealthy,
   };

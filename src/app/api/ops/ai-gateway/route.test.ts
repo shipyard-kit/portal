@@ -62,7 +62,7 @@ describe("/api/ops/ai-gateway route", () => {
     expect(postRes.status).toBe(403);
   });
 
-  it("rejects Claude models server-side even for admin", async () => {
+  it("rejects Claude, Anthropic, and Bedrock models server-side even for admin", async () => {
     process.env.LITELLM_RS_BASE_URL = "http://127.0.0.1:4000";
     process.env.LITELLM_RS_MASTER_KEY = "sk-master-test";
 
@@ -71,19 +71,79 @@ describe("/api/ops/ai-gateway route", () => {
       token: "tok",
     });
 
-    const res = await POST(
-      new NextRequest("https://console.svc.plus/api/ops/ai-gateway", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "generate_key",
-          tenant_id: "tenant-x",
-          models: ["claude-sonnet-4-5"],
+    for (const model of ["claude-sonnet-4-5", "anthropic/claude-3-5", "aws-bedrock-claude"]) {
+      const res = await POST(
+        new NextRequest("https://console.svc.plus/api/ops/ai-gateway", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "generate_key",
+            tenant_id: "tenant-x",
+            models: [model],
+          }),
         }),
-      }),
-    );
-    expect(res.status).toBe(400);
-    const json = (await res.json()) as { error?: string };
-    expect(json.error).toBe("claude_models_forbidden");
+      );
+      expect(res.status).toBe(400);
+      expect(res.headers.get("Cache-Control")).toBe("private, no-store");
+      const json = (await res.json()) as { error?: string };
+      expect(json.error).toBe("claude_models_forbidden");
+    }
+  });
+
+  it("returns filtered live /v1/models in overview without forbidden Claude/Anthropic/Bedrock models", async () => {
+    process.env.LITELLM_RS_BASE_URL = "http://127.0.0.1:4000";
+    process.env.LITELLM_RS_MASTER_KEY = "sk-master-test";
+
+    getAccountSessionMock.mockResolvedValue({
+      user: { id: "op1", role: "operator", email: "op@svc.plus", groups: [], permissions: [] },
+      token: "tok",
+    });
+
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.endsWith("/health")) {
+        return new Response(
+          JSON.stringify({ status: "healthy", service: "litellm-rs", version: "0.1.0", upstreams: 1 }),
+          { status: 200 },
+        );
+      }
+      if (url.includes("/v1/models")) {
+        return new Response(
+          JSON.stringify({
+            data: [
+              { id: "gemini-3.5-flash" },
+              { id: "claude-sonnet-4-5" },
+              { id: "anthropic/claude-opus" },
+              { id: "aws-bedrock-claude" },
+              { id: "deepseek-chat" },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes("/spend/logs")) {
+        return new Response(JSON.stringify([]), { status: 200 });
+      }
+      return new Response(
+        JSON.stringify({
+          user_id: "demo-shared",
+          tenant_id: "demo-shared",
+          user_info: { spend: 0, daily_spend: 0, max_budget: 20 },
+          keys: [],
+        }),
+        { status: 200 },
+      );
+    });
+
+    try {
+      const res = await GET(new NextRequest("https://console.svc.plus/api/ops/ai-gateway"));
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Cache-Control")).toBe("private, no-store");
+      const json = (await res.json()) as { models?: string[]; noClaudePolicy?: boolean };
+      expect(json.noClaudePolicy).toBe(true);
+      expect(json.models).toEqual(["deepseek-chat", "gemini-3.5-flash"]);
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 });
