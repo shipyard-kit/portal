@@ -102,6 +102,7 @@ const EXPECTED_ADMIN_SECTIONS_ZH = [
       { id: "finops", href: "/panel/finops", label: "FinOps", activeMatch: "startsWith" },
       { id: "globalMesh", href: "/panel/cloud-hub", label: "Cloud hub 拓扑", activeMatch: "startsWith" },
       { id: "productsGlobalMesh", href: "/products/cloud-hub", label: "Cloud hub 产品页", activeMatch: "startsWith" },
+      { id: "panel-ai-workspace", href: "/panel/ai-workspace", label: "AI Workspace", activeMatch: "startsWith" },
     ],
   },
   {
@@ -194,6 +195,7 @@ const EXPECTED_ADMIN_ITEM_LABELS_EN: Record<string, string> = {
   finops: "FinOps",
   globalMesh: "Cloud hub",
   productsGlobalMesh: "Cloud hub Showcase",
+  "panel-ai-workspace": "AI Workspace",
   agents: "Agent Groups",
   gateway: "Gateway Groups",
   ops: "Operations Workbench",
@@ -243,7 +245,7 @@ describe("sidebar pluginization & kernel parity", () => {
       0,
     );
     expect(registry.routes).toHaveLength(expectedTotalRoutes);
-    expect(registry.routes).toHaveLength(35);
+    expect(registry.routes).toHaveLength(36);
 
     expect(userCenterFeaturePlugins.map((p) => p.id)).toEqual([
       "user-center.workspace",
@@ -265,7 +267,7 @@ describe("sidebar pluginization & kernel parity", () => {
         seenPaths.add(route.path);
       }
     }
-    expect(seenIds.size).toBe(24);
+    expect(seenIds.size).toBe(25);
 
     // Hidden accounts route remains registered and routable
     expect(registry.getRoute("/panel/account")?.sidebar?.hidden).toBe(true);

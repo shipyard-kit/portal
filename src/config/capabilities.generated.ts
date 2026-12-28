@@ -255,6 +255,30 @@ export const capabilities = {
           }
         },
         {
+          "id": "panel-ai-workspace",
+          "path": "/panel/ai-workspace",
+          "label": "AI Workspace",
+          "description": "嵌入云端 DSH Workspace（支持 GFeature 灰度开关）",
+          "match": "startsWith",
+          "guard": {
+            "require_login": true
+          },
+          "redirect": {
+            "unauthenticated": "/login"
+          },
+          "sidebar": {
+            "section": "workspace",
+            "order": 4
+          },
+          "feature_flag": {
+            "id": "panel_ai_workspace_cloud_web",
+            "title": "AI Workspace 云端工作台",
+            "description": "控制 /panel/ai-workspace 是否内嵌云端 DSH Workspace（关闭时回退到独立窗口启动卡片）。",
+            "env_var": "NEXT_PUBLIC_GFEATURE_PANEL_AI_WORKSPACE",
+            "default_enabled": false
+          }
+        },
+        {
           "id": "agents",
           "path": "/panel/agent",
           "label": "区域入口池",
@@ -1168,6 +1192,30 @@ export const capabilities = {
         "sidebar": {
           "section": "workspace",
           "order": 3
+        }
+      },
+      {
+        "id": "panel-ai-workspace",
+        "path": "/panel/ai-workspace",
+        "label": "AI Workspace",
+        "description": "嵌入云端 DSH Workspace（支持 GFeature 灰度开关）",
+        "match": "startsWith",
+        "guard": {
+          "requireLogin": true
+        },
+        "redirect": {
+          "unauthenticated": "/login"
+        },
+        "sidebar": {
+          "section": "workspace",
+          "order": 4
+        },
+        "featureFlag": {
+          "id": "panel_ai_workspace_cloud_web",
+          "title": "AI Workspace 云端工作台",
+          "description": "控制 /panel/ai-workspace 是否内嵌云端 DSH Workspace（关闭时回退到独立窗口启动卡片）。",
+          "envVar": "NEXT_PUBLIC_GFEATURE_PANEL_AI_WORKSPACE",
+          "defaultEnabled": false
         }
       },
       {
