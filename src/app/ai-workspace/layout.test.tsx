@@ -1,10 +1,11 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const navigation = vi.hoisted(() => ({ pathname: "/ai-workspace" }));
+const redirectMock = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => navigation.pathname,
+  redirect: redirectMock,
+  usePathname: () => "/ai-workspace",
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -15,81 +16,49 @@ vi.mock("@/lib/userStore", () => ({
   ) => select({ user: null, isLoading: false }),
 }));
 
+import AiWorkspaceBotTeamPage from "@/app/ai-workspace/bot-team/page";
+import ConversationPage from "@/app/ai-workspace/conversation/[id]/page";
 import AiWorkspaceLayout from "@/app/ai-workspace/layout";
 import AiWorkspacePage from "@/app/ai-workspace/page";
-import AiWorkspaceBotTeamPage from "@/app/ai-workspace/bot-team/page";
+import TasksPage from "@/app/ai-workspace/tasks/page";
 
 describe("/ai-workspace", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    navigation.pathname = "/ai-workspace";
+    redirectMock.mockReset();
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (input: RequestInfo | URL) => {
-        const url = String(input);
-        if (url.includes("action=ping")) return Response.json({ status: "ok" });
-        if (url.startsWith("/api/ai-workspace/tasks/catalog")) {
-          return Response.json({ pinnedTasks: [], sharedProjects: [] });
-        }
-        return Response.json({ namespaces: [], sessions: [] });
-      }),
+      vi.fn(async () => Response.json({ profile: {} })),
     );
   });
 
-  it("renders the workspace with a single sidebar, not one nested in another", () => {
+  it("renders ConsoleWorkspaceTopBar and the embedded DSH Cloud Workspace without the legacy sidebar", async () => {
     render(
       <AiWorkspaceLayout>
         <AiWorkspacePage />
       </AiWorkspaceLayout>,
     );
 
-    expect(
-      screen.getAllByRole("complementary", { name: "任务导航" }),
-    ).toHaveLength(1);
     expect(screen.getByTestId("console-topbar")).toBeInTheDocument();
     expect(screen.getByText("XWork Technologies")).toBeInTheDocument();
-    expect(screen.getAllByText("XWorkmate")).toHaveLength(1);
-    expect(screen.getByText("对话工作流")).toBeInTheDocument();
-    expect(screen.getByText("探索未至之境")).toBeInTheDocument();
-    expect(screen.queryByText("已登录 DeepSeek")).not.toBeInTheDocument();
-  });
-
-  it("moves the sidebar toggle into the page toolbar while the sidebar is hidden", () => {
-    render(
-      <AiWorkspaceLayout>
-        <AiWorkspacePage />
-      </AiWorkspaceLayout>,
-    );
-    expect(screen.queryByTestId("sidebar-reveal")).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByTestId("sidebar-collapse"));
     expect(
       screen.queryByRole("complementary", { name: "任务导航" }),
     ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByTestId("sidebar-reveal"));
-    expect(
-      screen.getByRole("complementary", { name: "任务导航" }),
-    ).toBeInTheDocument();
-    expect(screen.queryByTestId("sidebar-reveal")).not.toBeInTheDocument();
+    const iframe = await screen.findByTitle("XWorkmate Cloud Workspace (DSH)");
+    expect(iframe).toHaveAttribute(
+      "src",
+      "https://xworkmate-remote-desktop.svc.plus",
+    );
   });
 
-  it("asks a guest to sign in before handing tasks to the Bot team", async () => {
-    navigation.pathname = "/ai-workspace/bot-team";
-    render(
-      <AiWorkspaceLayout>
-        <AiWorkspaceBotTeamPage />
-      </AiWorkspaceLayout>,
-    );
-
-    expect(
-      await screen.findByText("登录账号后使用 Bot 团队"),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId("bot-team-submit")).toBeDisabled();
-    const nav = screen.getByRole("navigation", { name: "工作区" });
-    expect(within(nav).getByRole("link", { name: "Bot 团队" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+  it("redirects retired /ai-workspace sub-routes to /ai-workspace", () => {
+    AiWorkspaceBotTeamPage();
+    TasksPage();
+    ConversationPage();
+    expect(redirectMock).toHaveBeenCalledTimes(3);
+    expect(redirectMock).toHaveBeenNthCalledWith(1, "/ai-workspace");
+    expect(redirectMock).toHaveBeenNthCalledWith(2, "/ai-workspace");
+    expect(redirectMock).toHaveBeenNthCalledWith(3, "/ai-workspace");
   });
 });

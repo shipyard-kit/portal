@@ -1,15 +1,7 @@
-import { Suspense } from "react";
-import { TaskCoordinationHub } from "@/components/ai-workspace/TaskCoordinationHub";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 export default function TasksPage() {
-  return (
-    <div className="h-full w-full">
-      <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">加载任务中枢...</div>}>
-        <TaskCoordinationHub />
-      </Suspense>
-    </div>
-  );
+  redirect("/ai-workspace");
 }
-

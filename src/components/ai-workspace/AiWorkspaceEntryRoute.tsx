@@ -2,12 +2,12 @@
 
 import type { ReactNode } from "react";
 
-import { XWorkmateWorkspaceRoute } from "@/components/xworkmate/XWorkmateWorkspaceRoute";
+import { DshCloudWorkspaceShell } from "@/components/ai-workspace/DshCloudWorkspaceShell";
 
 /**
- * The signed-in workspace entry renders the XWorkmate editor.
+ * The signed-in workspace entry embeds the Cloud DSH kernel shell.
  * Unauthenticated visitors are redirected to login by middleware.
  */
 export function AiWorkspaceEntryRoute(): ReactNode {
-  return <XWorkmateWorkspaceRoute />;
+  return <DshCloudWorkspaceShell />;
 }

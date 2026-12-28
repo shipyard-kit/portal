@@ -1,18 +1,9 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { XWorkmateWorkspacePage } from "@/components/xworkmate/XWorkmateWorkspacePage";
+import { DshCloudWorkspaceShell } from "@/components/ai-workspace/DshCloudWorkspaceShell";
 
 export function XWorkmateWorkspaceRoute(): ReactNode {
-  const searchParams = useSearchParams();
-
-  return (
-    <XWorkmateWorkspacePage
-      initialPrompt={searchParams.get("prompt") ?? ""}
-      initialSessionKey={searchParams.get("sessionKey") ?? ""}
-      view={searchParams.get("view") ?? ""}
-    />
-  );
+  return <DshCloudWorkspaceShell />;
 }

@@ -1,11 +1,7 @@
-import { BotTeamPage } from "@/components/ai-workspace/BotTeamPage";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 export default function AiWorkspaceBotTeamPage() {
-  return (
-    <div className="h-full w-full">
-      <BotTeamPage />
-    </div>
-  );
+  redirect("/ai-workspace");
 }
