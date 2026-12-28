@@ -82,7 +82,7 @@ describe("middleware public route policy", () => {
       new NextRequest(`${CONSOLE_ORIGIN}/services`),
     );
     const subServicesResponse = middleware(
-      new NextRequest(`${CONSOLE_ORIGIN}/services/openclaw`),
+      new NextRequest(`${CONSOLE_ORIGIN}/services/insight`),
     );
 
     expect(servicesResponse).toBeUndefined();
@@ -784,7 +784,6 @@ describe.each(["GET", "HEAD"])("%s legacy www marketing pages", (method) => {
     "/cloud_iac",
     "/github",
     "/services",
-    "/services/openclaw",
     "/services/insight",
     "/products/image.png",
     "/products/callback",

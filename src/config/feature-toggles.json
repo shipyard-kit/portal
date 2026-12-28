@@ -36,7 +36,7 @@
         "features": {
           "ai_aggregator": { "name": "AI 聚合调度中心", "enabled": true, "channel": "develop" },
           "token_quota": { "name": "Token 配额看板", "enabled": true, "channel": "develop" },
-          "api": { "name": "接口集成 (OpenClaw / Vault / AI Gateway)", "enabled": true, "channel": "stable" },
+          "api": { "name": "接口集成 (Vault / AI Gateway)", "enabled": true, "channel": "stable" },
           "vless": { "name": "安全连接凭据", "enabled": true, "channel": "stable" },
           "regional_pools": { "name": "区域入口池", "enabled": true, "channel": "stable" }
         }

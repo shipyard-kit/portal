@@ -1731,7 +1731,7 @@ export const translations: Record<'en' | 'zh', Translation> = {
     },
     askAI: {
       title: 'AI Assistant',
-      subtitle: 'Work through infrastructure tasks with OpenClaw',
+      subtitle: 'Work through infrastructure tasks with XWorkmate',
       placeholder: 'Type your question...',
       ask: 'Ask',
     },
@@ -2532,7 +2532,7 @@ export const translations: Record<'en' | 'zh', Translation> = {
     },
     askAI: {
       title: 'AI 助手',
-      subtitle: '通过 OpenClaw 处理运维与协作任务',
+      subtitle: '通过 XWorkmate 处理运维与协作任务',
       placeholder: '输入您的指令或问题...',
       ask: '发送',
     },

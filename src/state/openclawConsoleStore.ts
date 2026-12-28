@@ -3,11 +3,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-import type {
-  AssistantMode,
-  IntegrationDefaults,
-  ThinkingLevel,
-} from "@/lib/openclaw/types";
+import type { IntegrationDefaults } from "@/lib/openclaw/types";
 
 type OpenClawScopedSnapshot = {
   openclawUrl: string;
@@ -18,10 +14,6 @@ type OpenClawScopedSnapshot = {
   vaultToken: string;
   vaultSecretPath: string;
   vaultSecretKey: string;
-  assistantMode: AssistantMode;
-  thinking: ThinkingLevel;
-  selectedAgentId: string;
-  selectedSessionKey: string;
 };
 
 type OpenClawConsoleState = OpenClawScopedSnapshot & {
@@ -38,10 +30,6 @@ type OpenClawConsoleState = OpenClawScopedSnapshot & {
   setVaultToken: (value: string) => void;
   setVaultSecretPath: (value: string) => void;
   setVaultSecretKey: (value: string) => void;
-  setAssistantMode: (value: AssistantMode) => void;
-  setThinking: (value: ThinkingLevel) => void;
-  setSelectedAgentId: (value: string) => void;
-  setSelectedSessionKey: (value: string) => void;
 };
 
 const DEFAULT_SCOPE_KEY = "global";
@@ -55,10 +43,6 @@ const EMPTY_SCOPE: OpenClawScopedSnapshot = {
   vaultToken: "",
   vaultSecretPath: "",
   vaultSecretKey: "",
-  assistantMode: "ask",
-  thinking: "high",
-  selectedAgentId: "",
-  selectedSessionKey: "",
 };
 
 function normalizeScopeKey(value: string): string {
@@ -112,10 +96,6 @@ function snapshotFromState(
     vaultToken: state.vaultToken,
     vaultSecretPath: state.vaultSecretPath,
     vaultSecretKey: state.vaultSecretKey,
-    assistantMode: state.assistantMode,
-    thinking: state.thinking,
-    selectedAgentId: state.selectedAgentId,
-    selectedSessionKey: state.selectedSessionKey,
   };
 }
 
@@ -203,13 +183,6 @@ export const useOpenClawConsoleStore = create<OpenClawConsoleState>()(
           updateScopedSession({ vaultSecretPath }),
         setVaultSecretKey: (vaultSecretKey) =>
           updateScopedSession({ vaultSecretKey }),
-        setAssistantMode: (assistantMode) =>
-          updateScopedSession({ assistantMode }),
-        setThinking: (thinking) => updateScopedSession({ thinking }),
-        setSelectedAgentId: (selectedAgentId) =>
-          updateScopedSession({ selectedAgentId }),
-        setSelectedSessionKey: (selectedSessionKey) =>
-          updateScopedSession({ selectedSessionKey }),
       };
     },
     {

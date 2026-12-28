@@ -10,7 +10,7 @@ import type { XWorkmateProfileResponse } from "@/lib/xworkmate/types";
 import { toXWorkmateIntegrationDefaults } from "@/lib/xworkmate/types";
 import { useOpenClawConsoleStore } from "@/state/openclawConsoleStore";
 
-type ProbeTarget = "openclaw" | "vault";
+type ProbeTarget = "vault";
 
 type ProbeState = {
   ok: boolean;
@@ -127,7 +127,6 @@ export function XWorkmateProfileEditor({
   const [probeResults, setProbeResults] = useState<
     Record<ProbeTarget, ProbeState>
   >({
-    openclaw: { ok: false },
     vault: { ok: false },
   });
 
@@ -138,8 +137,8 @@ export function XWorkmateProfileEditor({
   const summary = useMemo(
     () => [
       {
-        key: "openclaw",
-        label: "OpenClaw",
+        key: "bridge",
+        label: "Bridge / DSH Endpoint",
         configured: Boolean(openclawUrl.trim()),
         tokenConfigured: resolveCredentialReady({
           inlineToken: openclawToken,
@@ -179,9 +178,6 @@ export function XWorkmateProfileEditor({
         },
         body: JSON.stringify({
           target,
-          gatewayUrl: openclawUrl,
-          gatewayOrigin: openclawOrigin,
-          gatewayToken: openclawToken,
           vaultUrl,
           vaultNamespace,
           vaultToken,
@@ -334,16 +330,16 @@ export function XWorkmateProfileEditor({
 
       <div className="grid gap-5 xl:grid-cols-2">
         <div className="space-y-4 rounded-[24px] border border-[color:var(--color-surface-border)] bg-white/96 p-5 shadow-[var(--shadow-sm)]">
-          <Field label="OpenClaw WebSocket URL">
+          <Field label="Bridge / DSH URL">
             <input
               value={openclawUrl}
               onChange={(event) => setOpenclawUrl(event.target.value)}
-              placeholder="wss://openclaw.svc.plus"
+              placeholder="https://xworkmate-remote-desktop.svc.plus"
               className={inputClassName()}
             />
           </Field>
           <Field
-            label="OpenClaw Origin"
+            label="Bridge / DSH Origin"
             hint="留空时允许前端按当前页面 origin 发送。"
           >
             <input
@@ -354,7 +350,7 @@ export function XWorkmateProfileEditor({
             />
           </Field>
           <Field
-            label="OpenClaw Token"
+            label="Bridge Session Token"
             hint="仅保留在当前浏览器会话，不会持久化到服务端。"
           >
             <input
@@ -365,28 +361,6 @@ export function XWorkmateProfileEditor({
               className={inputClassName()}
             />
           </Field>
-          <div className="flex items-center justify-between gap-3 rounded-[18px] border border-[color:var(--color-surface-border)] bg-[var(--color-surface-muted)] px-4 py-3">
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-[var(--color-heading)]">
-                探测 OpenClaw
-              </p>
-              <p className="mt-1 text-xs text-[var(--color-text-subtle)]">
-                {probeResults.openclaw.error || "检查网关连接和会话 token。"}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => probe("openclaw")}
-              className="inline-flex h-10 items-center gap-2 rounded-[12px] border border-[color:var(--color-surface-border)] bg-white px-4 text-sm font-semibold text-[var(--color-heading)] transition hover:bg-[var(--color-surface-hover)]"
-            >
-              {loadingTarget === "openclaw" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <RefreshCw className="h-4 w-4" />
-              )}
-              测试
-            </button>
-          </div>
         </div>
 
         <div className="space-y-4 rounded-[24px] border border-[color:var(--color-surface-border)] bg-white/96 p-5 shadow-[var(--shadow-sm)]">
@@ -422,7 +396,7 @@ export function XWorkmateProfileEditor({
             <input
               value={vaultSecretPath}
               onChange={(event) => setVaultSecretPath(event.target.value)}
-              placeholder="kv/openclaw"
+              placeholder="kv/xworkmate"
               className={inputClassName()}
             />
           </Field>
