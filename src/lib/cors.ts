@@ -4,6 +4,7 @@ const DEFAULT_CORS_ALLOWED_ORIGINS = [
   "https://console.svc.plus",
   "https://observability.svc.plus",
   "https://xworkmate.svc.plus",
+  "https://xworkmate-cloud.svc.plus",
   "https://xworkmate-remote-desktop.svc.plus",
   "http://localhost:3000",
 ].join(",");

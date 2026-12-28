@@ -3,6 +3,7 @@ import { normalizeReferralCode } from "./referral-code";
 export const XCONNECT_APP_REGISTRATION_COMPLETE = "/register/complete";
 
 const ALLOWED_CROSS_ORIGIN_DESTINATIONS = new Set([
+  "https://xworkmate-cloud.svc.plus",
   "https://xworkmate-remote-desktop.svc.plus",
 ]);
 

@@ -334,7 +334,7 @@ export function XWorkmateProfileEditor({
             <input
               value={openclawUrl}
               onChange={(event) => setOpenclawUrl(event.target.value)}
-              placeholder="https://xworkmate-remote-desktop.svc.plus"
+              placeholder="https://xworkmate-cloud.svc.plus"
               className={inputClassName()}
             />
           </Field>

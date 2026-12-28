@@ -11,7 +11,7 @@ import ConversationPage from "@/app/ai-workspace/conversation/[id]/page";
 import AiWorkspacePage from "@/app/ai-workspace/page";
 import TasksPage from "@/app/ai-workspace/tasks/page";
 
-const TARGET_URL = "https://xworkmate-remote-desktop.svc.plus/";
+const TARGET_URL = "https://xworkmate-cloud.svc.plus/";
 
 describe("/ai-workspace", () => {
   beforeEach(() => {

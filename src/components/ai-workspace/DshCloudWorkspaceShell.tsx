@@ -4,9 +4,9 @@ import { ExternalLink, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 export const DEFAULT_XWORKMATE_DSH_URL =
-  "https://xworkmate-remote-desktop.svc.plus";
+  "https://xworkmate-cloud.svc.plus";
 
-const ALLOWED_DSH_HOST = "xworkmate-remote-desktop.svc.plus";
+const ALLOWED_DSH_HOST = "xworkmate-cloud.svc.plus";
 const ALLOWED_DSH_SUFFIX = ".svc.plus";
 
 type ProfilePayload = {
