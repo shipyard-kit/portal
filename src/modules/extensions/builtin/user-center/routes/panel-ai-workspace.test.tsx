@@ -8,22 +8,61 @@ import PanelAiWorkspaceRoute, {
 
 describe("PanelAiWorkspaceRoute", () => {
   const replace = vi.fn();
+  const ofrepUrl = `/ofrep/v1/evaluate/flags/${PANEL_AI_WORKSPACE_FLAG_KEY}`;
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });
+
   beforeEach(() => {
     replace.mockReset();
     vi.stubGlobal("location", { replace });
     vi.restoreAllMocks();
   });
 
-  it("renders standalone launch link fallback when GFeature flag is off", async () => {
+  it("posts non-sensitive context with credentials and redirects when OFREP returns true", async () => {
+    const fetchMock = vi.fn(async () =>
+      Response.json({
+        key: PANEL_AI_WORKSPACE_FLAG_KEY,
+        value: true,
+        variant: "on",
+        reason: "TARGETING_MATCH",
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<PanelAiWorkspaceRoute />);
+
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith(DEFAULT_XWORKMATE_DSH_URL),
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(url).toBe(ofrepUrl);
+    expect(init.method).toBe("POST");
+    expect(init.credentials).toBe("include");
+    expect(init.cache).toBe("no-store");
+    expect(init.headers).toMatchObject({
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    });
+    expect(JSON.parse(String(init.body))).toEqual({
+      context: { platform: "web" },
+    });
+  });
+
+  it("renders standalone launch link fallback when OFREP returns false", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
         Response.json({
-          ok: true,
-          flags: { [PANEL_AI_WORKSPACE_FLAG_KEY]: false },
+          key: PANEL_AI_WORKSPACE_FLAG_KEY,
+          value: false,
+          variant: "off",
+          reason: "DEFAULT",
         }),
       ),
     );
@@ -39,60 +78,108 @@ describe("PanelAiWorkspaceRoute", () => {
     expect(
       screen.queryByTestId("panel-ai-workspace-embedded"),
     ).not.toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
   });
 
-  it("redirects to the cloud workspace when GFeature flag is on", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (input: RequestInfo | URL) => {
-        const url = String(input);
-        if (url.startsWith("/api/feature-flags")) {
-          return Response.json({
-            ok: true,
-            flags: { [PANEL_AI_WORKSPACE_FLAG_KEY]: true },
-          });
-        }
-        return Response.json({ profile: {} });
-      }),
-    );
-
-    render(<PanelAiWorkspaceRoute />);
-
-    await waitFor(() =>
-      expect(replace).toHaveBeenCalledWith("https://xworkmate-cloud.svc.plus"),
-    );
-  });
-
-  it("does not redirect on degraded true", async () => {
+  it("does not redirect when OFREP returns reason ERROR", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
         Response.json({
-          ok: true,
-          flags: { [PANEL_AI_WORKSPACE_FLAG_KEY]: true },
-          meta: { [PANEL_AI_WORKSPACE_FLAG_KEY]: { degraded: true } },
+          key: PANEL_AI_WORKSPACE_FLAG_KEY,
+          value: true,
+          reason: "ERROR",
         }),
       ),
     );
+
+    render(<PanelAiWorkspaceRoute />);
+
+    await screen.findByTestId("panel-ai-workspace-fallback");
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("does not redirect when OFREP returns an errorCode", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          key: PANEL_AI_WORKSPACE_FLAG_KEY,
+          value: true,
+          reason: "DEFAULT",
+          errorCode: "GENERAL",
+        }),
+      ),
+    );
+
+    render(<PanelAiWorkspaceRoute />);
+
+    await screen.findByTestId("panel-ai-workspace-fallback");
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("does not redirect when OFREP returns a mismatched key or non-boolean value", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({
+          key: "other-flag",
+          value: true,
+          reason: "TARGETING_MATCH",
+        }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({
+          key: PANEL_AI_WORKSPACE_FLAG_KEY,
+          value: "true",
+          reason: "TARGETING_MATCH",
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { unmount } = render(<PanelAiWorkspaceRoute />);
+    await screen.findByTestId("panel-ai-workspace-fallback");
+    expect(replace).not.toHaveBeenCalled();
+    unmount();
+
     render(<PanelAiWorkspaceRoute />);
     await screen.findByTestId("panel-ai-workspace-fallback");
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("falls back safely when the feature-flags endpoint errors", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => {
-        throw new Error("network down");
-      }),
-    );
+  it.each([404, 500])(
+    "falls back safely on HTTP %i from OFREP",
+    async (status) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(
+          async () =>
+            new Response(JSON.stringify({ errorCode: "GENERAL" }), { status }),
+        ),
+      );
+
+      render(<PanelAiWorkspaceRoute />);
+
+      await screen.findByTestId("panel-ai-workspace-fallback");
+      expect(replace).not.toHaveBeenCalled();
+    },
+  );
+
+  it("falls back safely when the OFREP request is rejected or aborted", async () => {
+    const abortError = new DOMException("The operation was aborted.", "AbortError");
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("network down"))
+      .mockRejectedValueOnce(abortError);
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { unmount } = render(<PanelAiWorkspaceRoute />);
+    await screen.findByTestId("panel-ai-workspace-fallback");
+    expect(replace).not.toHaveBeenCalled();
+    unmount();
 
     render(<PanelAiWorkspaceRoute />);
-
-    await waitFor(() =>
-      expect(
-        screen.getByTestId("panel-ai-workspace-fallback"),
-      ).toBeInTheDocument(),
-    );
+    await screen.findByTestId("panel-ai-workspace-fallback");
+    expect(replace).not.toHaveBeenCalled();
   });
 });
