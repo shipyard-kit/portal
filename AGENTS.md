@@ -343,3 +343,9 @@ When porting or aligning features from `xworkmate-app` (Flutter Desktop) to `por
 - **Bridge API & Token Proxy**:
   - Pass requests to `https://xworkmate-bridge.svc.plus` via Next.js API route proxy (`/api/ai-workspace/[...path]`).
   - Automatically forward user session headers (`cookie`, `authorization`, `x-account-session`) to bypass CORS and reuse authentication state.
+
+## SDK boundary
+
+Follow the [shared SDK boundary](https://github.com/shipyard-products/xworkspace-core-skills/blob/main/skills/engineering-standards/references/vendor-neutral-sdk-boundary.md). No vendor SDK in core code or artifacts, including indirect runtime dependencies, browser tags, dynamic imports, server preloads and SDKs hidden behind disabled flags. Isolate any required vendor SDK in a separately packaged, optional FluxGate extension.
+
+Use OpenTelemetry/OTLP for in-process telemetry and OpenFeature/OFREP for feature evaluation. Keep vendor credentials off clients. Verify the browser bundle, server image and network requests, including when telemetry is compiled out or disabled. Retain login guards and test typed fallbacks without relying on provider overrides.
