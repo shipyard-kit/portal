@@ -108,14 +108,6 @@ export function GuanceBypass({ config }: { config: GuanceBypassConfig }) {
           onLoad={initRum}
         />
       ) : null}
-      {config.gfeature?.sdkUrl ? (
-        <Script
-          id="guance-gfeature-sdk"
-          src={config.gfeature.sdkUrl}
-          strategy="afterInteractive"
-          crossOrigin="anonymous"
-        />
-      ) : null}
     </EmailPrivacyBoundary>
   );
 }

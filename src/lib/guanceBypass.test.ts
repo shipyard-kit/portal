@@ -3,12 +3,9 @@ import {
   DEFAULT_GUANCE_RUM_SDK_URL,
   buildGuanceRumInitPayload,
   evaluateGuanceFeatureFlag,
-  initGuanceOpenFeatureBridge,
-  resolveGFeatureOfrepUrl,
   resolveGuanceBypassConfig,
   toSanitizedBypassSnapshot,
   type DatafluxRumGlobal,
-  type GuanceSdkModules,
 } from "./guanceBypass";
 
 afterEach(() => {
@@ -160,7 +157,7 @@ describe("evaluateGuanceFeatureFlag", () => {
     });
   });
 
-  it("delegates to optional OpenFeature / @cloudcare/gfeature-web bridge and records RUM action", async () => {
+  it("delegates to optional injected OpenFeature client and records RUM action", async () => {
     const cfg = resolveGuanceBypassConfig({
       GUANCE_BYPASS_ENABLED: "true",
       GUANCE_GFEATURE_ENDPOINT: "https://dataway.example",
@@ -228,8 +225,16 @@ describe("evaluateGuanceFeatureFlag", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      "https://dataway.example/v1/gfeature/ofrep/v1/evaluate/flags/checkout_copy",
+      "/ofrep/v1/evaluate/flags/checkout_copy",
     );
+    expect(cfg.gfeature).toEqual({ timeoutMs: 3000 });
+    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
+      credentials: "same-origin",
+      redirect: "error",
+      headers: { "Content-Type": "application/json" },
+      body: '{"context":{}}',
+    });
+    expect(JSON.stringify(fetchMock.mock.calls)).not.toContain("tok_1");
     expect(res).toEqual({
       key: "checkout_copy",
       value: "variant-b",
@@ -246,6 +251,26 @@ describe("evaluateGuanceFeatureFlag", () => {
       variant: "b",
       reason: "TARGETING_MATCH",
     });
+  });
+
+  it("uses only public context and falls back on HTTP 200 evaluation errors", async () => {
+    const cfg = resolveGuanceBypassConfig({
+      GUANCE_BYPASS_ENABLED: "true",
+      OFREP_INSPECTOR_ENABLED: "true",
+      GUANCE_GFEATURE_SDK_URL: "https://vendor.invalid/sdk.js",
+      GUANCE_GFEATURE_CLIENT_TOKEN: "not-for-clients",
+    });
+    expect(cfg.gfeature).toEqual({ timeoutMs: 3000 });
+    const fetchImpl = vi.fn(async (_url: RequestInfo | URL, _opts?: RequestInit) =>
+      Response.json({ reason: "ERROR", value: true, errorCode: "GENERAL" }),
+    );
+    const result = await evaluateGuanceFeatureFlag(
+      cfg, "test-flag", false, { role: "admin", userId: "ignored", platform: "web" }, { fetchImpl },
+    );
+    expect(result).toMatchObject({ source: "fallback_error", value: false, reason: "OFREP_ERROR" });
+    expect(fetchImpl.mock.calls[0][1]?.body).toBe('{"context":{"platform":"web"}}');
+    await evaluateGuanceFeatureFlag(cfg, "../other", false, {}, { fetchImpl });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
   it("fails open cleanly on HTTP 500, type mismatch, and abort timeout", async () => {
@@ -313,98 +338,5 @@ describe("evaluateGuanceFeatureFlag", () => {
       source: "fallback_error",
       reason: "TIMEOUT",
     });
-  });
-});
-
-describe("resolveGFeatureOfrepUrl", () => {
-  it("normalizes base DataWay, /v1/gfeature, and /ofrep/v1 endpoints without double prefixes", () => {
-    expect(resolveGFeatureOfrepUrl("https://dataway.example", "my_flag")).toBe(
-      "https://dataway.example/v1/gfeature/ofrep/v1/evaluate/flags/my_flag",
-    );
-    expect(resolveGFeatureOfrepUrl("https://dataway.example/v1/gfeature/", "my_flag")).toBe(
-      "https://dataway.example/v1/gfeature/ofrep/v1/evaluate/flags/my_flag",
-    );
-    expect(resolveGFeatureOfrepUrl("https://dataway.example/v1/gfeature/ofrep/v1", "my/flag")).toBe(
-      "https://dataway.example/v1/gfeature/ofrep/v1/evaluate/flags/my%2Fflag",
-    );
-  });
-});
-
-describe("initGuanceOpenFeatureBridge", () => {
-  it("skips dynamic SDK loading when bypass is disabled", async () => {
-    const loader = vi.fn();
-    const client = await initGuanceOpenFeatureBridge(
-      { enabled: false, rum: null, gfeature: null, fluxgateHeaderBypass: false },
-      { loader },
-    );
-    expect(client).toBeNull();
-    expect(loader).not.toHaveBeenCalled();
-  });
-
-  it("fails open to null when dynamic SDK loader throws", async () => {
-    const cfg = resolveGuanceBypassConfig({
-      GUANCE_BYPASS_ENABLED: "true",
-      GUANCE_GFEATURE_ENDPOINT: "https://dataway.example",
-      GUANCE_GFEATURE_ENVIRONMENT: "uat",
-    });
-    const client = await initGuanceOpenFeatureBridge(cfg, {
-      loader: async () => {
-        throw new Error("module unavailable");
-      },
-    });
-    expect(client).toBeNull();
-  });
-
-  it("wires RUM and GFeatureWebProvider(RemoteOfrep) with matching applicationId", async () => {
-    const cfg = resolveGuanceBypassConfig({
-      GUANCE_BYPASS_ENABLED: "true",
-      GUANCE_RUM_APPLICATION_ID: "app_shared",
-      GUANCE_RUM_SITE: "https://rum-openway.example",
-      GUANCE_RUM_CLIENT_TOKEN: "tok_shared",
-      GUANCE_GFEATURE_ENDPOINT: "https://dataway.example",
-      GUANCE_GFEATURE_ENVIRONMENT: "uat",
-      GUANCE_CANARY_LANE: "mode-a",
-    });
-
-    const init = vi.fn();
-    const setGlobalContextProperty = vi.fn();
-    const setContext = vi.fn();
-    const setProviderAndWait = vi.fn();
-    const providerArgs: Array<Record<string, unknown>> = [];
-    const expectedClient = { getBooleanValue: async () => true };
-
-    const modules: GuanceSdkModules = {
-      datafluxRum: { init, setGlobalContextProperty },
-      OpenFeature: {
-        setContext,
-        setProviderAndWait,
-        getClient: () => expectedClient,
-      },
-      GFeatureWebProvider: class {
-        constructor(args: Record<string, unknown>) {
-          providerArgs.push(args);
-        }
-      },
-      Mode: { RemoteOfrep: "remote-ofrep" },
-    };
-
-    const client = await initGuanceOpenFeatureBridge(cfg, {
-      targetingKey: "user-99",
-      loader: async () => modules,
-    });
-
-    expect(client).toBe(expectedClient);
-    expect(init).toHaveBeenCalledWith(expect.objectContaining({ applicationId: "app_shared" }));
-    expect(setGlobalContextProperty).toHaveBeenCalledWith("canary_lane", "mode-a");
-    expect(providerArgs[0]).toEqual({
-      endpoint: "https://dataway.example",
-      environment: "uat",
-      mode: "remote-ofrep",
-      applicationId: "app_shared",
-      clientToken: "tok_shared",
-      guanceRum: { client: modules.datafluxRum },
-    });
-    expect(setContext).toHaveBeenCalledWith({ targetingKey: "user-99" });
-    expect(setProviderAndWait).toHaveBeenCalledTimes(1);
   });
 });
