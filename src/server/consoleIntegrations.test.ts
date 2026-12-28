@@ -19,14 +19,14 @@ describe("consoleIntegrations", () => {
 
   it("parses configured external services into a stable list", async () => {
     process.env.EXTERNAL_SERVICES =
-      "docs.svc.plus, xworkmate.svc.plus\nopenclaw-gateway.svc.plus";
+      "docs.svc.plus, xworkmate.svc.plus\nxworkmate-remote-desktop.svc.plus";
 
     const { getConsoleIntegrationDefaults } = await import("./consoleIntegrations");
 
     expect(getConsoleIntegrationDefaults().externalServices).toEqual([
       "docs.svc.plus",
       "xworkmate.svc.plus",
-      "openclaw-gateway.svc.plus",
+      "xworkmate-remote-desktop.svc.plus",
     ]);
   });
 

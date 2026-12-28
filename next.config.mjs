@@ -207,11 +207,6 @@ const nextConfig = {
         permanent: false,
       },
       {
-        source: "/services/openclaw",
-        destination: "/xworkmate",
-        permanent: false,
-      },
-      {
         source: "/services/insight",
         destination: "https://infra.svc.plus/",
         permanent: false,
