@@ -23,6 +23,9 @@ describe("validateDshWorkspaceUrl & resolveSafeDshWorkspaceUrl", () => {
     expect(
       validateDshWorkspaceUrl("HTTPS://XWORKMATE-REMOTE-DESKTOP.SVC.PLUS/"),
     ).toBe("https://xworkmate-remote-desktop.svc.plus/");
+    expect(
+      validateDshWorkspaceUrl("https://xworkmate-cloud.svc.plus"),
+    ).toBe("https://xworkmate-cloud.svc.plus/");
   });
 
   it.each([

@@ -12,7 +12,7 @@ import {
 } from "@extensions/builtin/user-center/lib/xworkmate-runtime-admin";
 import { callGateway, readGatewayConfig } from "@server/ai-gateway/adminClient";
 
-const DEFAULT_RUNTIME_BASE_URL = "https://xworkmate-remote-desktop.svc.plus";
+const DEFAULT_RUNTIME_BASE_URL = "https://xworkmate-cloud.svc.plus";
 const DEFAULT_TIMEOUT_MS = 4000;
 
 export function resolveRuntimeBaseUrl(

@@ -3,15 +3,15 @@ import { probeXWorkmateRuntime, resolveRuntimeBaseUrl } from "./runtimeAdminClie
 
 describe("resolveRuntimeBaseUrl", () => {
   it("fails closed on untrusted or malformed URLs", () => {
-    expect(resolveRuntimeBaseUrl({})).toBe("https://xworkmate-remote-desktop.svc.plus");
+    expect(resolveRuntimeBaseUrl({})).toBe("https://xworkmate-cloud.svc.plus");
     expect(
       resolveRuntimeBaseUrl({ XWORKMATE_REMOTE_DESKTOP_URL: "https://evil.example.com" }),
-    ).toBe("https://xworkmate-remote-desktop.svc.plus");
+    ).toBe("https://xworkmate-cloud.svc.plus");
     expect(
       resolveRuntimeBaseUrl({
         XWORKMATE_REMOTE_DESKTOP_URL: "https://user:pass@xworkmate-remote-desktop.svc.plus",
       }),
-    ).toBe("https://xworkmate-remote-desktop.svc.plus");
+    ).toBe("https://xworkmate-cloud.svc.plus");
     expect(
       resolveRuntimeBaseUrl({ XWORKMATE_REMOTE_DESKTOP_URL: "http://127.0.0.1:8080/foo" }),
     ).toBe("http://127.0.0.1:8080");
