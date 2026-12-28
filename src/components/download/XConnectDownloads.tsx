@@ -148,6 +148,8 @@ export default function XConnectDownloads({
       for (const pkg of build.packages) {
         if (pkg.audience !== "end_user" && pkg.audience !== "sideload")
           continue;
+        if (id === "windows" && /^xconnect-windows-portable(?:-[^/]+)?\.exe$/i.test(pkg.name))
+          continue;
         const arch = normalizeArchitecture(pkg.arch || build.arch || "");
         if (id === "linux" && arch === "x64" && !/\.(?:deb|rpm|tar\.gz)$/i.test(pkg.name))
           continue;
