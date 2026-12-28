@@ -12,7 +12,16 @@ const ALLOWED_FLAG_DEFAULTS: Record<string, boolean> = {
   "panel-ai-workspace-cloud-web": false,
 };
 
-const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
+/**
+ * @deprecated Prefer the canonical OFREP v1 endpoint (`POST /ofrep/v1/evaluate/flags`
+ * or `POST /ofrep/v1/evaluate/flags/{key}`). Retained temporarily for compatibility
+ * with any external callers.
+ */
+const NO_STORE_HEADERS = {
+  "Cache-Control": "private, no-store",
+  Deprecation: "true",
+  Link: '</ofrep/v1/evaluate/flags>; rel="successor-version"',
+};
 
 function parseRequestedKeys(raw: string | null): string[] {
   if (!raw) return Object.keys(ALLOWED_FLAG_DEFAULTS);

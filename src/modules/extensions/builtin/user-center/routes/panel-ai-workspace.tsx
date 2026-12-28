@@ -7,11 +7,14 @@ import { DEFAULT_XWORKMATE_DSH_URL } from "@/components/ai-workspace/DshCloudWor
 
 export const PANEL_AI_WORKSPACE_FLAG_KEY = "panel-ai-workspace-cloud-web";
 
-type FlagsApiResponse = {
-  ok?: boolean;
-  meta?: Record<string, { degraded?: boolean }>;
-  flags?: Record<string, boolean>;
+type OfrepSingleEvaluationResponse = {
+  key?: unknown;
+  value?: unknown;
+  reason?: unknown;
+  errorCode?: unknown;
 };
+
+const OFREP_EVALUATE_TIMEOUT_MS = 5000;
 
 export default function PanelAiWorkspaceRoute() {
   const [status, setStatus] = useState<"loading" | "disabled">("loading");
@@ -19,15 +22,24 @@ export default function PanelAiWorkspaceRoute() {
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
+    const timeoutId = setTimeout(
+      () => controller.abort(),
+      OFREP_EVALUATE_TIMEOUT_MS,
+    );
 
     async function loadFlag() {
       try {
         const response = await fetch(
-          `/api/feature-flags?keys=${encodeURIComponent(PANEL_AI_WORKSPACE_FLAG_KEY)}`,
+          `/ofrep/v1/evaluate/flags/${encodeURIComponent(PANEL_AI_WORKSPACE_FLAG_KEY)}`,
           {
+            method: "POST",
             credentials: "include",
             cache: "no-store",
-            headers: { Accept: "application/json" },
+            headers: {
+              Accept: "application/json",
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ context: { platform: "web" } }),
             signal: controller.signal,
           },
         );
@@ -40,21 +52,24 @@ export default function PanelAiWorkspaceRoute() {
 
         const payload = (await response
           .json()
-          .catch(() => null)) as FlagsApiResponse | null;
+          .catch(() => null)) as OfrepSingleEvaluationResponse | null;
         if (!active) return;
 
         if (
-          payload?.ok === true &&
-          payload.flags?.[PANEL_AI_WORKSPACE_FLAG_KEY] === true &&
-          payload.meta?.[PANEL_AI_WORKSPACE_FLAG_KEY]?.degraded !== true
+          payload?.key === PANEL_AI_WORKSPACE_FLAG_KEY &&
+          payload.value === true &&
+          payload.reason !== "ERROR" &&
+          !payload.errorCode
         ) {
           window.location.replace(DEFAULT_XWORKMATE_DSH_URL);
           return;
         }
         setStatus("disabled");
       } catch {
-        if (!active || controller.signal.aborted) return;
+        if (!active) return;
         setStatus("disabled");
+      } finally {
+        clearTimeout(timeoutId);
       }
     }
 
@@ -62,6 +77,7 @@ export default function PanelAiWorkspaceRoute() {
 
     return () => {
       active = false;
+      clearTimeout(timeoutId);
       controller.abort();
     };
   }, []);
