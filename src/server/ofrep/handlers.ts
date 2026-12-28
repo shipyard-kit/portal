@@ -47,6 +47,13 @@ function attachAnonCookie(
   return response;
 }
 
+function extractFlagVersion(
+  metadata?: Readonly<Record<string, string | number | boolean>>,
+): string | undefined {
+  const raw = metadata?.["gfeature.flag_version"];
+  return typeof raw === "string" && raw.trim() ? raw.trim() : undefined;
+}
+
 function buildRateLimitResponse(retryAfterSeconds: number): NextResponse {
   return NextResponse.json(
     { errorCode: "GENERAL", errorDetails: "Rate limit exceeded" },
@@ -146,6 +153,11 @@ export async function handleOfrepBulkEvaluate(
     const provider: BackendId =
       outcome.providersByKey.get(flag.key) ??
       router.resolveBackendForKey(flag.key);
+    const errorType =
+      outcome.errorTypesByKey.get(flag.key) ??
+      (flag.reason === "ERROR" || flag.errorCode
+        ? (flag.errorCode ?? "ERROR")
+        : undefined);
     recordOfrepEvaluation({
       flagKey: flag.key,
       variant: flag.variant ?? String(flag.value),
@@ -154,7 +166,9 @@ export async function handleOfrepBulkEvaluate(
       cacheStatus: outcome.degraded ? "FALLBACK" : "MISS",
       latencyMs,
       targetingKey: trustedContext.targetingKey,
+      flagVersion: extractFlagVersion(flag.metadata),
       errorCode: flag.errorCode,
+      errorType,
     });
   }
 
@@ -240,6 +254,12 @@ export async function handleOfrepSingleEvaluate(
   const outcome = await router.evaluateFlag(flag, trustedContext);
   const latencyMs = Date.now() - startedAt;
 
+  const errorType =
+    outcome.errorType ??
+    (outcome.result.reason === "ERROR" || outcome.result.errorCode
+      ? (outcome.result.errorCode ?? "ERROR")
+      : undefined);
+
   recordOfrepEvaluation({
     flagKey: flag.key,
     variant: outcome.result.variant ?? String(outcome.result.value),
@@ -248,7 +268,9 @@ export async function handleOfrepSingleEvaluate(
     cacheStatus: outcome.degraded ? "FALLBACK" : "MISS",
     latencyMs,
     targetingKey: trustedContext.targetingKey,
+    flagVersion: extractFlagVersion(outcome.result.metadata),
     errorCode: outcome.result.errorCode,
+    errorType,
   });
 
   const response = NextResponse.json(outcome.result, {
