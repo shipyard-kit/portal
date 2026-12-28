@@ -1,10 +1,12 @@
 import { trace } from '@opentelemetry/api'
+import { OTLPMetricExporter as OTLPGrpcMetricExporter } from '@opentelemetry/exporter-metrics-otlp-grpc'
+import { OTLPMetricExporter as OTLPHttpMetricExporter } from '@opentelemetry/exporter-metrics-otlp-proto'
 import { OTLPTraceExporter as OTLPGrpcTraceExporter } from '@opentelemetry/exporter-trace-otlp-grpc'
 import { OTLPTraceExporter as OTLPHttpTraceExporter } from '@opentelemetry/exporter-trace-otlp-proto'
 import { HttpInstrumentation } from '@opentelemetry/instrumentation-http'
 import { UndiciInstrumentation } from '@opentelemetry/instrumentation-undici'
 import { resourceFromAttributes } from '@opentelemetry/resources'
-import { NodeSDK } from '@opentelemetry/sdk-node'
+import { metrics as sdkMetrics, NodeSDK } from '@opentelemetry/sdk-node'
 
 ;(globalThis as { __OTEL_TRACE_API__?: typeof trace }).__OTEL_TRACE_API__ = trace
 
@@ -34,6 +36,44 @@ function firstNonEmpty(...values: Array<string | undefined>): string {
   return 'unknown'
 }
 
+const DEFAULT_OTEL_METRICS_EXPORT_INTERVAL_MS = 15000
+
+export function resolveOtelTracesEndpoint(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): string | undefined {
+  if (env.OTEL_SDK_DISABLED?.trim().toLowerCase() === 'true') {
+    return undefined
+  }
+  const explicit = env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT?.trim()
+  if (explicit) {
+    return explicit
+  }
+  const base = env.OTEL_EXPORTER_OTLP_ENDPOINT?.trim()
+  if (!base) {
+    return undefined
+  }
+  const useGrpc = env.OTEL_EXPORTER_OTLP_PROTOCOL?.trim().toLowerCase() === 'grpc'
+  return useGrpc ? base : `${base.replace(/\/+$/, '')}/v1/traces`
+}
+
+export function resolveOtelMetricsEndpoint(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): string | undefined {
+  if (env.OTEL_SDK_DISABLED?.trim().toLowerCase() === 'true') {
+    return undefined
+  }
+  const explicit = env.OTEL_EXPORTER_OTLP_METRICS_ENDPOINT?.trim()
+  if (explicit) {
+    return explicit
+  }
+  const base = env.OTEL_EXPORTER_OTLP_ENDPOINT?.trim()
+  if (!base) {
+    return undefined
+  }
+  const useGrpc = env.OTEL_EXPORTER_OTLP_PROTOCOL?.trim().toLowerCase() === 'grpc'
+  return useGrpc ? base : `${base.replace(/\/+$/, '')}/v1/metrics`
+}
+
 /**
  * Selects the active tracing backend with OTel-first mutual exclusion so HTTP
  * and Undici clients are never double-instrumented in the same Node process.
@@ -44,8 +84,10 @@ export function resolveTracingProvider(env: NodeJS.ProcessEnv = process.env): Tr
     return explicit
   }
 
-  const otelEndpoint = env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT?.trim()
-  if (otelEndpoint && env.OTEL_SDK_DISABLED?.trim().toLowerCase() !== 'true') {
+  const hasOtelEndpoint = Boolean(
+    resolveOtelTracesEndpoint(env) || resolveOtelMetricsEndpoint(env),
+  )
+  if (hasOtelEndpoint) {
     return 'otel'
   }
 
@@ -115,9 +157,10 @@ export async function startTracing() {
     return
   }
 
-  const endpoint = process.env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT?.trim()
-  if (!endpoint) {
-    console.warn('[otel] Console tracing disabled: no OTLP traces endpoint configured')
+  const tracesEndpoint = resolveOtelTracesEndpoint(process.env)
+  const metricsEndpoint = resolveOtelMetricsEndpoint(process.env)
+  if (!tracesEndpoint && !metricsEndpoint) {
+    console.warn('[otel] Console telemetry disabled: no OTLP traces or metrics endpoint configured')
     return
   }
 
@@ -136,6 +179,15 @@ export async function startTracing() {
   )
   const useGrpc = process.env.OTEL_EXPORTER_OTLP_PROTOCOL?.trim().toLowerCase() === 'grpc'
 
+  const metricReader = metricsEndpoint
+    ? new sdkMetrics.PeriodicExportingMetricReader({
+        exporter: useGrpc
+          ? new OTLPGrpcMetricExporter({ url: metricsEndpoint })
+          : new OTLPHttpMetricExporter({ url: metricsEndpoint }),
+        exportIntervalMillis: DEFAULT_OTEL_METRICS_EXPORT_INTERVAL_MS,
+      })
+    : undefined
+
   started = true
   activeProvider = 'otel'
   const sdk = new NodeSDK({
@@ -147,20 +199,28 @@ export async function startTracing() {
       environment,
       instance,
     }),
-    traceExporter: useGrpc
-      ? new OTLPGrpcTraceExporter({ url: endpoint })
-      : new OTLPHttpTraceExporter({ url: endpoint }),
+    ...(tracesEndpoint
+      ? {
+          traceExporter: useGrpc
+            ? new OTLPGrpcTraceExporter({ url: tracesEndpoint })
+            : new OTLPHttpTraceExporter({ url: tracesEndpoint }),
+        }
+      : {}),
+    ...(metricReader ? { metricReader } : {}),
     instrumentations: [
       new HttpInstrumentation(),
       new UndiciInstrumentation(),
     ],
   })
 
-  console.info('[otel] Console tracing SDK starting', {
+  console.info('[otel] Console telemetry SDK starting', {
     serviceName,
     instance,
     environment,
     protocol: useGrpc ? 'grpc' : 'http/protobuf',
+    tracesEnabled: Boolean(tracesEndpoint),
+    metricsEnabled: Boolean(metricsEndpoint),
+    metricsIntervalMs: metricReader ? DEFAULT_OTEL_METRICS_EXPORT_INTERVAL_MS : 0,
     sampler: process.env.OTEL_TRACES_SAMPLER || 'default',
   })
   sdk.start()

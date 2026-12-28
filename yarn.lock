@@ -3351,7 +3351,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@opentelemetry/exporter-metrics-otlp-grpc@npm:0.221.0":
+"@opentelemetry/exporter-metrics-otlp-grpc@npm:0.221.0, @opentelemetry/exporter-metrics-otlp-grpc@npm:^0.221.0":
   version: 0.221.0
   resolution: "@opentelemetry/exporter-metrics-otlp-grpc@npm:0.221.0"
   dependencies:
@@ -3379,7 +3379,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@opentelemetry/exporter-metrics-otlp-proto@npm:0.221.0":
+"@opentelemetry/exporter-metrics-otlp-proto@npm:0.221.0, @opentelemetry/exporter-metrics-otlp-proto@npm:^0.221.0":
   version: 0.221.0
   resolution: "@opentelemetry/exporter-metrics-otlp-proto@npm:0.221.0"
   dependencies:
@@ -9854,6 +9854,8 @@ __metadata:
     "@giscus/react": "npm:^3.1.0"
     "@opennextjs/cloudflare": "npm:1.18.0"
     "@opentelemetry/api": "npm:^1.9.1"
+    "@opentelemetry/exporter-metrics-otlp-grpc": "npm:^0.221.0"
+    "@opentelemetry/exporter-metrics-otlp-proto": "npm:^0.221.0"
     "@opentelemetry/exporter-trace-otlp-grpc": "npm:^0.221.0"
     "@opentelemetry/exporter-trace-otlp-proto": "npm:^0.221.0"
     "@opentelemetry/instrumentation-http": "npm:^0.221.0"

@@ -31,12 +31,14 @@ export interface RoutedEvaluationOutcome {
   readonly result: FlagEvaluationResult;
   readonly provider: BackendId;
   readonly degraded: boolean;
+  readonly errorType?: string;
 }
 
 export interface RoutedBulkEvaluationOutcome {
   readonly flags: readonly FlagEvaluationResult[];
   readonly degraded: boolean;
   readonly providersByKey: ReadonlyMap<string, BackendId>;
+  readonly errorTypesByKey: ReadonlyMap<string, string>;
 }
 
 function isAbortOrTimeoutError(error: unknown): boolean {
@@ -145,16 +147,20 @@ export class OfrepStaticRouter {
         result,
         provider: backendId,
         degraded: result.reason === "ERROR" && result.errorCode === "GENERAL",
+        ...(result.reason === "ERROR" || result.errorCode
+          ? { errorType: result.errorCode ?? "ERROR" }
+          : {}),
       };
     } catch (error) {
-      recordOfrepFallback(
-        backendId,
-        isAbortOrTimeoutError(error) ? "UPSTREAM_TIMEOUT" : "UPSTREAM_ERROR",
-      );
+      const fallbackReason = isAbortOrTimeoutError(error)
+        ? "UPSTREAM_TIMEOUT"
+        : "UPSTREAM_ERROR";
+      recordOfrepFallback(backendId, fallbackReason);
       return {
         result: this.buildFallbackResult(flag),
         provider: backendId,
         degraded: true,
+        errorType: fallbackReason,
       };
     }
   }
@@ -178,6 +184,7 @@ export class OfrepStaticRouter {
     }
 
     const resultsByKey = new Map<string, FlagEvaluationResult>();
+    const errorTypesByKey = new Map<string, string>();
     let degraded = false;
 
     await Promise.all(
@@ -196,24 +203,26 @@ export class OfrepStaticRouter {
           const returned = new Map(bulk.flags.map((item) => [item.key, item]));
           for (const flag of flags) {
             const hit = returned.get(flag.key);
-            resultsByKey.set(
-              flag.key,
-              hit ?? {
-                key: flag.key,
-                value: flag.defaultValue,
-                reason: "DEFAULT",
-                metadata: { flagSetRevision: this.bundle.schema.revision },
-              },
-            );
+            const resolved = hit ?? {
+              key: flag.key,
+              value: flag.defaultValue,
+              reason: "DEFAULT" as const,
+              metadata: { flagSetRevision: this.bundle.schema.revision },
+            };
+            resultsByKey.set(flag.key, resolved);
+            if (resolved.reason === "ERROR" || resolved.errorCode) {
+              errorTypesByKey.set(flag.key, resolved.errorCode ?? "ERROR");
+            }
           }
         } catch (error) {
           degraded = true;
-          recordOfrepFallback(
-            backendId,
-            isAbortOrTimeoutError(error) ? "UPSTREAM_TIMEOUT" : "UPSTREAM_ERROR",
-          );
+          const fallbackReason = isAbortOrTimeoutError(error)
+            ? "UPSTREAM_TIMEOUT"
+            : "UPSTREAM_ERROR";
+          recordOfrepFallback(backendId, fallbackReason);
           for (const flag of flags) {
             resultsByKey.set(flag.key, this.buildFallbackResult(flag));
+            errorTypesByKey.set(flag.key, fallbackReason);
           }
         }
       }),
@@ -226,6 +235,7 @@ export class OfrepStaticRouter {
       flags: ordered,
       degraded,
       providersByKey,
+      errorTypesByKey,
     };
   }
 }
