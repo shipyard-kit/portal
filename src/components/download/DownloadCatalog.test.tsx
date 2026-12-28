@@ -230,20 +230,20 @@ describe("XConnect APP downloads", () => {
     expect(
       screen.getByRole("table", { name: "XConnect APP" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /最新构建 · v1.0.0/ })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: /稳定版 · v1.0.0/ })).toHaveAttribute("href", "/download?product=xconnect&region=global&track=stable");
+    expect(screen.queryByRole("link", { name: /最新构建/ })).toBeNull();
+    expect(screen.getAllByText("v1.0.0").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByRole("link", { name: /历史版本/ })).toHaveAttribute("href", "https://github.com/shipyard-products/xconnect-app/releases");
     expect(screen.queryByRole("link", { name: /App Store/ })).toBeNull();
     expect(screen.getAllByText(/暂未上架/)).toHaveLength(3);
-    expect(screen.getByLabelText("复制 IPA SHA-256")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "IPA" })).toHaveAttribute(
+    expect(screen.getByLabelText("复制 DMG SHA-256")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "DMG" })).toHaveAttribute(
       "href",
-      "https://dl.svc.plus/releases/xconnect/latest-43702841981-33947f3/xconnect.ipa",
+      "https://dl.svc.plus/releases/xconnect/v1.0.0/xconnect.dmg",
     );
 
     expect(screen.getByRole("link", { name: /CN ·/ })).toHaveAttribute(
       "href",
-      "/download?product=xconnect&region=cn&track=latest",
+      "/download?product=xconnect&region=cn",
     );
     expect(screen.getByRole("link", { name: /Global ·/ })).toHaveAttribute(
       "aria-current",
