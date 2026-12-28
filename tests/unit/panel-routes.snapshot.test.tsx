@@ -41,6 +41,7 @@ const expectedPanelRouteSnapshot: Array<
   { id: 'ops-traffic-dispatch', path: '/panel/ops/traffic-dispatch', match: 'startsWith', section: 'admin', order: 17, hidden: false, guard: { requireLogin: true, roles: ['admin', 'operator'] } },
   { id: 'ops-tracing', path: '/panel/ops/tracing', match: 'startsWith', section: 'admin', order: 18, hidden: false, guard: { requireLogin: true, roles: ['admin'] } },
   { id: 'ops-ai-gateway', path: '/panel/ops/ai-gateway', match: 'startsWith', section: 'admin', order: 19, hidden: false, guard: { requireLogin: true, roles: ['admin', 'operator'] } },
+  { id: 'ops-xworkmate-runtime', path: '/panel/ops/xworkmate-runtime', match: 'startsWith', section: 'admin', order: 20, hidden: false, guard: { requireLogin: true, roles: ['admin', 'operator'] } },
   { id: 'deployments', path: '/panel/deployments', match: 'exact', section: 'infra', order: 0, hidden: false, guard: { requireLogin: true } },
   { id: 'resources', path: '/panel/resources', match: 'exact', section: 'infra', order: 1, hidden: false, guard: { requireLogin: true } },
   { id: 'apiKeys', path: '/panel/api-keys', match: 'exact', section: 'infra', order: 2, hidden: false, guard: { requireLogin: true } },

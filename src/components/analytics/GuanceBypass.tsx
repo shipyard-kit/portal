@@ -4,6 +4,10 @@ import Script from "next/script";
 import { useCallback, useEffect, useRef } from "react";
 import EmailPrivacyBoundary from "./EmailPrivacyBoundary";
 import {
+  installFluxgateHeaderBypass,
+  type FluxgateHeaderObservation,
+} from "@/lib/fluxgateHeaderBypass";
+import {
   buildGuanceRumInitPayload,
   evaluateGuanceFeatureFlag,
   toSanitizedBypassSnapshot,
@@ -23,6 +27,7 @@ declare global {
         defaultValue: T,
         context?: Record<string, unknown>,
       ) => Promise<GFeatureEvalResult<T>>;
+      getFluxgateObservations: () => readonly FluxgateHeaderObservation[];
     };
   }
 }
@@ -31,7 +36,7 @@ declare global {
  * 观测云（Guance）旁路验证组件。
  * - 默认关闭：config.enabled === false 时渲染 null，不加载任何脚本，不发任何请求；
  * - 包裹在 EmailPrivacyBoundary 内，确保 /email* 路径零追踪；
- * - 在 window.__SHIPYARD_GUANCE_BYPASS__ 暴露脱敏状态与 fail-open 评估入口，便于灰度旁路核验。
+ * - 在 window.__SHIPYARD_GUANCE_BYPASS__ 暴露脱敏状态、fail-open 评估入口与可选 FluxGate 响应头观测缓存。
  */
 export function GuanceBypass({ config }: { config: GuanceBypassConfig }) {
   const rumInitializedRef = useRef(false);
@@ -65,18 +70,30 @@ export function GuanceBypass({ config }: { config: GuanceBypassConfig }) {
     if (!config.enabled || typeof window === "undefined") {
       return;
     }
+    const fluxgateHandle = config.fluxgateHeaderBypass
+      ? installFluxgateHeaderBypass({
+          targetWindow: window,
+          getRumClient: () => window.DATAFLUX_RUM ?? null,
+        })
+      : null;
+
     window.__SHIPYARD_GUANCE_BYPASS__ = {
       status: toSanitizedBypassSnapshot(config),
       evaluateFlag: (key, defaultValue, context) =>
         evaluateGuanceFeatureFlag(config, key, defaultValue, context),
+      getFluxgateObservations: () => fluxgateHandle?.getObservations() ?? [],
     };
     initRum();
     return () => {
+      fluxgateHandle?.uninstall();
       delete window.__SHIPYARD_GUANCE_BYPASS__;
     };
   }, [config, initRum]);
 
-  if (!config.enabled || (!config.rum && !config.gfeature)) {
+  if (
+    !config.enabled ||
+    (!config.rum && !config.gfeature && !config.fluxgateHeaderBypass)
+  ) {
     return null;
   }
 

@@ -48,6 +48,7 @@ export type GuanceBypassConfig = {
   enabled: boolean;
   rum: GuanceRumConfig | null;
   gfeature: GuanceGFeatureConfig | null;
+  fluxgateHeaderBypass: boolean;
 };
 
 export type GuanceBypassRuntimeSnapshot = {
@@ -56,6 +57,7 @@ export type GuanceBypassRuntimeSnapshot = {
   rumTransport: GuanceRumTransport | "none";
   gfeatureEnabled: boolean;
   gfeatureMode: "remote_ofrep" | "none";
+  fluxgateHeaderBypass: boolean;
   service: string | null;
   env: string | null;
   version: string | null;
@@ -148,7 +150,7 @@ export function resolveGuanceBypassConfig(
   releaseMeta?: Partial<TWebReleaseMetadata>,
 ): GuanceBypassConfig {
   if (isFlagEnabled(readEnv(env, "NEXT_PUBLIC_ANALYTICS_DISABLED"), false)) {
-    return { enabled: false, rum: null, gfeature: null };
+    return { enabled: false, rum: null, gfeature: null, fluxgateHeaderBypass: false };
   }
 
   const bypassEnabled = isFlagEnabled(
@@ -156,7 +158,7 @@ export function resolveGuanceBypassConfig(
     false,
   );
   if (!bypassEnabled) {
-    return { enabled: false, rum: null, gfeature: null };
+    return { enabled: false, rum: null, gfeature: null, fluxgateHeaderBypass: false };
   }
 
   const applicationId = readEnv(
@@ -290,10 +292,21 @@ export function resolveGuanceBypassConfig(
     };
   }
 
+  const fluxgateHeaderBypass = isFlagEnabled(
+    readEnv(
+      env,
+      "GUANCE_FLUXGATE_HEADER_BYPASS_ENABLED",
+      "NEXT_PUBLIC_GUANCE_FLUXGATE_HEADER_BYPASS_ENABLED",
+    ),
+    false,
+  );
+
+  const enabled = Boolean(rum || gfeature || fluxgateHeaderBypass);
   return {
-    enabled: Boolean(rum || gfeature),
+    enabled,
     rum,
     gfeature,
+    fluxgateHeaderBypass: enabled && fluxgateHeaderBypass,
   };
 }
 
@@ -325,6 +338,7 @@ export function toSanitizedBypassSnapshot(config: GuanceBypassConfig): GuanceByp
     rumTransport: config.rum?.transport ?? "none",
     gfeatureEnabled: Boolean(config.gfeature),
     gfeatureMode: config.gfeature ? "remote_ofrep" : "none",
+    fluxgateHeaderBypass: config.enabled && config.fluxgateHeaderBypass,
     service: config.rum?.service ?? null,
     env: config.rum?.env ?? config.gfeature?.environment ?? null,
     version: config.rum?.version ?? null,

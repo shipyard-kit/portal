@@ -621,6 +621,7 @@ type UserCenterTranslation = {
     ops?: string
     "ops-accounts"?: string
     "ops-ai-gateway"?: string
+    "ops-xworkmate-runtime"?: string
     "ops-billing-plans"?: string
     "ops-billing-ledger"?: string
     "ops-audit"?: string
@@ -1205,6 +1206,7 @@ export const translations: Record<'en' | 'zh', Translation> = {
         ops: 'Operations Workbench',
         'ops-accounts': 'Account Triage',
         'ops-ai-gateway': 'AI Gateway Admin',
+        'ops-xworkmate-runtime': 'XWorkmate Runtime',
         'ops-billing-plans': 'Plans & Subscriptions',
         'ops-billing-ledger': 'Billing & Ledger',
         'ops-audit': 'Audit Logs',
@@ -2142,6 +2144,7 @@ export const translations: Record<'en' | 'zh', Translation> = {
         ops: '运营工作台',
         'ops-accounts': '账号处置台',
         'ops-ai-gateway': 'AI Gateway 管理',
+        'ops-xworkmate-runtime': 'XWorkmate 运行时',
         'ops-billing-plans': '套餐与订阅',
         'ops-billing-ledger': '账单与对账',
         'ops-audit': '审计与系统',
