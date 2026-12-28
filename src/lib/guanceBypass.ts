@@ -4,7 +4,7 @@ import type { TWebReleaseMetadata } from "./webReleaseMetadata";
  * 观测云（Guance）旁路验证层 — 零硬编码绑定、默认关闭、失败开放（fail-open）。
  *
  * 设计约束：
- * - 不将 @cloudcare/browser-rum 或 @cloudcare/gfeature-web 列为强制 npm 依赖；
+ * - RUM 可选加载，特性求值仅使用同源 OFREP；
  * - 源码中不硬编码任何 applicationId / clientToken / site / DataWay endpoint / environmentKey；
  * - 未显式开启 GUANCE_BYPASS_ENABLED（或触发 NEXT_PUBLIC_ANALYTICS_DISABLED=1）时零脚本、零网络请求；
  * - 服务端使用动态 bracket 读取 process.env[key]，保证同一不可变 Docker digest 可在多环境按运行时配置切换，
@@ -36,11 +36,6 @@ export type GuanceRumConfig = {
 };
 
 export type GuanceGFeatureConfig = {
-  endpoint: string;
-  environment: string;
-  sdkUrl?: string;
-  applicationId?: string;
-  clientToken?: string;
   timeoutMs: number;
 };
 
@@ -267,22 +262,10 @@ export function resolveGuanceBypassConfig(
     "GUANCE_GFEATURE_ENVIRONMENT",
     "NEXT_PUBLIC_GUANCE_GFEATURE_ENVIRONMENT",
   );
-  const gfeatureSdkUrl = sanitizeHttpUrl(
-    readEnv(env, "GUANCE_GFEATURE_SDK_URL", "NEXT_PUBLIC_GUANCE_GFEATURE_SDK_URL"),
-  );
-
+  // Legacy settings only opt the inspector in. Never serialize a provider URL or credential.
   let gfeature: GuanceGFeatureConfig | null = null;
-  if (gfeatureEndpoint && gfeatureEnvironment) {
+  if (isFlagEnabled(readEnv(env, "OFREP_INSPECTOR_ENABLED"), Boolean(gfeatureEndpoint && gfeatureEnvironment))) {
     gfeature = {
-      endpoint: gfeatureEndpoint,
-      environment: gfeatureEnvironment,
-      sdkUrl: gfeatureSdkUrl ?? undefined,
-      applicationId:
-        readEnv(env, "GUANCE_GFEATURE_APPLICATION_ID", "NEXT_PUBLIC_GUANCE_GFEATURE_APPLICATION_ID") ??
-        applicationId,
-      clientToken:
-        readEnv(env, "GUANCE_GFEATURE_CLIENT_TOKEN", "NEXT_PUBLIC_GUANCE_GFEATURE_CLIENT_TOKEN") ??
-        clientToken,
       timeoutMs: clampNumber(
         readEnv(env, "GUANCE_GFEATURE_TIMEOUT_MS", "NEXT_PUBLIC_GUANCE_GFEATURE_TIMEOUT_MS"),
         3000,
@@ -340,7 +323,7 @@ export function toSanitizedBypassSnapshot(config: GuanceBypassConfig): GuanceByp
     gfeatureMode: config.gfeature ? "remote_ofrep" : "none",
     fluxgateHeaderBypass: config.enabled && config.fluxgateHeaderBypass,
     service: config.rum?.service ?? null,
-    env: config.rum?.env ?? config.gfeature?.environment ?? null,
+    env: config.rum?.env ?? null,
     version: config.rum?.version ?? null,
     canaryLane: config.rum?.canaryLane ?? null,
   };
@@ -349,11 +332,6 @@ export function toSanitizedBypassSnapshot(config: GuanceBypassConfig): GuanceByp
 function getDefaultRumClient(): DatafluxRumGlobal | null {
   const g = globalThis as { DATAFLUX_RUM?: DatafluxRumGlobal };
   return g.DATAFLUX_RUM ?? null;
-}
-
-function getDefaultOpenFeatureClient(): OpenFeatureLikeClient | null {
-  const g = globalThis as { __GUANCE_GFEATURE_CLIENT__?: OpenFeatureLikeClient };
-  return g.__GUANCE_GFEATURE_CLIENT__ ?? null;
 }
 
 function emitFlagAction(
@@ -379,107 +357,6 @@ function emitFlagAction(
   }
 }
 
-export type GuanceSdkModules = {
-  datafluxRum: DatafluxRumGlobal;
-  OpenFeature: {
-    setContext?: (context: Record<string, unknown>) => Promise<void> | void;
-    setProviderAndWait: (provider: unknown) => Promise<void>;
-    getClient: () => OpenFeatureLikeClient;
-  };
-  GFeatureWebProvider: new (options: Record<string, unknown>) => unknown;
-  Mode: { RemoteOfrep: unknown };
-};
-
-export type InitOpenFeatureBridgeOptions = {
-  targetingKey?: string;
-  rumClient?: DatafluxRumGlobal | null;
-  loader?: () => Promise<GuanceSdkModules>;
-};
-
-export function resolveGFeatureOfrepUrl(endpoint: string, flagKey: string): string {
-  const base = endpoint.replace(/\/$/, "");
-  const encodedKey = encodeURIComponent(flagKey);
-  if (base.endsWith("/ofrep/v1")) {
-    return `${base}/evaluate/flags/${encodedKey}`;
-  }
-  if (base.endsWith("/v1/gfeature")) {
-    return `${base}/ofrep/v1/evaluate/flags/${encodedKey}`;
-  }
-  return `${base}/v1/gfeature/ofrep/v1/evaluate/flags/${encodedKey}`;
-}
-
-/**
- * 可选旁路初始化器：动态加载 @cloudcare/browser-rum、@openfeature/web-sdk 与 @cloudcare/gfeature-web。
- * - 默认关闭：未开启 bypass 或缺少 gfeature 配置时直接返回 null，零动态 import；
- * - 零硬编码：全部参数来自 resolveGuanceBypassConfig()，applicationId 与 RUM 共享同一值；
- * - 失败开放：任何模块缺失、网络异常或初始化失败都静默返回 null，不影响业务主流程。
- */
-export async function initGuanceOpenFeatureBridge(
-  config: GuanceBypassConfig,
-  options: InitOpenFeatureBridgeOptions = {},
-): Promise<OpenFeatureLikeClient | null> {
-  if (!config.enabled || !config.gfeature) {
-    return null;
-  }
-
-  try {
-    const modules = options.loader
-      ? await options.loader()
-      : await (async (): Promise<GuanceSdkModules> => {
-          const dynamicImport = (specifier: string) =>
-            import(/* @vite-ignore */ /* webpackIgnore: true */ specifier);
-          const [rumMod, ofMod, gfMod] = await Promise.all([
-            dynamicImport("@cloudcare/browser-rum"),
-            dynamicImport("@openfeature/web-sdk"),
-            dynamicImport("@cloudcare/gfeature-web"),
-          ]);
-          return {
-            datafluxRum: rumMod.datafluxRum as DatafluxRumGlobal,
-            OpenFeature: ofMod.OpenFeature as GuanceSdkModules["OpenFeature"],
-            GFeatureWebProvider:
-              gfMod.GFeatureWebProvider as GuanceSdkModules["GFeatureWebProvider"],
-            Mode: gfMod.Mode as GuanceSdkModules["Mode"],
-          };
-        })();
-
-    const rumClient =
-      options.rumClient !== undefined ? options.rumClient : modules.datafluxRum;
-
-    if (
-      config.rum &&
-      options.rumClient === undefined &&
-      rumClient &&
-      typeof rumClient.init === "function"
-    ) {
-      rumClient.init(buildGuanceRumInitPayload(config.rum));
-      if (config.rum.canaryLane) {
-        rumClient.setGlobalContextProperty?.("canary_lane", config.rum.canaryLane);
-      }
-    }
-
-    const provider = new modules.GFeatureWebProvider({
-      endpoint: config.gfeature.endpoint,
-      environment: config.gfeature.environment,
-      mode: modules.Mode.RemoteOfrep,
-      ...(config.gfeature.applicationId
-        ? { applicationId: config.gfeature.applicationId }
-        : {}),
-      ...(config.gfeature.clientToken
-        ? { clientToken: config.gfeature.clientToken }
-        : {}),
-      guanceRum: { client: rumClient },
-    });
-
-    if (options.targetingKey && typeof modules.OpenFeature.setContext === "function") {
-      await modules.OpenFeature.setContext({ targetingKey: options.targetingKey });
-    }
-    await modules.OpenFeature.setProviderAndWait(provider);
-    return modules.OpenFeature.getClient();
-  } catch {
-    return null;
-  }
-}
-
 export async function evaluateGuanceFeatureFlag<T extends boolean | string | number>(
   config: GuanceBypassConfig,
   flagKey: string,
@@ -497,11 +374,7 @@ export async function evaluateGuanceFeatureFlag<T extends boolean | string | num
   }
 
   const rumClient = options.rumClient !== undefined ? options.rumClient : getDefaultRumClient();
-  const bridge =
-    options.openFeatureClient !== undefined
-      ? options.openFeatureClient
-      : getDefaultOpenFeatureClient();
-
+  const bridge = options.openFeatureClient;
   if (bridge) {
     try {
       let resolved: unknown;
@@ -537,31 +410,26 @@ export async function evaluateGuanceFeatureFlag<T extends boolean | string | num
     };
   }
 
-  const url = resolveGFeatureOfrepUrl(config.gfeature.endpoint, flagKey);
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    "X-Guance-Environment": config.gfeature.environment,
-  };
-  if (config.gfeature.applicationId) {
-    headers["X-Guance-Application-Id"] = config.gfeature.applicationId;
+  if (!/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(flagKey)) {
+    return { key: flagKey, value: defaultValue, source: "fallback_error", reason: "INVALID_KEY" };
   }
-  if (config.gfeature.clientToken) {
-    headers["X-Guance-Client-Token"] = config.gfeature.clientToken;
-  }
-
+  const url = "/ofrep/v1/evaluate/flags/" + encodeURIComponent(flagKey);
+  const context = Object.fromEntries(
+    ["platform", "appVersion", "locale", "deviceTier"]
+      .filter((key) => typeof evalContext[key] === "string")
+      .map((key) => [key, evalContext[key]]),
+  );
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), config.gfeature.timeoutMs);
 
   try {
     const res = await fetchImpl(url, {
       method: "POST",
-      headers,
-      body: JSON.stringify({
-        context: {
-          ...evalContext,
-          environment: config.gfeature.environment,
-        },
-      }),
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      redirect: "error",
+      cache: "no-store",
+      body: JSON.stringify({ context }),
       signal: controller.signal,
     });
 
@@ -581,6 +449,10 @@ export async function evaluateGuanceFeatureFlag<T extends boolean | string | num
       reason?: unknown;
     };
 
+    if (body?.reason === "ERROR" || (body && "errorCode" in body)) {
+      emitFlagAction(rumClient, flagKey, defaultValue, "fallback_error", undefined, "OFREP_ERROR");
+      return { key: flagKey, value: defaultValue, source: "fallback_error", reason: "OFREP_ERROR" };
+    }
     if (typeof body?.value !== typeof defaultValue) {
       emitFlagAction(rumClient, flagKey, defaultValue, "fallback_error", undefined, "TYPE_MISMATCH");
       return {
