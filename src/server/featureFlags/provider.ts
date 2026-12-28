@@ -8,8 +8,16 @@ import {
   type FeatureFlagStatusRow,
   type FeatureFlagValue,
 } from "@extensions/builtin/user-center/lib/feature-flags-admin";
+import { GuanceAdapter } from "@server/ofrep/adapters/guance";
+import type {
+  FlagEnvironment,
+  TrustedEvaluationContext,
+  TrustedRole,
+} from "@server/ofrep/types";
 
 export type GFeatureMode = "local_snapshot" | "remote_ofrep";
+
+const DEFAULT_GFEATURE_TIMEOUT_MS = 800;
 
 export type FeatureFlagContext = {
   targetingKey?: string;
@@ -20,6 +28,12 @@ export type FeatureFlagContext = {
   [key: string]: string | number | boolean | undefined;
 };
 
+export type FeatureFlagDetailResult<T extends FeatureFlagValue> = {
+  value: T;
+  variant?: string;
+  reason?: string;
+};
+
 export interface FeatureFlagProvider {
   readonly name: string;
   readonly mode: GFeatureMode | "fallback";
@@ -28,11 +42,21 @@ export interface FeatureFlagProvider {
     defaultValue: boolean,
     context?: FeatureFlagContext,
   ): Promise<boolean>;
+  getBooleanDetails?(
+    flagKey: string,
+    defaultValue: boolean,
+    context?: FeatureFlagContext,
+  ): Promise<FeatureFlagDetailResult<boolean>>;
   getStringValue?(
     flagKey: string,
     defaultValue: string,
     context?: FeatureFlagContext,
   ): Promise<string>;
+  getStringDetails?(
+    flagKey: string,
+    defaultValue: string,
+    context?: FeatureFlagContext,
+  ): Promise<FeatureFlagDetailResult<string>>;
 }
 
 export type FeatureFlagHookEvent = {
@@ -452,60 +476,112 @@ class OfrepHttpProviderAdapter implements FeatureFlagProvider {
   }
 }
 
-type GFeatureDynamicModule = {
-  GFeatureProvider: new (config: Record<string, unknown>) => {
-    resolveBooleanEvaluation?(
-      flagKey: string,
-      defaultValue: boolean,
-      context?: Record<string, unknown>,
-    ): Promise<{ value: boolean }> | { value: boolean };
-    getBooleanValue?(
-      flagKey: string,
-      defaultValue: boolean,
-      context?: Record<string, unknown>,
-    ): Promise<boolean>;
-    resolveStringEvaluation?(
-      flagKey: string,
-      defaultValue: string,
-      context?: Record<string, unknown>,
-    ): Promise<{ value: string }> | { value: string };
+function resolveGFeatureTimeoutMs(
+  env: Readonly<Record<string, string | undefined>>,
+): number {
+  const parsed = Number(env.FLAG_UPSTREAM_TIMEOUT_MS);
+  if (Number.isFinite(parsed) && parsed > 0) {
+    return parsed;
+  }
+  return DEFAULT_GFEATURE_TIMEOUT_MS;
+}
+
+function buildTrustedContextFromFeatureFlag(
+  config: FeatureFlagConfig,
+  context?: FeatureFlagContext,
+): TrustedEvaluationContext {
+  const safeCtx = sanitizeFlagContext(context);
+  const targetingKey =
+    typeof safeCtx.targetingKey === "string" && safeCtx.targetingKey.trim()
+      ? safeCtx.targetingKey.trim()
+      : "anonymous";
+  const rawRole =
+    typeof safeCtx.role === "string" ? safeCtx.role.trim().toLowerCase() : "";
+  const role: TrustedRole =
+    rawRole === "admin"
+      ? "admin"
+      : rawRole === "operator"
+        ? "operator"
+        : rawRole === "tenant" || rawRole === "user"
+          ? "tenant"
+          : "anonymous";
+  const rawEnv = (config.environment || "prod").trim().toLowerCase();
+  const environment: FlagEnvironment =
+    rawEnv === "dev" || rawEnv === "staging" || rawEnv === "prod"
+      ? rawEnv
+      : "prod";
+  const appVersion =
+    typeof safeCtx.appVersion === "string"
+      ? safeCtx.appVersion.trim()
+      : typeof safeCtx["app.version"] === "string"
+        ? safeCtx["app.version"].trim()
+        : undefined;
+  const platform =
+    typeof safeCtx.platform === "string" ? safeCtx.platform.trim() : undefined;
+  const locale =
+    typeof safeCtx.locale === "string" ? safeCtx.locale.trim() : undefined;
+  const deviceTier =
+    typeof safeCtx.deviceTier === "string"
+      ? safeCtx.deviceTier.trim()
+      : undefined;
+  const tenantId =
+    typeof safeCtx.tenantId === "string" && safeCtx.tenantId.trim()
+      ? safeCtx.tenantId.trim()
+      : undefined;
+
+  return {
+    targetingKey,
+    authenticated: targetingKey !== "anonymous" && role !== "anonymous",
+    ...(targetingKey !== "anonymous" ? { userId: targetingKey } : {}),
+    ...(tenantId ? { tenantId } : {}),
+    role,
+    isInternal: role === "admin" || role === "operator",
+    environment,
+    clientAttrs: {
+      ...(appVersion ? { appVersion } : {}),
+      ...(platform ? { platform } : {}),
+      ...(locale ? { locale } : {}),
+      ...(deviceTier ? { deviceTier } : {}),
+    },
   };
-  loadConfigFromEnv?: () => Record<string, unknown>;
-};
+}
 
 class RemoteGFeatureProviderAdapter implements FeatureFlagProvider {
   readonly name = "guance-gfeature";
-  readonly mode: GFeatureMode;
+  readonly mode: GFeatureMode = "remote_ofrep";
 
   private readonly config: FeatureFlagConfig;
-  private inner: InstanceType<GFeatureDynamicModule["GFeatureProvider"]> | null =
-    null;
+  private readonly adapter: GuanceAdapter;
+  private readonly timeoutMs: number;
 
-  constructor(config: FeatureFlagConfig) {
+  constructor(config: FeatureFlagConfig, timeoutMs: number) {
     this.config = config;
-    this.mode = config.mode;
+    this.timeoutMs = timeoutMs;
+    this.adapter = new GuanceAdapter({
+      endpoint: config.endpoint,
+      clientToken: config.clientToken,
+      environment: config.environment,
+      project: config.project,
+    });
   }
 
-  private async getInner() {
-    if (this.inner) return this.inner;
-    const moduleName = "@cloudcare/gfeature-node";
-    // Dynamic import keeps Portal buildable when the optional SDK is not installed.
-    const mod = (await import(
-      /* webpackIgnore: true */ moduleName
-    )) as GFeatureDynamicModule;
-    const sdkConfig =
-      typeof mod.loadConfigFromEnv === "function"
-        ? mod.loadConfigFromEnv()
-        : {
-            endpoint: this.config.endpoint,
-            clientToken: this.config.clientToken,
-            environment: this.config.environment,
-            project: this.config.project,
-            workspaceId: this.config.workspaceId,
-            mode: this.config.mode,
-          };
-    this.inner = new mod.GFeatureProvider(sdkConfig);
-    return this.inner;
+  async getBooleanDetails(
+    flagKey: string,
+    defaultValue: boolean,
+    context?: FeatureFlagContext,
+  ): Promise<FeatureFlagDetailResult<boolean>> {
+    const trustedCtx = buildTrustedContextFromFeatureFlag(this.config, context);
+    const result = await this.adapter.evaluateFlag(
+      flagKey,
+      defaultValue,
+      trustedCtx,
+      AbortSignal.timeout(this.timeoutMs),
+    );
+    return {
+      value: typeof result.value === "boolean" ? result.value : defaultValue,
+      variant: result.variant,
+      reason: result.reason,
+    };
   }
 
   async getBooleanValue(
@@ -513,22 +589,30 @@ class RemoteGFeatureProviderAdapter implements FeatureFlagProvider {
     defaultValue: boolean,
     context?: FeatureFlagContext,
   ): Promise<boolean> {
-    const inner = await this.getInner();
-    const safeCtx = sanitizeFlagContext(context);
-    if (typeof inner.resolveBooleanEvaluation === "function") {
-      const result = await inner.resolveBooleanEvaluation(
-        flagKey,
-        defaultValue,
-        safeCtx,
-      );
-      return typeof result?.value === "boolean" ? result.value : defaultValue;
-    }
-    if (typeof inner.getBooleanValue === "function") {
-      return Boolean(
-        await inner.getBooleanValue(flagKey, defaultValue, safeCtx),
-      );
-    }
-    return defaultValue;
+    const details = await this.getBooleanDetails(flagKey, defaultValue, context);
+    return details.value;
+  }
+
+  async getStringDetails(
+    flagKey: string,
+    defaultValue: string,
+    context?: FeatureFlagContext,
+  ): Promise<FeatureFlagDetailResult<string>> {
+    const trustedCtx = buildTrustedContextFromFeatureFlag(this.config, context);
+    const result = await this.adapter.evaluateFlag(
+      flagKey,
+      defaultValue,
+      trustedCtx,
+      AbortSignal.timeout(this.timeoutMs),
+    );
+    return {
+      value:
+        typeof result.value === "string" && result.value.trim()
+          ? result.value.trim()
+          : defaultValue,
+      variant: result.variant,
+      reason: result.reason,
+    };
   }
 
   async getStringValue(
@@ -536,17 +620,8 @@ class RemoteGFeatureProviderAdapter implements FeatureFlagProvider {
     defaultValue: string,
     context?: FeatureFlagContext,
   ): Promise<string> {
-    const inner = await this.getInner();
-    const safeCtx = sanitizeFlagContext(context);
-    if (typeof inner.resolveStringEvaluation === "function") {
-      const result = await inner.resolveStringEvaluation(
-        flagKey,
-        defaultValue,
-        safeCtx,
-      );
-      return typeof result?.value === "string" ? result.value : defaultValue;
-    }
-    return defaultValue;
+    const details = await this.getStringDetails(flagKey, defaultValue, context);
+    return details.value;
   }
 }
 
@@ -567,7 +642,10 @@ export function getActiveFeatureFlagProvider(
   }
   const config = loadGFeatureConfigFromEnv(env);
   if (config.backend === "guance-gfeature" && config.configured) {
-    return new RemoteGFeatureProviderAdapter(config);
+    return new RemoteGFeatureProviderAdapter(
+      config,
+      resolveGFeatureTimeoutMs(env),
+    );
   }
   if (config.backend === "flagd") {
     const endpoint = resolveFlagdEndpoint(env);
@@ -663,22 +741,30 @@ export async function evaluateBooleanFlag(
   }
 
   try {
-    const value = await provider.getBooleanValue(
-      flagKey,
-      defaultValue,
-      safeContext,
-    );
+    const details =
+      typeof provider.getBooleanDetails === "function"
+        ? await provider.getBooleanDetails(flagKey, defaultValue, safeContext)
+        : {
+            value: await provider.getBooleanValue(
+              flagKey,
+              defaultValue,
+              safeContext,
+            ),
+          };
+    const boolValue = Boolean(details.value);
     emitHook("after", {
       flagKey,
       backend: config.backend,
-      variant: String(Boolean(value)),
-      reason: provider.mode === "fallback" ? "DEFAULT" : "TARGETING_MATCH",
+      variant: details.variant ?? String(boolValue),
+      reason:
+        details.reason ??
+        (provider.mode === "fallback" ? "DEFAULT" : "TARGETING_MATCH"),
       outcome: "ok",
       durationMs: Date.now() - startedAt,
       rumContext: safeContext,
     });
     return {
-      value: Boolean(value),
+      value: boolValue,
       provider: provider.name,
       mode: provider.mode,
       degraded: false,
@@ -743,21 +829,32 @@ export async function evaluateStringFlag(
 
   const provider = getActiveFeatureFlagProvider(env);
   try {
-    const value =
-      typeof provider.getStringValue === "function"
-        ? await provider.getStringValue(flagKey, defaultValue, safeContext)
-        : resolveDeclarativeStringFallback(flagKey, defaultValue, env);
+    const details =
+      typeof provider.getStringDetails === "function"
+        ? await provider.getStringDetails(flagKey, defaultValue, safeContext)
+        : {
+            value:
+              typeof provider.getStringValue === "function"
+                ? await provider.getStringValue(
+                    flagKey,
+                    defaultValue,
+                    safeContext,
+                  )
+                : resolveDeclarativeStringFallback(flagKey, defaultValue, env),
+          };
     emitHook("after", {
       flagKey,
       backend: config.backend,
-      variant: value,
-      reason: provider.mode === "fallback" ? "DEFAULT" : "TARGETING_MATCH",
+      variant: details.variant ?? details.value,
+      reason:
+        details.reason ??
+        (provider.mode === "fallback" ? "DEFAULT" : "TARGETING_MATCH"),
       outcome: "ok",
       durationMs: Date.now() - startedAt,
       rumContext: safeContext,
     });
     return {
-      value,
+      value: details.value,
       provider: provider.name,
       mode: provider.mode,
       degraded: false,

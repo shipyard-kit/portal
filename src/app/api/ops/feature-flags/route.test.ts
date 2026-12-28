@@ -212,4 +212,119 @@ describe("/api/ops/feature-flags BFF", () => {
     expect(json.hooksTelemetry.errorCount).toBeGreaterThanOrEqual(1);
     expect(JSON.stringify(json)).not.toContain("GFEATURE_CLIENT_TOKEN");
   });
+
+  it("evaluates guance-gfeature directly via GuanceAdapter fetch with zero vendor SDK import and zero errorCount", async () => {
+    const secretToken = "gf_test_token_must_not_leak";
+    process.env.GFEATURE_ENDPOINT = "https://cn6-openway.guance.com";
+    process.env.GFEATURE_CLIENT_TOKEN = secretToken;
+    process.env.GFEATURE_ENVIRONMENT = "prod";
+    process.env.FLAG_UPSTREAM_TIMEOUT_MS = "800";
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async (input) => {
+        const url = String(input);
+        if (url.includes("panel-ai-workspace-cloud-web")) {
+          return new Response(
+            JSON.stringify({
+              key: "panel-ai-workspace-cloud-web",
+              value: true,
+              variant: "treatment",
+              reason: "TARGETING_MATCH",
+            }),
+            { status: 200 },
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            key: "xworkmate-web-canary-cohort",
+            value: "canary",
+            variant: "canary",
+            reason: "SPLIT",
+          }),
+          { status: 200 },
+        );
+      });
+
+    getAccountSessionMock.mockResolvedValue({
+      user: {
+        id: "admin-1",
+        role: "admin",
+        email: "admin@svc.plus",
+        groups: ["admin"],
+        permissions: ["*"],
+      },
+      token: "tok",
+    });
+
+    const res = await GET(
+      new NextRequest("https://console.svc.plus/api/ops/feature-flags"),
+    );
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.activeBackend).toBe("guance-gfeature");
+    expect(json.hooksTelemetry.errorCount).toBe(0);
+    expect(json.hooksTelemetry.totalEvaluations).toBe(2);
+
+    const workspaceFlag = json.flags.find(
+      (f: { key: string }) => f.key === "panel-ai-workspace-cloud-web",
+    );
+    expect(workspaceFlag).toMatchObject({
+      effectiveValue: true,
+      source: "remote",
+    });
+    const canaryFlag = json.flags.find(
+      (f: { key: string }) => f.key === "xworkmate-web-canary-cohort",
+    );
+    expect(canaryFlag).toMatchObject({
+      effectiveValue: "canary",
+      source: "remote",
+    });
+
+    const recent = json.hooksTelemetry.recent as Array<{
+      flagKey: string;
+      variant: string;
+      reason: string;
+      outcome: string;
+    }>;
+    expect(
+      recent.find((e) => e.flagKey === "panel-ai-workspace-cloud-web"),
+    ).toMatchObject({
+      variant: "treatment",
+      reason: "TARGETING_MATCH",
+      outcome: "ok",
+    });
+    expect(
+      recent.find((e) => e.flagKey === "xworkmate-web-canary-cohort"),
+    ).toMatchObject({
+      variant: "canary",
+      reason: "SPLIT",
+      outcome: "ok",
+    });
+
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    const [firstUrl, firstInit] = fetchSpy.mock.calls[0] as [
+      string,
+      RequestInit,
+    ];
+    expect(firstUrl).toBe(
+      "https://cn6-openway.guance.com/v1/gfeature/ofrep/v1/evaluate/flags/panel-ai-workspace-cloud-web?environment=prod&to_headless=true",
+    );
+    expect(firstInit.headers).toMatchObject({
+      "x-token": secretToken,
+      "x-gfeature-sdk": "node",
+    });
+    expect(JSON.stringify(json)).not.toContain(secretToken);
+
+    // Real HTTP 500 error triggers fail-safe fallback and increments errorCount.
+    fetchSpy.mockResolvedValue(new Response("upstream error", { status: 500 }));
+    const errRes = await GET(
+      new NextRequest("https://console.svc.plus/api/ops/feature-flags"),
+    );
+    expect(errRes.status).toBe(200);
+    const errJson = await errRes.json();
+    expect(errJson.hooksTelemetry.errorCount).toBe(2);
+    expect(JSON.stringify(errJson)).not.toContain(secretToken);
+    fetchSpy.mockRestore();
+  });
 });
