@@ -134,6 +134,54 @@ function isApiPath(pathname: string): boolean {
   return pathname === "/api" || pathname.startsWith("/api/");
 }
 
+function isOfrepPath(pathname: string): boolean {
+  return pathname === "/ofrep" || pathname.startsWith("/ofrep/");
+}
+
+function handleOfrepCors(request: NextRequest): NextResponse | undefined {
+  const rawOrigin = request.headers.get("origin");
+  const matchedOrigin = resolveCorsAllowOrigin(
+    rawOrigin,
+    parseCorsAllowedOrigins(process.env.CORS_ALLOWED_ORIGINS),
+  );
+
+  const applyOfrepCors = (headers: Headers, origin: string) => {
+    applyCorsHeaders(headers, origin);
+    headers.set("Access-Control-Allow-Methods", "POST, OPTIONS");
+    headers.set(
+      "Access-Control-Allow-Headers",
+      "Content-Type, Authorization, X-Requested-With, X-Account-Session, If-None-Match",
+    );
+    headers.set(
+      "Access-Control-Expose-Headers",
+      "ETag, X-OFREP-Cache, Retry-After",
+    );
+  };
+
+  if (request.method === "OPTIONS") {
+    const response = new NextResponse(null, { status: 204 });
+    appendVaryHeader(response.headers, "Origin");
+    if (matchedOrigin) {
+      applyOfrepCors(response.headers, matchedOrigin);
+    }
+    return response;
+  }
+
+  if (matchedOrigin) {
+    const response = NextResponse.next();
+    applyOfrepCors(response.headers, matchedOrigin);
+    return response;
+  }
+
+  if (rawOrigin !== null) {
+    const response = NextResponse.next();
+    appendVaryHeader(response.headers, "Origin");
+    return response;
+  }
+
+  return undefined;
+}
+
 function handleApiCors(request: NextRequest): NextResponse | undefined {
   const rawOrigin = request.headers.get("origin");
   const matchedOrigin = resolveCorsAllowOrigin(
@@ -169,6 +217,9 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (isApiPath(pathname)) {
     return handleApiCors(request);
+  }
+  if (isOfrepPath(pathname)) {
+    return handleOfrepCors(request);
   }
   const rawHost =
     request.headers.get("x-forwarded-host")?.trim() ||
