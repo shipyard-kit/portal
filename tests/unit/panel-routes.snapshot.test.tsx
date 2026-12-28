@@ -70,6 +70,12 @@ function snapshotRoute(route: RegisteredRoute): RouteSnapshot {
 }
 
 describe('capability-driven panel routes', () => {
+  it('allows the authenticated workspace route to evaluate its runtime flag', () => {
+    const route = getExtensionRegistry().routes.find(r => r.path === '/panel/ai-workspace')
+    expect(route?.enabled).toBe(true)
+    expect(route?.guard?.requireLogin).toBe(true)
+  })
+
   it('uses manifest membership and order for every builtin extension', () => {
     const registry = getExtensionRegistry()
     const runtimeIds = builtinExtensions.map(

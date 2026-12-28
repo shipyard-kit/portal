@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_XWORKMATE_DSH_URL } from "@/components/ai-workspace/DshCloudWorkspaceShell";
 import PanelAiWorkspaceRoute, {
@@ -7,7 +7,13 @@ import PanelAiWorkspaceRoute, {
 } from "./panel-ai-workspace";
 
 describe("PanelAiWorkspaceRoute", () => {
+  const replace = vi.fn();
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   beforeEach(() => {
+    replace.mockReset();
+    vi.stubGlobal("location", { replace });
     vi.restoreAllMocks();
   });
 
@@ -35,7 +41,7 @@ describe("PanelAiWorkspaceRoute", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("renders embedded DshCloudWorkspaceShell when GFeature flag is on", async () => {
+  it("redirects to the cloud workspace when GFeature flag is on", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
@@ -52,11 +58,25 @@ describe("PanelAiWorkspaceRoute", () => {
 
     render(<PanelAiWorkspaceRoute />);
 
-    expect(
-      await screen.findByTestId("panel-ai-workspace-embedded"),
-    ).toBeInTheDocument();
-    const iframe = await screen.findByTitle("XWorkmate Cloud Workspace (DSH)");
-    expect(iframe).toHaveAttribute("src", DEFAULT_XWORKMATE_DSH_URL);
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("https://xworkmate-cloud.svc.plus"),
+    );
+  });
+
+  it("does not redirect on degraded true", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          ok: true,
+          flags: { [PANEL_AI_WORKSPACE_FLAG_KEY]: true },
+          meta: { [PANEL_AI_WORKSPACE_FLAG_KEY]: { degraded: true } },
+        }),
+      ),
+    );
+    render(<PanelAiWorkspaceRoute />);
+    await screen.findByTestId("panel-ai-workspace-fallback");
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it("falls back safely when the feature-flags endpoint errors", async () => {
