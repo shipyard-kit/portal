@@ -74,7 +74,7 @@ describe("GFeature OpenFeature-compatible provider", () => {
       getBooleanValue: providerFn,
     });
 
-    const on = await evaluateBooleanFlag("panel_ai_workspace_cloud_web", false, {
+    const on = await evaluateBooleanFlag("panel-ai-workspace-cloud-web", false, {
       targetingKey: "u-1",
       tenantId: "t-1",
       role: "tenant",
@@ -88,7 +88,7 @@ describe("GFeature OpenFeature-compatible provider", () => {
     });
     expect(providerFn.mock.calls[0][2]).not.toHaveProperty("email");
 
-    const off = await evaluateBooleanFlag("panel_ai_workspace_cloud_web", true, {
+    const off = await evaluateBooleanFlag("panel-ai-workspace-cloud-web", true, {
       targetingKey: "u-1",
     });
     expect(off.value).toBe(false);
@@ -100,9 +100,9 @@ describe("GFeature OpenFeature-compatible provider", () => {
       getBooleanValue: vi.fn().mockRejectedValue(new Error("503 unavailable")),
     });
     process.env.FEATURE_FLAG_OVERRIDES = JSON.stringify({
-      panel_ai_workspace_cloud_web: true,
+      "panel-ai-workspace-cloud-web": true,
     });
-    const degraded = await evaluateBooleanFlag("panel_ai_workspace_cloud_web", false);
+    const degraded = await evaluateBooleanFlag("panel-ai-workspace-cloud-web", false);
     expect(degraded).toEqual({
       value: true,
       provider: "declarative-fallback",
@@ -113,12 +113,12 @@ describe("GFeature OpenFeature-compatible provider", () => {
 
   it("supports instant rollback via declarative fallback overrides", () => {
     expect(
-      resolveDeclarativeFallback("panel_ai_workspace_cloud_web", false, {
-        FEATURE_FLAG_OVERRIDES: '{"panel_ai_workspace_cloud_web":true}',
+      resolveDeclarativeFallback("panel-ai-workspace-cloud-web", false, {
+        FEATURE_FLAG_OVERRIDES: '{"panel-ai-workspace-cloud-web":true}',
       }),
     ).toBe(true);
     expect(
-      resolveDeclarativeFallback("panel_ai_workspace_cloud_web", true, {
+      resolveDeclarativeFallback("panel-ai-workspace-cloud-web", true, {
         GFEATURE_FLAG_PANEL_AI_WORKSPACE: "false",
       }),
     ).toBe(false);
@@ -145,7 +145,7 @@ describe("GET /api/feature-flags", () => {
 
     const response = await GET(
       new NextRequest(
-        "https://console.svc.plus/api/feature-flags?keys=panel_ai_workspace_cloud_web,unknown_flag",
+        "https://console.svc.plus/api/feature-flags?keys=panel-ai-workspace-cloud-web,unknown_flag",
       ),
     );
     expect(response.status).toBe(200);
@@ -153,9 +153,9 @@ describe("GET /api/feature-flags", () => {
     const json = await response.json();
     expect(json).toEqual({
       ok: true,
-      flags: { panel_ai_workspace_cloud_web: true },
+      flags: { "panel-ai-workspace-cloud-web": true },
       meta: {
-        panel_ai_workspace_cloud_web: {
+        "panel-ai-workspace-cloud-web": {
           provider: "mock-gfeature",
           mode: "local_snapshot",
           degraded: false,
