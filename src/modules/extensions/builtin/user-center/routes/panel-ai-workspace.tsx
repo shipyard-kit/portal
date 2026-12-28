@@ -8,7 +8,7 @@ import {
   DshCloudWorkspaceShell,
 } from "@/components/ai-workspace/DshCloudWorkspaceShell";
 
-export const PANEL_AI_WORKSPACE_FLAG_KEY = "panel_ai_workspace_cloud_web";
+export const PANEL_AI_WORKSPACE_FLAG_KEY = "panel-ai-workspace-cloud-web";
 
 type FlagsApiResponse = {
   ok?: boolean;

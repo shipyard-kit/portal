@@ -9,7 +9,7 @@ import {
 export const dynamic = "force-dynamic";
 
 const ALLOWED_FLAG_DEFAULTS: Record<string, boolean> = {
-  panel_ai_workspace_cloud_web: false,
+  "panel-ai-workspace-cloud-web": false,
 };
 
 const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };

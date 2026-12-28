@@ -112,7 +112,7 @@ export function resolveDeclarativeFallback(
     }
   }
 
-  if (flagKey === "panel_ai_workspace_cloud_web") {
+  if (flagKey === "panel-ai-workspace-cloud-web") {
     const fromEnv =
       parseBooleanToken(env.GFEATURE_FLAG_PANEL_AI_WORKSPACE) ??
       parseBooleanToken(env.NEXT_PUBLIC_GFEATURE_PANEL_AI_WORKSPACE);
