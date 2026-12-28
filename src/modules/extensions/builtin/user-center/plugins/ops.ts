@@ -4,6 +4,7 @@ import {
   Cpu,
   CreditCard,
   FileClock,
+  Flag,
   KeyRound,
   LayoutDashboard,
   Package,
@@ -224,6 +225,25 @@ export const opsPlugin: UserCenterFeaturePlugin = {
       },
       redirect: { unauthenticated: "/login", forbidden: "/panel" },
       sidebar: { section: "admin", order: 20 },
+    },
+    {
+      id: "ops-feature-flags",
+      path: "/panel/ops/feature-flags",
+      label: "特性开关治理",
+      labels: {
+        zh: "特性开关治理",
+        en: "Feature Flags",
+      },
+      description: "多后端 OpenFeature 特性开关控制台（flagd / OFREP / Cloudflare Flagship / Guance GFeature）",
+      icon: Flag,
+      loader: () => import("../routes/ops-feature-flags"),
+      match: "startsWith",
+      guard: {
+        requireLogin: true,
+        roles: ["admin", "operator"] as Array<"admin" | "operator">,
+      },
+      redirect: { unauthenticated: "/login", forbidden: "/panel" },
+      sidebar: { section: "admin", order: 21 },
     },
   ],
   sidebarFooterActions: [

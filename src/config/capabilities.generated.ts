@@ -716,6 +716,28 @@ export const capabilities = {
             "section": "admin",
             "order": 20
           }
+        },
+        {
+          "id": "ops-feature-flags",
+          "path": "/panel/ops/feature-flags",
+          "label": "特性开关治理",
+          "description": "多后端 OpenFeature 特性开关控制台（flagd / OFREP / Cloudflare Flagship / Guance GFeature）",
+          "match": "startsWith",
+          "guard": {
+            "require_login": true,
+            "roles": [
+              "admin",
+              "operator"
+            ]
+          },
+          "redirect": {
+            "unauthenticated": "/login",
+            "forbidden": "/panel"
+          },
+          "sidebar": {
+            "section": "admin",
+            "order": 21
+          }
         }
       ]
     },
@@ -1655,6 +1677,28 @@ export const capabilities = {
         "sidebar": {
           "section": "admin",
           "order": 20
+        }
+      },
+      {
+        "id": "ops-feature-flags",
+        "path": "/panel/ops/feature-flags",
+        "label": "特性开关治理",
+        "description": "多后端 OpenFeature 特性开关控制台（flagd / OFREP / Cloudflare Flagship / Guance GFeature）",
+        "match": "startsWith",
+        "guard": {
+          "requireLogin": true,
+          "roles": [
+            "admin",
+            "operator"
+          ]
+        },
+        "redirect": {
+          "unauthenticated": "/login",
+          "forbidden": "/panel"
+        },
+        "sidebar": {
+          "section": "admin",
+          "order": 21
         }
       }
     ],
