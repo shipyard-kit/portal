@@ -1,16 +1,7 @@
-import { Suspense } from "react";
-
-import { XWorkmateLoading } from "@/app/xworkmate/XWorkmateLoading";
-import { AiWorkspaceEntryRoute } from "@/components/ai-workspace/AiWorkspaceEntryRoute";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 export default function AiWorkspacePage() {
-  return (
-    <div className="h-full w-full">
-      <Suspense fallback={<XWorkmateLoading />}>
-        <AiWorkspaceEntryRoute />
-      </Suspense>
-    </div>
-  );
+  redirect("https://xworkmate-remote-desktop.svc.plus/");
 }
