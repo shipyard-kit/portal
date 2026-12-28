@@ -216,7 +216,6 @@ const nextConfig = {
 
   reactStrictMode: true,
   typedRoutes: false,
-  serverExternalPackages: ["dd-trace"],
   outputFileTracingIncludes: {
     "/ofrep/v1/evaluate/**/*": ["./src/config/feature-flags/*.yaml"],
   },

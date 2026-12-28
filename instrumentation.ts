@@ -7,8 +7,8 @@ export async function register() {
   if (
     process.env.NEXT_RUNTIME === 'edge' ||
     process.env.TRACING_PROVIDER?.trim().toLowerCase() === 'none' ||
-    (process.env.OTEL_SDK_DISABLED?.trim().toLowerCase() === 'true' &&
-      process.env.DD_TRACE_ENABLED?.trim().toLowerCase() === 'false')
+    process.env.APM_COMPILED === 'false' ||
+    process.env.OTEL_SDK_DISABLED?.trim().toLowerCase() === 'true'
   ) {
     return
   }

@@ -6,7 +6,6 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { AppProviders } from './AppProviders'
 import { GuanceBypass } from '@/components/analytics/GuanceBypass'
-import { SiteAnalyticsBody, SiteAnalyticsScripts } from '@/components/analytics/SiteAnalytics'
 import { resolveGuanceBypassConfig } from '@/lib/guanceBypass'
 import {
   isNoindexHost,
@@ -107,7 +106,7 @@ const bodyClassName = 'bg-[var(--color-background)] text-[var(--color-text)]'
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const assistantDefaults = getConsoleIntegrationDefaults()
   const releaseMetadata = resolveWebReleaseMetadata()
-  const guanceBypass = resolveGuanceBypassConfig(process.env, releaseMetadata)
+  const guanceBypass = resolveGuanceBypassConfig(process.env)
   const requestHeaders = await headers()
   const requestLocale = requestHeaders.get('x-locale') === 'en' ? 'en' : 'zh-CN'
   const requestHost = await resolveRequestHost()
@@ -132,11 +131,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             }).replace(/</g, '\\u003c'),
           }}
         />
-        <SiteAnalyticsScripts hostProfile={hostProfile} />
       </head>
       <body className={bodyClassName}>
         <AppProviders assistantDefaults={assistantDefaults}>{children}</AppProviders>
-        <SiteAnalyticsBody />
         <GuanceBypass config={guanceBypass} />
       </body>
     </html>

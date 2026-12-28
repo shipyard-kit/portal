@@ -55,6 +55,7 @@ export interface OfrepEvaluationLogEvent {
   readonly provider: string;
   readonly cacheStatus: OfrepCacheStatus;
   readonly latencyMs: number;
+  readonly sharedBatch?: boolean;
   readonly targetingKey: string;
   readonly flagVersion?: string;
   readonly errorCode?: OfrepErrorCode;
@@ -82,11 +83,11 @@ export function hashTargetingKey(targetingKey: string): string {
 
 /**
  * Records a single OFREP evaluation via OpenTelemetry API primitives (metrics +
- * `gfeature.evaluate` child span) and emits a sanitized structured JSON log
+ * `feature_flag.evaluation` child span) and emits a sanitized structured JSON log
  * line containing zero PII or secrets.
  */
 export function recordOfrepEvaluation(event: OfrepEvaluationLogEvent): void {
-  const latencyMs = Math.max(0, Math.round(event.latencyMs));
+  const latencyMs = Math.max(0, event.latencyMs);
   const targetingKeyHash = hashTargetingKey(event.targetingKey);
   const flagVersion = event.flagVersion?.trim() || undefined;
   const isError =
@@ -100,6 +101,7 @@ export function recordOfrepEvaluation(event: OfrepEvaluationLogEvent): void {
   evaluationsTotal += 1;
   if (event.cacheStatus === "304") {
     cache304Total += 1;
+    return;
   }
 
   const attributes: Record<string, string> = {
@@ -114,20 +116,13 @@ export function recordOfrepEvaluation(event: OfrepEvaluationLogEvent): void {
 
   const { evaluationsCounter, durationHistogram } = getInstruments();
   evaluationsCounter.add(1, attributes);
-  durationHistogram.record(latencyMs, attributes);
+  // A multi-key batch provides no per-item duration.
+  if (!event.sharedBatch) durationHistogram.record(latencyMs, attributes);
 
   const now = Date.now();
-  const childSpan = trace.getTracer(TRACER_NAME).startSpan("gfeature.evaluate", {
-    startTime: Math.max(0, now - latencyMs),
-    attributes: {
-      "feature_flag.key": event.flagKey,
-      "feature_flag.result.variant": event.variant,
-      "feature_flag.result.reason": event.reason,
-      "feature_flag.provider.name": event.provider,
-      "gfeature.outcome": isError ? "error" : "success",
-      ...(flagVersion ? { "feature_flag.version": flagVersion } : {}),
-      ...(errorType ? { "error.type": errorType } : {}),
-    },
+  const childSpan = trace.getTracer(TRACER_NAME).startSpan("feature_flag.evaluation", {
+    startTime: event.sharedBatch ? now : Math.max(0, now - latencyMs),
+    attributes,
   });
   if (isError) {
     childSpan.setStatus({
@@ -142,7 +137,6 @@ export function recordOfrepEvaluation(event: OfrepEvaluationLogEvent): void {
     activeSpan.addEvent("feature_flag.evaluation", {
       ...attributes,
       latency_ms: latencyMs,
-      targetingKey_hash: targetingKeyHash,
       ...(event.errorCode ? { "feature_flag.error_code": event.errorCode } : {}),
     });
   }
