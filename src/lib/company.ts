@@ -8,6 +8,11 @@ export const COMPANY_SITE_URL = "https://xworktech.com";
 export const COMPANY_SUPPORT_EMAIL = "support@xworktech.com";
 export const COMPANY_CONTACT_EMAIL = "haitaopan@xworktech.com";
 export const COMPANY_GITHUB_URL = "https://github.com/shipyard-kit";
+export const COMPANY_GITHUB_ORGANIZATIONS = [
+  { label: "shipyard-kit", href: COMPANY_GITHUB_URL },
+  { label: "shipyard-products", href: "https://github.com/shipyard-products" },
+  { label: "shipyard-platform", href: "https://github.com/shipyard-platform" },
+] as const;
 type ProductSourceLink = {
   label: string;
   href: string;

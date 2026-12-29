@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import brandTemplateJson from "../../../../templates/home/brand.json";
@@ -36,12 +36,6 @@ vi.mock("@/components/common/BoundaryLink", () => ({
 
 vi.mock("@/components/marketing/MarketingNav", () => ({
   default: () => <nav data-testid="marketing-nav" />,
-}));
-
-vi.mock("@/components/Footer", () => ({
-  default: ({ brand }: { brand?: string }) => (
-    <footer data-testid="site-footer">{brand}</footer>
-  ),
 }));
 
 import HomePageView from "@/components/home/HomePageView";
@@ -376,11 +370,12 @@ describe("HomepageManifest parity & contract verification", () => {
 
   it("wires HomePageView footer branding by surface and keeps GuidedHomeSections shim working", () => {
     render(<HomePageView host="xworktech.com" />);
-    expect(screen.getByTestId("site-footer")).toHaveTextContent("XWork Technologies");
+    expect(screen.getByRole("contentinfo")).toHaveTextContent("XWork Technologies");
     cleanup();
 
     render(<HomePageView host="xconnect.svc.plus" />);
-    expect(screen.getByTestId("site-footer")).toHaveTextContent("XConnect");
+    expect(screen.getByRole("contentinfo")).toHaveTextContent("XConnect");
+    expect(screen.getByRole("region", { name: "合规与支持链接" })).toBeVisible();
     cleanup();
 
     const shim = render(<GuidedHomeSections />);
@@ -388,5 +383,28 @@ describe("HomepageManifest parity & contract verification", () => {
       shim.container.querySelector('[data-homepage-template="brand-guided-v1"]'),
     ).not.toBeNull();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("开放的 AI 工作空间");
+  });
+
+  it.each([
+    { language: "zh" as const, downloads: "下载中心", pricing: "定价", ebooks: "电子书" },
+    { language: "en" as const, downloads: "Downloads", pricing: "Pricing", ebooks: "Ebooks" },
+  ])("consolidates the $language brand links in the footer", ({ language, downloads, pricing, ebooks }) => {
+    languageState.language = language;
+    render(<HomePageView host="xworktech.com" />);
+
+    const main = within(screen.getByRole("main"));
+    const footer = within(screen.getByRole("contentinfo"));
+    expect(main.queryByRole("region", { name: /公司与合规信息|Company & compliance/ })).toBeNull();
+    for (const [name, href] of [
+      [downloads, "/download"],
+      [pricing, "/prices"],
+      [ebooks, "/ebooks"],
+      ["support@xworktech.com", "/contact"],
+      ["shipyard-kit", "https://github.com/shipyard-kit"],
+      ["shipyard-products", "https://github.com/shipyard-products"],
+      ["shipyard-platform", "https://github.com/shipyard-platform"],
+    ]) {
+      expect(footer.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
   });
 });
