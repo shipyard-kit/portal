@@ -221,6 +221,11 @@ export default function Footer({
                           : item.href
                       }
                       className="text-text-muted [overflow-wrap:anywhere] transition-colors hover:text-heading"
+                      aria-label={
+                        item.label === COMPANY_SUPPORT_EMAIL
+                          ? item.label
+                          : undefined
+                      }
                     >
                       {item.label === COMPANY_SUPPORT_EMAIL ? (
                         <>
