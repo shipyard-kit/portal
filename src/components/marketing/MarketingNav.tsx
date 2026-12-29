@@ -10,11 +10,13 @@
  * 避免 .xds 的 :where() 基线重置反噬到页面正文里的 Tailwind 排版。
  */
 
+import { useEffect, useRef, useState } from "react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { ChevronDown, LogOut, Menu, Star, X } from "lucide-react";
 import { usePublicNavigation } from "@/lib/use-public-navigation";
 import BoundaryLink from "@/components/common/BoundaryLink";
-import { useEffect, useRef, useState } from "react";
-import { ChevronDown, LogOut, Menu, Star, X } from "lucide-react";
 import { Github } from "@/components/icons/brand";
+import { COMPANY_GITHUB_ORGANIZATIONS } from "@/lib/company";
 
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { homeMarketingContent } from "@/components/marketing/content";
@@ -86,7 +88,44 @@ function NavLink({
   );
 }
 
-export default function MarketingNav() {
+function GitHubOrganizationsMenu({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <DropdownMenu.Root modal={false}>
+      <DropdownMenu.Trigger type="button" className="xds-mnav-repo">
+        <Github className="h-3.5 w-3.5" aria-hidden="true" />
+        GitHub
+        <ChevronDown
+          className="h-3.5 w-3.5 xds-mnav-caret"
+          aria-hidden="true"
+        />
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Content
+        align={onNavigate ? "start" : "end"}
+        sideOffset={6}
+        className="xds-mnav-menu xds-mnav-repo-menu"
+      >
+        {COMPANY_GITHUB_ORGANIZATIONS.map(({ label, href }) => (
+          <DropdownMenu.Item key={href} asChild onSelect={onNavigate}>
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="xds-mnav-menu-item"
+            >
+              <span className="xds-mnav-menu-label">{label}</span>
+            </a>
+          </DropdownMenu.Item>
+        ))}
+      </DropdownMenu.Content>
+    </DropdownMenu.Root>
+  );
+}
+
+export default function MarketingNav({
+  showGitHubOrganizations = false,
+}: {
+  showGitHubOrganizations?: boolean;
+}) {
   const { consoleOrigin } = usePublicNavigation();
   const { language } = useLanguage();
   const baseContent = homeMarketingContent[language] ?? homeMarketingContent.zh;
@@ -195,7 +234,13 @@ export default function MarketingNav() {
   }
 
   return (
-    <header className="xds xds-mnav" ref={navRef}>
+    <header
+      className={cn(
+        "xds xds-mnav",
+        showGitHubOrganizations && "xds-mnav-with-github",
+      )}
+      ref={navRef}
+    >
       <div className="xds-container-wide xds-mnav-inner">
         <div className="xds-mnav-wayfind">
           <MarketingBreadcrumbs homeOnly />
@@ -253,6 +298,7 @@ export default function MarketingNav() {
           {content.nav.links.map((link) => (
             <NavLink key={link.href + link.label} link={link} />
           ))}
+          {showGitHubOrganizations ? <GitHubOrganizationsMenu /> : null}
         </nav>
 
         <div
@@ -434,6 +480,11 @@ export default function MarketingNav() {
                   onNavigate={() => setMobileOpen(false)}
                 />
               ))}
+              {showGitHubOrganizations ? (
+                <GitHubOrganizationsMenu
+                  onNavigate={() => setMobileOpen(false)}
+                />
+              ) : null}
             </div>
 
             {isAuthenticated && !isLoading ? (

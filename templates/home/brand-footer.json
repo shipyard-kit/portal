@@ -1,0 +1,16 @@
+{
+  "resources": [
+    {
+      "label": { "zh": "下载中心", "en": "Downloads" },
+      "href": "/download"
+    },
+    {
+      "label": { "zh": "定价", "en": "Pricing" },
+      "href": "/prices"
+    },
+    {
+      "label": { "zh": "电子书", "en": "Ebooks" },
+      "href": "/ebooks"
+    }
+  ]
+}

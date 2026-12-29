@@ -9,8 +9,14 @@ import LanguageToggle from "@/components/LanguageToggle";
 import AiResourceLinks from "@/components/marketing/AiResourceLinks";
 import { publicDiscovery } from "@/data/content/public-discovery";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import { COMPANY_GITHUB_URL, COMPANY_LEGAL_NAME } from "@/lib/company";
+import {
+  COMPANY_GITHUB_ORGANIZATIONS,
+  COMPANY_GITHUB_URL,
+  COMPANY_LEGAL_NAME,
+  COMPANY_SUPPORT_EMAIL,
+} from "@/lib/company";
 import { useThemeStore } from "@components/theme";
+import brandFooter from "../../templates/home/brand-footer.json";
 
 type FooterColumn = {
   title: string;
@@ -20,6 +26,7 @@ type FooterColumn = {
 export type FooterProps = {
   brand?: string;
   catalogMode?: boolean;
+  brandHomepage?: boolean;
 };
 
 const COLUMNS: Record<"zh" | "en", FooterColumn[]> = {
@@ -107,10 +114,12 @@ const TAGLINE = {
   zh: "打造开放的 AI 工作空间（XWorkmate）、跨端 AI 连接（XConnect）、零信任互联（XConnect Zero）与自建平台方案（Open Platform）。",
   en: "Building XWorkmate (AI workspace), XConnect (AI connectivity), XConnect Zero (zero-trust overlay), and Open Platform.",
 };
+const [supportLocalPart, supportDomain] = COMPANY_SUPPORT_EMAIL.split("@");
 
 export default function Footer({
   brand = "XWork Technologies",
   catalogMode = false,
+  brandHomepage = false,
 }: FooterProps) {
   const isDark = useThemeStore((state) => state.isDark);
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
@@ -126,6 +135,7 @@ export default function Footer({
         ? "Switch to light theme"
         : "Switch to dark theme";
 
+  const [products, resources, account, company] = COLUMNS[lang];
   const columns: FooterColumn[] = catalogMode
     ? [
         {
@@ -146,10 +156,36 @@ export default function Footer({
               href: `/products/${item.slug}`,
             })),
         },
-        COLUMNS[lang][1],
-        COLUMNS[lang][3],
+        resources,
+        company,
       ]
-    : COLUMNS[lang];
+    : brandHomepage
+      ? [
+          products,
+          {
+            ...resources,
+            items: [
+              ...brandFooter.resources.map(({ href, label }) => ({
+                href,
+                label: label[lang],
+              })),
+              ...resources.items.filter(
+                ({ href }) =>
+                  !brandFooter.resources.some((link) => link.href === href),
+              ),
+            ],
+          },
+          account,
+          {
+            ...company,
+            items: company.items.map((item) =>
+              item.href === "/contact"
+                ? { ...item, label: COMPANY_SUPPORT_EMAIL }
+                : item,
+            ),
+          },
+        ]
+      : COLUMNS[lang];
 
   return (
     <footer className="border-t border-surface-border bg-background/95 text-text-muted">
@@ -184,9 +220,16 @@ export default function Footer({
                           ? consoleOrigin + item.href
                           : item.href
                       }
-                      className="text-text-muted transition-colors hover:text-heading"
+                      className="text-text-muted [overflow-wrap:anywhere] transition-colors hover:text-heading"
                     >
-                      {item.label}
+                      {item.label === COMPANY_SUPPORT_EMAIL ? (
+                        <>
+                          {supportLocalPart}@<wbr />
+                          {supportDomain}
+                        </>
+                      ) : (
+                        item.label
+                      )}
                     </BoundaryLink>
                   </li>
                 ))}
@@ -206,28 +249,46 @@ export default function Footer({
           <span>
             © {new Date().getFullYear()} {COMPANY_LEGAL_NAME} · xworktech.com
           </span>
-          <div className="flex items-center gap-3">
-            <LanguageToggle size="sm" />
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-pressed={isDark}
-              aria-label={toggleLabel}
-              title={toggleLabel}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-surface-border bg-surface text-text-muted transition-colors hover:text-heading"
-            >
-              {isDark ? (
-                <Sun className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Moon className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-            <a
-              href={COMPANY_GITHUB_URL}
-              className="transition-colors hover:text-heading"
-            >
-              GitHub
-            </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-3">
+              <LanguageToggle size="sm" />
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-pressed={isDark}
+                aria-label={toggleLabel}
+                title={toggleLabel}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-surface-border bg-surface text-text-muted transition-colors hover:text-heading"
+              >
+                {isDark ? (
+                  <Sun className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Moon className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+            {brandHomepage ? (
+              <div className="flex flex-wrap gap-x-3 gap-y-2">
+                {COMPANY_GITHUB_ORGANIZATIONS.map(({ href, label }) => (
+                  <a
+                    key={href}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition-colors hover:text-heading"
+                  >
+                    {label}
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <a
+                href={COMPANY_GITHUB_URL}
+                className="transition-colors hover:text-heading"
+              >
+                GitHub
+              </a>
+            )}
           </div>
         </div>
       </div>

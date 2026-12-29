@@ -712,47 +712,6 @@
       }
     },
     {
-      "id": "verify-strip-main",
-      "type": "verify.strip",
-      "version": "1.0.0",
-      "enabled": true,
-      "props": {
-        "ariaLabel": {
-          "zh": "公司与合规信息",
-          "en": "Company & compliance"
-        },
-        "links": [
-          { "label": "XWork Technologies LLC", "href": "/about" },
-          {
-            "label": "github.com/shipyard-kit",
-            "href": "https://github.com/shipyard-kit",
-            "external": true
-          },
-          {
-            "label": "github.com/shipyard-products",
-            "href": "https://github.com/shipyard-products",
-            "external": true
-          },
-          {
-            "label": { "zh": "定价", "en": "Pricing" },
-            "href": "/prices"
-          },
-          {
-            "label": { "zh": "下载中心", "en": "Downloads" },
-            "href": "/download"
-          },
-          {
-            "label": { "zh": "电子书", "en": "Ebooks" },
-            "href": "/ebooks"
-          },
-          {
-            "label": "support@xworktech.com",
-            "href": "/contact"
-          }
-        ]
-      }
-    },
-    {
       "id": "faq-main",
       "type": "faq.hairline",
       "version": "1.0.0",

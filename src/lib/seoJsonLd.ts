@@ -7,6 +7,7 @@ import {
   XWORKMATE_ORIGIN,
   type SiteHostProfile,
 } from "@/lib/seoHostPolicy";
+import { COMPANY_GITHUB_ORGANIZATIONS } from "@/lib/company";
 
 export const DEFAULT_SITE_DESCRIPTION =
   "XWork Technologies LLC 提供三个开源产品与一套平台解决方案：XWorkmate（基于 DeepSeek Harness 的 AI 工作空间）、XConnect（跨端 AI 连接与诊断）、XConnect Zero（可自建零信任内网互联）及 Open Platform（开源基础设施与多云治理）。";
@@ -20,9 +21,7 @@ function buildOrganizationJsonLd(origin: string, includeId = true) {
     logo: `${origin}/icons/xwork-logo-512.png`,
     description: DEFAULT_SITE_DESCRIPTION,
     sameAs: [
-      "https://github.com/shipyard-kit",
-      "https://github.com/shipyard-products",
-      "https://github.com/shipyard-platform",
+      ...COMPANY_GITHUB_ORGANIZATIONS.map(({ href }) => href),
       "https://x.com/manbuzhe2026",
       "https://www.linkedin.com/in/haitaopan/",
     ],
