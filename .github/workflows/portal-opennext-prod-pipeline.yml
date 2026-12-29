@@ -459,9 +459,14 @@ jobs:
       - name: Recheck remote tag and main ancestry before credentials
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          [[ "$(gh api "repos/shipyard-kit/portal/commits/$RELEASE_TAG" --jq .sha)" == "$EXPECTED_SHA" ]]
+          if [[ "$EVENT_NAME" != "push" ]]; then
+            [[ "$(gh api "repos/shipyard-kit/portal/commits/$RELEASE_TAG" --jq .sha)" == "$EXPECTED_SHA" ]]
+          else
+            [[ "$RELEASE_TAG" == "auto-main-${EXPECTED_SHA:0:12}" ]]
+          fi
           gh api "repos/shipyard-kit/portal/compare/$EXPECTED_SHA...main" --jq .status | \
             node -e 'let s="";process.stdin.on("data",x=>s+=x);process.stdin.on("end",()=>{if(!["ahead","identical"].includes(s.trim()))process.exit(1)})'
 
