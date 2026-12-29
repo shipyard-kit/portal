@@ -40,6 +40,7 @@ on:
           - all
           - auth
           - console
+          - public
       release_tag:
         description: Existing immutable Portal release tag merged into main (v* or *daily-build-*)
         required: true
@@ -121,6 +122,7 @@ jobs:
             all) echo 'boundaries=["auth","console"]' >> "$GITHUB_OUTPUT" ;;
             auth) echo 'boundaries=["auth"]' >> "$GITHUB_OUTPUT" ;;
             console) echo 'boundaries=["console"]' >> "$GITHUB_OUTPUT" ;;
+            public) echo 'boundaries=["public"]' >> "$GITHUB_OUTPUT" ;;
             *) echo "Unsupported boundary: $BOUNDARY_INPUT" >&2; exit 1 ;;
           esac
 
@@ -201,7 +203,9 @@ jobs:
           const routes = entries[0].route_suffixes || [];
           const required = boundary === 'console'
             ? ['/panel*', '/dashboard*', '/referrals*', '/_edge/console/*']
-            : ['/login*', '/register*', '/email-verification*', '/logout*', '/_edge/auth/*'];
+            : boundary === 'public'
+              ? ['/*', '/_edge/public/*']
+              : ['/login*', '/register*', '/email-verification*', '/logout*', '/_edge/auth/*'];
           if (!required.every(x => routes.includes(x))) {
             throw new Error(`Missing required route_suffixes in PROD topology for ${boundary}`);
           }
@@ -247,8 +251,8 @@ jobs:
             'api/auth/admin/email-suppressions/route.ts',
           ];
           const bundledInTarget = smtpRoutes.filter(r => bffBoundaryForRoute(r) === boundary);
-          if (boundary === 'console' && bundledInTarget.length > 0) {
-            throw new Error(`Console boundary unexpectedly bundles SMTP-capable routes: ${bundledInTarget.join(', ')}`);
+          if ((boundary === 'console' || boundary === 'public') && bundledInTarget.length > 0) {
+            throw new Error(`${boundary} boundary unexpectedly bundles SMTP-capable routes: ${bundledInTarget.join(', ')}`);
           }
           if (bundledInTarget.length > 0) {
             console.log(
