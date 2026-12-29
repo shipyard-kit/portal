@@ -58,11 +58,6 @@ export const homeMarketingContentData = {
               "label": "支持中心",
               "description": "帮助、常见问题与联系",
               "href": "/support"
-            },
-            {
-              "label": "社区讨论",
-              "description": "交流经验与最佳实践",
-              "href": "/support/discussions"
             }
           ]
         }
@@ -548,11 +543,6 @@ export const homeMarketingContentData = {
               "label": "Support Center",
               "description": "Help, FAQs & contact",
               "href": "/support"
-            },
-            {
-              "label": "Community",
-              "description": "Share tips & best practices",
-              "href": "/support/discussions"
             }
           ]
         }
