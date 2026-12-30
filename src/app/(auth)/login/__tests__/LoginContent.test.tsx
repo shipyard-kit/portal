@@ -9,6 +9,7 @@ const navigation = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => navigation,
+  usePathname: () => "/login",
   useSearchParams: () => navigation.params,
 }));
 vi.mock("@i18n/LanguageProvider", async () => {
@@ -68,6 +69,10 @@ describe("LoginContent & LoginForm UE", () => {
         <LoginForm />
       </LoginContent>,
     );
+
+    expect(
+      screen.getByRole("combobox", { name: "Language switcher" }),
+    ).toBeVisible();
 
     const identifier = document.getElementById(
       "login-identifier",

@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useId, useState, type MouseEvent, type ReactNode } from "react";
+import LanguageToggle from "@/components/LanguageToggle";
 import BoundaryLink from "@/components/common/BoundaryLink";
 import { AuthLinkMark } from "@/components/icons/brand";
 import { useLanguageStore } from "@i18n/LanguageProvider";
@@ -31,6 +32,7 @@ type AuthLayoutProps = {
   authDestination?: string | null;
   referralCode?: string | null;
   mode: "login" | "register";
+  showLanguageToggle?: boolean;
   badge?: string;
   title: string;
   description?: string;
@@ -120,6 +122,7 @@ function AuthSocialButton({
 
 export function AuthLayout({
   mode,
+  showLanguageToggle = false,
   title,
   description,
   alert,
@@ -176,7 +179,13 @@ export function AuthLayout({
             )}
           >
             {xconnectAppFlow ? (
-              <div className="h-1" aria-hidden="true" />
+              showLanguageToggle ? (
+                <div className="mb-2 flex justify-end">
+                  <LanguageToggle />
+                </div>
+              ) : (
+                <div className="h-1" aria-hidden="true" />
+              )
             ) : (
               <div className="mb-2 flex items-center justify-between text-xs">
                 <BoundaryLink
@@ -185,9 +194,12 @@ export function AuthLayout({
                 >
                   {resolvedBackHomeLabel}
                 </BoundaryLink>
-                <span className="font-medium tracking-tight text-[#525c6e] dark:text-[#bac4d3]">
-                  {resolvedBrandName}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="font-medium tracking-tight text-[#525c6e] dark:text-[#bac4d3]">
+                    {resolvedBrandName}
+                  </span>
+                  {showLanguageToggle ? <LanguageToggle /> : null}
+                </div>
               </div>
             )}
 
