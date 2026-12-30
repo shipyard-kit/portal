@@ -660,6 +660,7 @@ export default function LoginContent({
     return (
       <AuthLayout
         mode="register"
+        showLanguageToggle
         title={registration.form.title}
         description={registration.form.otpSubtitle}
         backHomeLabel={authCopy.backHome}
@@ -683,6 +684,7 @@ export default function LoginContent({
   return (
     <AuthLayout
       mode="login"
+      showLanguageToggle
       title={t.form.title}
       description={t.form.subtitle}
       alert={alert}
