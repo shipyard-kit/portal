@@ -1,16 +1,17 @@
 name: OpenNext PROD Workers Pipeline
 run-name: >-
-  OpenNext PROD / ${{ github.event_name == 'push' && 'public' || inputs.boundary }} /
+  OpenNext PROD / ${{ github.event_name == 'push' && 'public-content' || inputs.boundary }} /
   ${{ github.event_name == 'push' && format('auto-main-{0}', github.sha) || inputs.release_tag }}
   (dry_run=${{ github.event_name == 'push' && 'false' || inputs.dry_run }})
 
 # owner: shipyard-kit/portal; callers:
 #   - push to protected main (public-surface paths ONLY): auto-builds and deploys
-#     ONLY the `public` boundary Worker (`frontend-ssr-public-prod`, serving xworkmate.com)
-#     so it stays automatically in sync with `xworktech.com` Pages/VPS releases.
+#     ONLY the `public` and `content` boundary Workers (`frontend-ssr-public-prod`
+#     and `frontend-ssr-content-prod`, serving xworkmate.com)
+#     so they stay automatically in sync with `xworktech.com` Pages/VPS releases.
 #   - manual workflow_dispatch on protected main: supports `all` (auth+console),
-#     `auth`, `console`, or `public` with explicit immutable release tag + SHA.
-# Side effects (ONLY when dry_run=false): existing frontend-ssr-{auth,console,public}-prod
+#     `auth`, `console`, `public`, or `content` with explicit immutable release tag + SHA.
+# Side effects (ONLY when dry_run=false): existing frontend-ssr-{auth,console,public,content}-prod
 # Worker code + Worker-owned assets only. Zero custom domains, routes, DNS, Pages,
 # router, or database mutations; auth/console NEVER auto-deploy on push.
 #
@@ -76,6 +77,7 @@ on:
           - auth
           - console
           - public
+          - content
       release_tag:
         description: Existing immutable Portal release tag merged into main (v* or *daily-build-*)
         required: true
@@ -94,7 +96,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: portal-opennext-prod-${{ github.event_name == 'push' && 'public' || inputs.boundary }}
+  group: portal-opennext-prod-${{ github.event_name == 'push' && 'public-content' || inputs.boundary }}
   cancel-in-progress: false
 
 jobs:
@@ -169,7 +171,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$EVENT_NAME" == "push" ]]; then
-            echo 'boundaries=["public"]' >> "$GITHUB_OUTPUT"
+            echo 'boundaries=["public","content"]' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           case "$BOUNDARY_INPUT" in
@@ -177,6 +179,7 @@ jobs:
             auth) echo 'boundaries=["auth"]' >> "$GITHUB_OUTPUT" ;;
             console) echo 'boundaries=["console"]' >> "$GITHUB_OUTPUT" ;;
             public) echo 'boundaries=["public"]' >> "$GITHUB_OUTPUT" ;;
+            content) echo 'boundaries=["content"]' >> "$GITHUB_OUTPUT" ;;
             *) echo "Unsupported boundary: $BOUNDARY_INPUT" >&2; exit 1 ;;
           esac
 
@@ -259,7 +262,9 @@ jobs:
             ? ['/panel*', '/dashboard*', '/referrals*', '/_edge/console/*']
             : boundary === 'public'
               ? ['/*', '/_edge/public/*']
-              : ['/login*', '/register*', '/email-verification*', '/logout*', '/_edge/auth/*'];
+              : boundary === 'content'
+                ? ['/blogs*', '/docs*', '/download*', '/_edge/content/*']
+                : ['/login*', '/register*', '/email-verification*', '/logout*', '/_edge/auth/*'];
           if (!required.every(x => routes.includes(x))) {
             throw new Error(`Missing required route_suffixes in PROD topology for ${boundary}`);
           }
@@ -305,7 +310,7 @@ jobs:
             'api/auth/admin/email-suppressions/route.ts',
           ];
           const bundledInTarget = smtpRoutes.filter(r => bffBoundaryForRoute(r) === boundary);
-          if ((boundary === 'console' || boundary === 'public') && bundledInTarget.length > 0) {
+          if ((boundary === 'console' || boundary === 'public' || boundary === 'content') && bundledInTarget.length > 0) {
             throw new Error(`${boundary} boundary unexpectedly bundles SMTP-capable routes: ${bundledInTarget.join(', ')}`);
           }
           if (bundledInTarget.length > 0) {
