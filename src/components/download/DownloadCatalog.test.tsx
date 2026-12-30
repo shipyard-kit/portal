@@ -335,5 +335,65 @@ describe("XConnect APP downloads", () => {
     );
     // XConnect App Store view stays free of Agent Plugins clutter
     expect(screen.queryByRole("tab", { name: /自有插件/ })).toBeNull();
+    expect(screen.queryByText(/Cloud-Web/i)).toBeNull();
+  });
+
+  it("keeps XConnectDownloads isolated from cloud-web platform entries", () => {
+    const [product] = buildSampleCatalog();
+    const matrix = product.releaseMatrix!;
+    const stable = matrix.channels.stable!;
+    const withCloudWeb = {
+      ...product,
+      platforms: [
+        ...product.platforms,
+        {
+          id: "cloud-web" as const,
+          label: "Cloud-Web",
+          labelZh: "Cloud-Web",
+          detail: "Linux amd64 · tar.gz",
+          detailZh: "Linux amd64 · tar.gz",
+          supported: true,
+        },
+      ],
+      releaseMatrix: {
+        ...matrix,
+        channels: {
+          ...matrix.channels,
+          stable: {
+            ...stable,
+            platforms: [
+              ...stable.platforms,
+              {
+                id: "cloud-web" as const,
+                label: "Cloud-Web",
+                labelZh: "Cloud-Web",
+                arch: "amd64",
+                supportStatus: "supported" as const,
+                packages: [
+                  {
+                    name: "xworkmate-cloud-web-1.2.8-linux-amd64.tar.gz",
+                    format: "tar.gz",
+                    arch: "amd64",
+                    path: "/releases/xworkmate/v1.2.8/xworkmate-cloud-web-1.2.8-linux-amd64.tar.gz",
+                    primary: true,
+                    audience: "end_user" as const,
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    };
+    render(
+      <XConnectDownloads
+        product={withCloudWeb}
+        mirrors={DEFAULT_DOWNLOAD_CHANNELS_CONFIG.mirrors}
+        region="global"
+        track="stable"
+      />,
+    );
+    expect(screen.queryByText(/Cloud-Web/i)).toBeNull();
+    expect(screen.queryByRole("link", { name: /TAR\.GZ/i })).toBeNull();
   });
 });

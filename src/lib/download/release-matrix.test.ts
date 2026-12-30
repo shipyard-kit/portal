@@ -136,6 +136,49 @@ describe("release-matrix loader", () => {
     expect(result?.matrix.channels.stable).toBeNull();
   });
 
+  it("parses cloud-web platform for xworkmate release matrices", () => {
+    const doc = parseReleaseMatrixDocument({
+      schemaVersion: 1,
+      product: "xworkmate",
+      defaultChannel: "stable",
+      channels: {
+        stable: {
+          tag: "v1.2.8",
+          version: "1.2.8",
+          channel: "stable",
+          platforms: [
+            {
+              id: "cloud-web",
+              label: "Cloud-Web",
+              labelZh: "Cloud-Web",
+              arch: "amd64",
+              supportStatus: "supported",
+              packages: [
+                {
+                  name: "xworkmate-cloud-web-1.2.8-linux-amd64.tar.gz",
+                  format: "tar.gz",
+                  arch: "amd64",
+                  path: "/releases/xworkmate/v1.2.8/xworkmate-cloud-web-1.2.8-linux-amd64.tar.gz",
+                  primary: true,
+                  audience: "end_user",
+                },
+              ],
+            },
+          ],
+        },
+        latest: null,
+      },
+      history: [],
+    });
+
+    expect(doc?.product).toBe("xworkmate");
+    expect(doc?.channels.stable?.platforms).toHaveLength(1);
+    expect(doc?.channels.stable?.platforms[0]?.id).toBe("cloud-web");
+    expect(doc?.channels.stable?.platforms[0]?.packages[0]?.name).toBe(
+      "xworkmate-cloud-web-1.2.8-linux-amd64.tar.gz",
+    );
+  });
+
   it("returns undefined when all mirrors fail", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()

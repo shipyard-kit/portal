@@ -3,7 +3,8 @@ export type DownloadPlatformId =
   | "windows"
   | "linux"
   | "ios"
-  | "android";
+  | "android"
+  | "cloud-web";
 
 export type MirrorRegion = "cn" | "global";
 
@@ -304,6 +305,7 @@ function normalizeProductChannel(
       "linux",
       "ios",
       "android",
+      "cloud-web",
     ];
     for (const platform of platforms) {
       const list = raw.stores[platform];
