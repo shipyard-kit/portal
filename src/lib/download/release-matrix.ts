@@ -27,6 +27,7 @@ const VALID_PLATFORMS = new Set<DownloadPlatformId>([
   "linux",
   "ios",
   "android",
+  "cloud-web",
 ]);
 
 const VALID_AUDIENCES = new Set<ReleasePackageAudience>([

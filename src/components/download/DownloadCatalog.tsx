@@ -57,6 +57,7 @@ const platformIcons = {
   linux: TerminalSquare,
   ios: Smartphone,
   android: Smartphone,
+  "cloud-web": Server,
 } satisfies Record<DownloadPlatformId, LucideIcon>;
 
 function formatBytes(size: number | undefined, isChinese: boolean) {

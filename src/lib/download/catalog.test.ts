@@ -202,4 +202,34 @@ describe("buildDownloadCatalog", () => {
       "testflight",
     ]);
   });
+
+  it("maps cloud-web tar.gz exclusively to xworkmate-app and not linux or xconnect", () => {
+    const catalog = buildDownloadCatalog([
+      {
+        path: "github-release/xworkmate/v1.2.8/",
+        entries: [
+          {
+            name: "xworkmate-cloud-web-1.2.8-linux-amd64.tar.gz",
+            href: "https://github.com/shipyard-products/xworkmate-app/releases/download/v1.2.8/xworkmate-cloud-web-1.2.8-linux-amd64.tar.gz",
+            type: "file",
+            lastModified: "2026-12-30T00:00:00.000Z",
+          },
+        ],
+      },
+    ]);
+
+    const xworkmate = catalog.find((product) => product.id === "xworkmate-app");
+    const xconnect = catalog.find((product) => product.id === "xconnect-app");
+
+    expect(
+      xworkmate?.platforms.find((platform) => platform.id === "cloud-web")
+        ?.asset?.name,
+    ).toBe("xworkmate-cloud-web-1.2.8-linux-amd64.tar.gz");
+    expect(
+      xworkmate?.platforms.find((platform) => platform.id === "linux")?.asset,
+    ).toBeUndefined();
+    expect(
+      xconnect?.platforms.find((platform) => platform.id === "cloud-web"),
+    ).toBeUndefined();
+  });
 });
