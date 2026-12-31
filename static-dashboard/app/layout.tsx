@@ -11,6 +11,9 @@ import {
   COMPANY_SUPPORT_EMAIL,
 } from "../../src/lib/company"
 
+import { XCONNECT_ORIGIN } from "../../src/lib/seoHostPolicy"
+import { buildJsonLdGraph } from "../../src/lib/seoJsonLd"
+
 import { StaticProviders } from "./StaticProviders"
 
 function resolveStaticSiteUrl(rawUrl: string | undefined): string {
@@ -165,7 +168,9 @@ export default function StaticDashboardLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+            __html: JSON.stringify(process.env.XCONNECT_PAGES_EXPORT === "1"
+              ? { "@context": "https://schema.org", "@graph": buildJsonLdGraph("xconnect", XCONNECT_ORIGIN) }
+              : jsonLd).replace(/</g, "\\u003c"),
           }}
         />
       </head>
