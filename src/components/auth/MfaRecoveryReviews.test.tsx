@@ -18,7 +18,7 @@ const swr = vi.hoisted(() =>
   vi.fn((_key: unknown, _fetcher?: unknown) => ({
     data: queue,
     mutate: vi.fn(),
-    error: null,
+    error: null as Error | null,
   })),
 );
 vi.mock("swr", () => ({ default: swr }));
@@ -42,6 +42,16 @@ describe("Root recovery queue", () => {
     expect(
       screen.queryByText("MFA recovery review (Root)"),
     ).not.toBeInTheDocument();
+  });
+  it("reports a 503 as an unavailable queue", () => {
+    root = true;
+    swr.mockReturnValueOnce({
+      data: queue,
+      mutate: vi.fn(),
+      error: new Error("recovery_queue_unavailable"),
+    });
+    render(<MfaRecoveryReviews />);
+    expect(screen.getByRole("alert")).toHaveTextContent("The review queue is temporarily unavailable");
   });
   it("shows the Root queue with the identity review requirement", () => {
     root = true;
