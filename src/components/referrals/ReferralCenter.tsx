@@ -49,7 +49,11 @@ export default function ReferralCenter({
         );
         return;
       }
-      const payload: unknown = await response.json();
+      const raw = await response.json();
+      const payload: unknown =
+        raw?.stats?.cashByCurrency === null
+          ? { ...raw, stats: { ...raw.stats, cashByCurrency: [] } }
+          : raw;
       if (!isReferralOverview(payload))
         throw new Error("invalid_referral_response");
       setOverview(payload);
