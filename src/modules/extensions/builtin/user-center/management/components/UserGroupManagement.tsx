@@ -1228,15 +1228,15 @@ function UserGroupManagement({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h3 className="text-lg font-semibold text-[var(--color-heading)]">
-                  {segment.label}
+                  {segmentId === "all" ? "全部用户" : segment.label}
                 </h3>
                 <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-                  {segment.description} · {members.length} 名成员
+                  {segmentId === "all" ? "所有用户" : segment.description} · {members.length} 名成员
                 </p>
               </div>
               <button
                 type="button"
-                disabled={!canEditRoles || !selectedUser}
+                disabled={!canEditRoles || !selectedUser || segmentId === "all"}
                 onClick={() => changeGroup(segment)}
                 className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[var(--color-primary)] px-3 py-2 text-sm font-medium text-white hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[var(--color-action)] dark:hover:bg-[var(--color-action-hover)]"
               >
