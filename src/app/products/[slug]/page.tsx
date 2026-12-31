@@ -10,6 +10,7 @@ import {
   type WebsiteProductPayload,
 } from "@/lib/docsServiceClient";
 import ProductPageTemplate from "@/components/products/ProductPageTemplate";
+import AiWorkspaceProductView from "@/components/products/AiWorkspaceProductView";
 import XWorkmateProductView from "@/components/products/XWorkmateProductView";
 import {
   BRAND_ORIGIN,
@@ -26,7 +27,7 @@ import xconnectData from "@/data/content/xconnect.json";
 import xconnectZeroData from "@/data/content/xconnect-zero.json";
 import landing from "@/data/content/xworkmate-landing.json";
 import openPlatformData from "@/data/content/open-platform.json";
-import aiWorkspaceData from "@/data/content/ai-workspace.json";
+import { dshPluginsLanding } from "@/lib/dshPluginsLanding";
 import globalMeshData from "@/data/content/global-mesh.json";
 
 const STATIC_FALLBACKS: Record<string, any> = {
@@ -34,7 +35,12 @@ const STATIC_FALLBACKS: Record<string, any> = {
   "xconnect-zero": xconnectZeroData,
   xworkmate: { hero: { title: landing.zh.hero.title, subtitle: landing.zh.intro } },
   "open-platform": openPlatformData,
-  "ai-workspace": aiWorkspaceData,
+  "ai-workspace": {
+    hero: {
+      title: dshPluginsLanding.zh.seo.title,
+      subtitle: dshPluginsLanding.zh.seo.description,
+    },
+  },
   "cloud-hub": globalMeshData,
 };
 
@@ -130,6 +136,10 @@ export default async function ProductDynamicPage({
 
   if (slug === "xworkmate") {
     return <XWorkmateProductView />;
+  }
+
+  if (slug === "ai-workspace") {
+    return <AiWorkspaceProductView />;
   }
 
   const product = await resolveProductBySlug(slug);

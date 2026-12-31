@@ -31,35 +31,35 @@
       "copyright": "© 2026 XWork Technologies LLC. All rights reserved."
     },
     "hero": {
-      "badge": "INTELLIGENT RUNTIME · AGENTIC OS",
-      "title": "AI Workspace",
+      "badge": "DSH 0.4.0-RC.1 · AWESOME-DSH-PLUGIN",
+      "title": "AI Workspace — DSH 插件生态",
       "headline": [
-        "智能工作空间运行时，",
-        "打通从想法到交付。"
+        "DSH 插件扩展生态，",
+        "专为 GPT · Codex · AGY 构建。"
       ],
-      "subtitle": "立即进入你的智能工作空间，开始对话、任务与交付",
-      "description": "AI Workspace 是面向下一代自主智能体研发的执行运行域与控制中枢。提供多智能体任务拆解调度、QMD 共享记忆检索、统一模型网关及长程任务持久化，支持本地单机或云端容器无缝部署。",
+      "subtitle": "17 个已上架 awesome-dsh-plugin 的开源 DSH 插件，仅面向 GPT、Codex 与 AGY（Antigravity）验证，一行命令即可安装。",
+      "description": "AI Workspace 是面向 DeepSeek Harness (DSH 0.4.0-rc.1) 的开源插件目录，涵盖模型接入、子代理、可观测连接器、多端同步、SRE 闭环与五平台发布编排。",
       "cta": {
-        "label": "立即进入工作空间",
-        "href": "/panel"
+        "label": "浏览 17 个插件",
+        "href": "/products/ai-workspace#catalog"
       },
       "secondaryCta": {
         "label": "体验 XWorkmate 客户端",
         "href": "/products/xworkmate"
       },
       "downloadUrl": "/products/xworkmate",
-      "supportedPlatforms": "Mac · Linux 单机独立运行 · Home-Lab · GKE / Cloud Run 云端容器托管",
-      "image": "/marketing/ai-workspace/hero-workspace.png",
-      "imageAlt": "AI Workspace 智能工作空间全景展示",
-      "imageCaption": "AI Workspace 控制中枢 · 任务编排、模型调度与长期记忆检索"
+      "supportedPlatforms": "DSH 0.4.0-rc.1 · GPT · Codex · AGY (Antigravity)",
+      "image": "/marketing/ai-workspace/dsh-plugins-cover.jpg",
+      "imageAlt": "AI Workspace DSH 插件生态封面：17 个已上架 awesome-dsh-plugin 的扩展包",
+      "imageCaption": "2026.12.31 首批 17 个插件已收录至 awesome-dsh-plugin"
     },
     "services": {
-      "title": "无缝兼容主流云端大模型与开源本地运行时",
+      "title": "仅验证 GPT、Codex 与 AGY（Antigravity）运行环境",
       "names": [
-        "Gemini",
-        "Claude",
-        "ChatGPT",
-        "Grok",
+        "GPT",
+        "Codex",
+        "AGY",
+        "DSH",
         "GitHub"
       ]
     },
@@ -108,7 +108,7 @@
     "guide": {
       "eyebrow": "AUTOMATED WORKFLOW",
       "title": "自动化生产流水线，连接代码库与云原生算力。",
-      "description": "通过标准 stdio worker 协议无缝衔接各类 CLI 工具（Codex CLI、Claude Code CLI 等），长程研发成果结构化落盘并支持实时比对与热重载。",
+      "description": "通过标准 stdio worker 协议无缝衔接 Codex CLI 与 Antigravity CLI，长程研发成果结构化落盘并支持实时比对与热重载。",
       "cta": {
         "label": "查看架构指南",
         "href": "https://github.com/shipyard-products"
@@ -136,9 +136,9 @@
       "availability": "提供本地单机开源版与团队云端托管版，满足不同规模研发团队需求。"
     },
     "sharing": {
-      "title": "AI Workspace — 立即进入你的智能工作空间，开始对话、任务与交付",
-      "description": "面向下一代自主智能体研发的执行运行域与控制中枢。提供多智能体任务拆解调度、QMD 共享记忆检索与统一模型网关。",
-      "image": "/marketing/ai-workspace/hero-workspace.png"
+      "title": "AI Workspace — DSH 插件生态（17 个已上架扩展 · GPT / Codex / AGY）",
+      "description": "面向 DeepSeek Harness (DSH 0.4.0-rc.1) 的 17 个开源扩展插件清单，已上架 awesome-dsh-plugin，专注支持 GPT、Codex 与 AGY（Antigravity）。",
+      "image": "/marketing/ai-workspace/dsh-plugins-cover.jpg"
     },
     "team": {
       "title": "团队与私有化部署",
@@ -209,35 +209,35 @@
       "copyright": "© 2026 XWork Technologies LLC. All rights reserved."
     },
     "hero": {
-      "badge": "INTELLIGENT RUNTIME · AGENTIC OS",
-      "title": "AI Workspace",
+      "badge": "DSH 0.4.0-RC.1 · AWESOME-DSH-PLUGIN",
+      "title": "AI Workspace — DSH Plugin Ecosystem",
       "headline": [
-        "Intelligent Workspace Runtime,",
-        "From Idea to Delivery."
+        "DSH Plugin Ecosystem,",
+        "Built for GPT · Codex · AGY."
       ],
-      "subtitle": "Enter your intelligent workspace instantly — start conversations, execute tasks, and deliver results",
-      "description": "AI Workspace is the execution runtime and control plane for autonomous agents. Delivering multi-agent role scheduling, QMD shared vector memory, unified model gateways, and durable task persistence across local machines and cloud clusters.",
+      "subtitle": "17 open-source DSH plugins listed on awesome-dsh-plugin, verified exclusively for GPT, Codex, and AGY (Antigravity) with one-command installs.",
+      "description": "AI Workspace catalogs 17 DeepSeek Harness (DSH 0.4.0-rc.1) plugins covering model providers, subagents, observability connectors, multi-device sync, SRE loops, and five-platform release orchestration.",
       "cta": {
-        "label": "Enter Workspace Now",
-        "href": "/panel"
+        "label": "Browse 17 Plugins",
+        "href": "/products/ai-workspace#catalog"
       },
       "secondaryCta": {
         "label": "Explore XWorkmate Client",
         "href": "/products/xworkmate"
       },
       "downloadUrl": "/products/xworkmate",
-      "supportedPlatforms": "Mac · Linux Standalone · Home-Lab · GKE / Cloud Run Managed Containers",
-      "image": "/marketing/ai-workspace/hero-workspace.png",
-      "imageAlt": "AI Workspace Overview: Unified Agentic Workflow & Telemetry",
-      "imageCaption": "AI Workspace Control Hub · Multi-agent orchestration, model gateway, and long-term memory"
+      "supportedPlatforms": "DSH 0.4.0-rc.1 · GPT · Codex · AGY (Antigravity)",
+      "image": "/marketing/ai-workspace/dsh-plugins-cover.jpg",
+      "imageAlt": "AI Workspace DSH plugin ecosystem cover showcasing 17 extensions",
+      "imageCaption": "17 plugins published to awesome-dsh-plugin on 2026.12.31"
     },
     "services": {
-      "title": "Native Interoperability with Cloud Foundation Models and Local Inference Runtimes",
+      "title": "Verified exclusively for GPT, Codex, and AGY (Antigravity)",
       "names": [
-        "Gemini",
-        "Claude",
-        "ChatGPT",
-        "Grok",
+        "GPT",
+        "Codex",
+        "AGY",
+        "DSH",
         "GitHub"
       ]
     },
@@ -286,7 +286,7 @@
     "guide": {
       "eyebrow": "AUTOMATED WORKFLOW",
       "title": "Automated Pipelines Connecting Code Repos to Cloud-Native Compute.",
-      "description": "Interfaces with standard CLI engines (Codex CLI, Claude Code CLI, etc.) via stdio worker contracts. Verified deliverables land directly on disk with live diffing and hot reload.",
+      "description": "Interfaces with Codex CLI and Antigravity CLI via stdio worker contracts. Verified deliverables land directly on disk with live diffing and hot reload.",
       "cta": {
         "label": "Read Architecture Guide",
         "href": "https://github.com/shipyard-products"
@@ -314,9 +314,9 @@
       "availability": "Available as a standalone open-source local package or cloud-managed team edition."
     },
     "sharing": {
-      "title": "AI Workspace — Enter Your Intelligent Workspace Instantly",
-      "description": "Execution runtime and control plane for autonomous agents. Featuring multi-agent scheduling, QMD shared memory, and unified model gateways.",
-      "image": "/marketing/ai-workspace/hero-workspace.png"
+      "title": "AI Workspace — DSH Plugin Ecosystem (17 Listed Extensions · GPT / Codex / AGY)",
+      "description": "Catalog of 17 open-source DeepSeek Harness (DSH 0.4.0-rc.1) plugins listed on awesome-dsh-plugin, verified exclusively for GPT, Codex, and AGY (Antigravity).",
+      "image": "/marketing/ai-workspace/dsh-plugins-cover.jpg"
     },
     "team": {
       "title": "Enterprise & Dedicated Deployments",

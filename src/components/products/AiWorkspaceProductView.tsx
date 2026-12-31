@@ -1,319 +1,513 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
-  BookOpen,
-  Bot,
+  Blocks,
   Check,
-  Cpu,
-  Layers,
-  Network,
-  Workflow,
-  Sparkles,
+  Copy,
+  ExternalLink,
+  Menu,
+  Search,
+  Terminal,
 } from "lucide-react";
 import BoundaryLink from "@/components/common/BoundaryLink";
 import LanguageToggle from "@/components/LanguageToggle";
 import { Github } from "@/components/icons/brand";
 import { useLanguage } from "@/i18n/LanguageProvider";
-import defaultContent from "@/data/content/ai-workspace.json";
-import type { AiWorkspaceContent } from "@/lib/aiWorkspaceContent";
-import styles from "./XConnectProductView.module.css";
+import {
+  CATEGORY_ORDER,
+  DSH_PLUGINS,
+  DSH_PLUGIN_COVER_IMAGE,
+  INSTALL_PRESETS,
+  dshPluginsLanding,
+  formatInstallCommand,
+  formatPresetScript,
+  getCategoryCount,
+  type InstallPreset,
+  type PluginCategoryId,
+} from "@/lib/dshPluginsLanding";
+import styles from "./AiWorkspaceProductView.module.css";
 
-const serviceImages = [
-  "gemini-color.svg",
-  "claude-color.svg",
-  "openai.svg",
-  "grok.svg",
-];
+const BRAND_MARK = "/marketing/ai-workspace/brand-mark.png";
+const GITHUB_ORG_URL = "https://github.com/shipyard-products";
 
-const stepIcons = [Layers, Cpu, Workflow];
-const architectureIcons = [Bot, Cpu, Network, Workflow];
-
-export default function AiWorkspaceProductView({
-  content = defaultContent as unknown as AiWorkspaceContent,
-}: {
-  content?: AiWorkspaceContent;
-}) {
+export default function AiWorkspaceProductView() {
   const { language } = useLanguage();
-  const c = content[language] || content.zh;
+  const locale = language === "en" ? "en" : "zh";
+  const copy = dshPluginsLanding[locale];
+
+  const [activeCategory, setActiveCategory] = useState<PluginCategoryId>("all");
+  const [query, setQuery] = useState("");
+  const [activePreset, setActivePreset] =
+    useState<InstallPreset["id"]>("cloud-web");
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopy = async (key: string, text: string) => {
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      }
+    } catch {
+      // Clipboard may be blocked in restricted browser contexts; still avoid uncaught rejection.
+      return;
+    }
+
+    setCopiedKey(key);
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = setTimeout(() => {
+      setCopiedKey((current) => (current === key ? null : current));
+    }, 2000);
+  };
+
+  const filteredPlugins = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    return DSH_PLUGINS.filter((plugin) => {
+      if (activeCategory !== "all" && plugin.category !== activeCategory) {
+        return false;
+      }
+      if (!normalized) {
+        return true;
+      }
+      const haystack = [
+        plugin.id,
+        plugin.name,
+        plugin.shortName,
+        plugin.version,
+        plugin.description.zh,
+        plugin.description.en,
+        plugin.runtimes.join(" "),
+        copy.catalog.categories[plugin.category],
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(normalized);
+    });
+  }, [activeCategory, query, copy.catalog.categories]);
+
+  const currentPreset =
+    INSTALL_PRESETS.find((preset) => preset.id === activePreset) ??
+    INSTALL_PRESETS[0];
+  const presetScript = useMemo(
+    () => formatPresetScript(currentPreset.id),
+    [currentPreset.id],
+  );
+
+  const navLinks = copy.navigation.links.map((link) => (
+    <BoundaryLink
+      key={link.href}
+      href={link.href}
+      target={link.external ? "_blank" : undefined}
+      rel={link.external ? "noopener noreferrer" : undefined}
+    >
+      {link.label}
+    </BoundaryLink>
+  ));
 
   return (
-    <div className={`xds ${styles.page}`}>
-      {/* 顶部导航 */}
+    <div className={styles.page} lang={locale}>
       <header className={styles.header}>
         <BoundaryLink href="/products/ai-workspace" className={styles.brand}>
-          <Image
-            src="/marketing/ai-workspace/brand-mark.png"
-            alt=""
-            width={40}
-            height={40}
-          />
-          {c.hero.title}
+          <Image src={BRAND_MARK} alt="" width={36} height={36} />
+          {copy.navigation.brand}
         </BoundaryLink>
-        <nav aria-label={c.navigation.label} className={styles.nav}>
-          {c.navigation.links.map((link) => (
-            <BoundaryLink key={link.href} href={link.href}>
-              {link.label}
-            </BoundaryLink>
-          ))}
+        <nav className={styles.nav} aria-label={copy.navigation.label}>
+          {navLinks}
         </nav>
-        <div className={styles.headerActions}>
-          <LanguageToggle size="md" />
-          <BoundaryLink href={c.navigation.cta.href} className={styles.primary}>
-            {c.navigation.cta.label}
-          </BoundaryLink>
-        </div>
+        <LanguageToggle size="md" />
+        <BoundaryLink
+          className={styles.headerCta}
+          href={copy.navigation.cta.href}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Github size={16} aria-hidden />
+          {copy.navigation.cta.label}
+        </BoundaryLink>
+        <details
+          className={styles.menu}
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest("a")) {
+              event.currentTarget.open = false;
+            }
+          }}
+        >
+          <summary aria-label={copy.navigation.label}>
+            <Menu aria-hidden size={22} />
+          </summary>
+          <nav aria-label={copy.navigation.label}>{navLinks}</nav>
+        </details>
       </header>
 
-      {/* 主体内容 */}
-      <main className={styles.main}>
-        {/* 1. Hero 区域 */}
-        <section className={styles.hero} aria-labelledby="workspace-title">
-          <p className={styles.eyebrow}>{c.hero.badge}</p>
-          <h1 id="workspace-title">
-            {c.hero.headline[0]} <span>{c.hero.headline[1]}</span>
-          </h1>
-          <p className={styles.subtitle}>{c.hero.subtitle}</p>
-          <div className={styles.actions}>
-            <BoundaryLink className={styles.primary} href={c.hero.cta.href}>
-              {c.hero.cta.label}
-              <ArrowRight size={18} aria-hidden />
-            </BoundaryLink>
-            <BoundaryLink
-              className={styles.secondary}
-              href={c.hero.secondaryCta.href}
-            >
-              <Sparkles size={18} aria-hidden />
-              {c.hero.secondaryCta.label}
-            </BoundaryLink>
+      <main>
+        <section className={styles.hero} aria-labelledby="dsh-plugins-title">
+          <div className={styles.heroCopy}>
+            <p className={styles.kicker}>{copy.hero.eyebrow}</p>
+            <h1 id="dsh-plugins-title">
+              {copy.hero.headline[0]} <span>{copy.hero.headline[1]}</span>
+            </h1>
+            <p className={styles.intro}>{copy.hero.subtitle}</p>
+            <div className={styles.actions}>
+              <a className={styles.primary} href="#catalog">
+                <Blocks size={18} aria-hidden />
+                {copy.hero.primaryCta}
+              </a>
+              <a className={styles.secondary} href="#presets">
+                <Terminal size={18} aria-hidden />
+                {copy.hero.secondaryCta}
+              </a>
+            </div>
+            <ul className={styles.runtimePills} aria-label={copy.runtimes.title}>
+              {copy.runtimes.cards.map((runtime) => (
+                <li key={runtime.id}>
+                  <Image
+                    src={runtime.logo}
+                    alt={runtime.logoAlt}
+                    width={18}
+                    height={18}
+                  />
+                  <span>{runtime.name}</span>
+                </li>
+              ))}
+            </ul>
+            <p className={styles.scopeNote}>{copy.hero.scopeNote}</p>
           </div>
-          <p className={styles.platforms}>{c.hero.supportedPlatforms}</p>
 
-          {/* 大图展示：AI Workspace 任务看板大盘 */}
-          <figure className={styles.showcase} style={{ maxWidth: 960, margin: "0 auto", paddingTop: 20 }}>
-            <div
-              style={{
-                borderRadius: 16,
-                overflow: "hidden",
-                border: "1px solid var(--product-media-border, rgba(18, 33, 59, 0.1))",
-                boxShadow: "0 24px 48px -12px rgba(18, 33, 59, 0.12), 0 4px 12px rgba(0, 0, 0, 0.04)",
-                background: "var(--product-media-background, #ffffff)",
-              }}
-            >
+          <figure className={styles.coverFrame}>
+            <div className={styles.coverCard}>
               <Image
-                src={c.hero.image}
-                alt={c.hero.imageAlt}
-                width={1024}
-                height={606}
+                src={DSH_PLUGIN_COVER_IMAGE}
+                alt={copy.hero.coverAlt}
+                width={1280}
+                height={720}
                 priority
-                style={{ width: "100%", height: "auto", display: "block" }}
-                sizes="(max-width: 960px) 100vw, 960px"
+                sizes="(max-width: 820px) 100vw, 48vw"
               />
             </div>
-            <figcaption>{c.hero.imageCaption}</figcaption>
+            <figcaption>{copy.hero.coverCaption}</figcaption>
           </figure>
+        </section>
 
-          {/* 兼容的模型与生态 Logos */}
-          <div className={styles.services}>
-            {c.services.names.map((name, index) => (
-              <span key={name}>
-                {index < 4 ? (
-                  <Image
-                    src={`/marketing/ai-logos/${serviceImages[index]}`}
-                    alt=""
-                    width={30}
-                    height={30}
-                  />
-                ) : (
-                  <Github size={30} aria-hidden />
-                )}
-                {name}
-              </span>
+        <section
+          id="runtimes"
+          className={styles.runtimeSection}
+          aria-labelledby="runtimes-title"
+        >
+          <div className={styles.sectionHeader}>
+            <p className={styles.kicker}>{copy.runtimes.eyebrow}</p>
+            <h2 id="runtimes-title">{copy.runtimes.title}</h2>
+            <p className={styles.lead}>{copy.runtimes.lead}</p>
+          </div>
+
+          <div className={styles.metaBar}>
+            {copy.runtimes.meta.map((item) => (
+              <div key={item.label} className={styles.metaItem}>
+                <span>{item.label}</span>
+                <strong>{item.value}</strong>
+              </div>
             ))}
           </div>
-          <p className={styles.serviceNote}>{c.services.title}</p>
-        </section>
 
-        {/* 2. 3步上手向导 (Wizard) */}
-        <section className={styles.steps} aria-labelledby="steps-title">
-          <div className={styles.stepsHeading}>
-            <h2 id="steps-title">{c.wizard.title}</h2>
-            <p>{c.wizard.description}</p>
+          <div className={styles.runtimeGrid}>
+            {copy.runtimes.cards.map((runtime) => (
+              <article key={runtime.id} className={styles.runtimeCard}>
+                <div className={styles.runtimeCardTop}>
+                  <span className={styles.runtimeLogo}>
+                    <Image
+                      src={runtime.logo}
+                      alt={runtime.logoAlt}
+                      width={28}
+                      height={28}
+                    />
+                  </span>
+                  <div>
+                    <span className={styles.runtimeBadge}>{runtime.badge}</span>
+                    <h3>{runtime.name}</h3>
+                  </div>
+                </div>
+                <p className={styles.runtimeRole}>{runtime.role}</p>
+                <p className={styles.runtimeDetail}>{runtime.detail}</p>
+              </article>
+            ))}
           </div>
-          <ol>
-            {c.wizard.steps.map((step, index) => {
-              const Icon = stepIcons[index] || Cpu;
-              return (
-                <li key={step.step}>
-                  <BoundaryLink href={step.link} className={styles.stepLink}>
-                    <span className={styles.stepNumber}>
-                      {String(step.step).padStart(2, "0")}
-                    </span>
-                    <div>
-                      <Icon size={30} aria-hidden />
-                      <h3>{step.title}</h3>
-                      <p>{step.description}</p>
-                    </div>
-                  </BoundaryLink>
-                </li>
-              );
-            })}
-          </ol>
         </section>
 
-        {/* 3. 分层架构与核心能力 (Architecture) */}
         <section
-          className={styles.diagnostics}
-          aria-labelledby="architecture-title"
-          id="architecture"
+          id="catalog"
+          className={styles.catalogSection}
+          aria-labelledby="catalog-title"
         >
-          <div className={styles.diagnosticCopy}>
-            <p className={styles.eyebrow}>{c.diagnostics.eyebrow}</p>
-            <h2 id="architecture-title">
-              {c.diagnostics.title.map((line) => (
-                <span key={line}>{line}</span>
-              ))}
-            </h2>
-            <p>{c.diagnostics.description}</p>
-            <ul className={styles.features}>
-              {c.diagnostics.features.map((feature, index) => {
-                const Icon = architectureIcons[index] || Check;
+          <div className={styles.sectionHeader}>
+            <p className={styles.kicker}>{copy.catalog.eyebrow}</p>
+            <h2 id="catalog-title">{copy.catalog.title}</h2>
+            <p className={styles.lead}>{copy.catalog.lead}</p>
+          </div>
+
+          <div className={styles.catalogToolbar}>
+            <div
+              className={styles.categoryTabs}
+              role="tablist"
+              aria-label={copy.catalog.title}
+            >
+              {CATEGORY_ORDER.map((categoryId) => {
+                const isActive = activeCategory === categoryId;
                 return (
-                  <li key={feature}>
-                    <span>
-                      <Icon size={21} aria-hidden />
+                  <button
+                    key={categoryId}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`${styles.categoryTab} ${
+                      isActive ? styles.categoryTabActive : ""
+                    }`}
+                    onClick={() => setActiveCategory(categoryId)}
+                  >
+                    <span>{copy.catalog.categories[categoryId]}</span>
+                    <span className={styles.categoryCount}>
+                      {getCategoryCount(categoryId)}
                     </span>
-                    {feature}
-                  </li>
+                  </button>
                 );
               })}
-            </ul>
-            <p className={styles.note}>{c.diagnostics.privacyNote}</p>
-          </div>
-          <figure className={styles.diagnosticImage}>
-            <div style={{ borderRadius: 16, overflow: "hidden", border: "1px solid var(--product-media-border, rgba(18, 33, 59, 0.1))", background: "var(--product-media-background, #ffffff)", boxShadow: "0 16px 32px -8px rgba(18, 33, 59, 0.1)" }}>
-              <Image
-                src={c.diagnostics.image}
-                alt={c.diagnostics.imageAlt}
-                width={1024}
-                height={631}
-                style={{ width: "100%", height: "auto", display: "block" }}
-                sizes="(max-width: 768px) 95vw, 600px"
+            </div>
+
+            <div className={styles.searchWrap}>
+              <Search
+                size={16}
+                className={styles.searchIcon}
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                className={styles.searchInput}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={copy.catalog.searchPlaceholder}
+                aria-label={copy.catalog.searchAriaLabel}
               />
             </div>
-            <figcaption>{c.diagnostics.imageCaption}</figcaption>
-          </figure>
+          </div>
+
+          <p className={styles.resultSummary}>
+            {filteredPlugins.length} {copy.catalog.countLabel}
+          </p>
+
+          {filteredPlugins.length > 0 ? (
+            <div className={styles.pluginGrid}>
+              {filteredPlugins.map((plugin) => {
+                const command = formatInstallCommand(plugin);
+                const isCopied = copiedKey === plugin.id;
+                return (
+                  <article
+                    key={plugin.id}
+                    className={styles.pluginCard}
+                    data-plugin-id={plugin.id}
+                  >
+                    <div className={styles.pluginHeader}>
+                      <div className={styles.pluginTitleWrap}>
+                        <h3>{plugin.shortName}</h3>
+                        <span className={styles.pluginSlug}>{plugin.name}</span>
+                      </div>
+                      <span className={styles.versionBadge}>
+                        {plugin.version}
+                      </span>
+                    </div>
+
+                    <div className={styles.pluginBadges}>
+                      <span className={styles.categoryPill}>
+                        {copy.catalog.categories[plugin.category]}
+                      </span>
+                      {plugin.runtimes.map((runtime) => (
+                        <span key={runtime} className={styles.runtimeTag}>
+                          {runtime}
+                        </span>
+                      ))}
+                    </div>
+
+                    <p className={styles.pluginDescription}>
+                      {plugin.description[locale]}
+                    </p>
+
+                    <div className={styles.commandBox}>
+                      <code
+                        className={styles.commandCode}
+                        title={command}
+                        aria-label={`${copy.catalog.installLabel}: ${plugin.shortName}`}
+                      >
+                        {command}
+                      </code>
+                      <button
+                        type="button"
+                        className={styles.copyBtn}
+                        aria-label={`${copy.catalog.copyLabel} ${plugin.shortName}`}
+                        onClick={() => void handleCopy(plugin.id, command)}
+                      >
+                        {isCopied ? (
+                          <Check size={14} aria-hidden />
+                        ) : (
+                          <Copy size={14} aria-hidden />
+                        )}
+                        <span>
+                          {isCopied
+                            ? copy.catalog.copiedLabel
+                            : copy.catalog.copyLabel}
+                        </span>
+                      </button>
+                    </div>
+
+                    <div className={styles.pluginFooter}>
+                      <a
+                        className={styles.repoLink}
+                        href={plugin.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Github size={15} aria-hidden />
+                        <span>{copy.catalog.aboutLabel}</span>
+                        <ExternalLink size={13} aria-hidden />
+                      </a>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className={styles.emptyState}>
+              <h3>{copy.catalog.emptyTitle}</h3>
+              <p>{copy.catalog.emptyDescription}</p>
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={() => {
+                  setQuery("");
+                  setActiveCategory("all");
+                }}
+              >
+                {copy.catalog.clearSearch}
+              </button>
+            </div>
+          )}
         </section>
 
-        {/* 4. 自动化生产流水线 (Automated Workflow) */}
-        <section className={styles.guide} aria-labelledby="guide-title">
-          <div>
-            <p className={styles.eyebrow}>{c.guide.eyebrow}</p>
-            <h2 id="guide-title">{c.guide.title}</h2>
-            <p>{c.guide.description}</p>
-            <BoundaryLink
-              href={c.guide.cta.href}
-              className={styles.secondary}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {c.guide.cta.label}
-              <ArrowRight size={18} aria-hidden />
-            </BoundaryLink>
-            <p className={styles.note}>
-              <BookOpen size={17} aria-hidden />
-              {c.guide.note}
-            </p>
-          </div>
-          <div style={{ borderRadius: 16, overflow: "hidden", border: "1px solid var(--product-media-border, rgba(18, 33, 59, 0.1))", background: "var(--product-media-background, #ffffff)", boxShadow: "0 12px 24px -8px rgba(18, 33, 59, 0.08)" }}>
-            <Image
-              src={c.guide.image}
-              alt={c.guide.imageAlt}
-              width={768}
-              height={512}
-              style={{ width: "100%", height: "auto", display: "block" }}
-              sizes="(max-width: 768px) 90vw, 480px"
-            />
-          </div>
-        </section>
-
-        {/* 5. 开源与客户端入口 (Source & Downloads) */}
         <section
-          className={styles.source}
-          aria-labelledby="source-title"
-          id="source-and-downloads"
+          id="presets"
+          className={styles.presetsSection}
+          aria-labelledby="presets-title"
         >
-          <div>
-            <p className={styles.eyebrow}>{c.source.eyebrow}</p>
-            <h2 id="source-title">{c.source.title}</h2>
-            <p>{c.source.description}</p>
-            <p className={styles.note}>{c.source.availability}</p>
-          </div>
-          <div className={styles.sourceLinks}>
-            <BoundaryLink
-              href={c.source.cta.href}
-              className={styles.secondary}
-              target="_blank"
-              rel="noopener noreferrer"
+          <div className={styles.presetsCard}>
+            <p className={styles.kicker}>{copy.presets.eyebrow}</p>
+            <h2 id="presets-title">{copy.presets.title}</h2>
+            <p className={styles.lead}>{copy.presets.lead}</p>
+
+            <div
+              className={styles.presetTabs}
+              role="tablist"
+              aria-label={copy.presets.title}
             >
-              <Github size={23} aria-hidden />
-              {c.source.cta.label}
-              <ArrowRight size={18} aria-hidden />
-            </BoundaryLink>
-            <div>
-              <BoundaryLink href={c.source.downloadCta.href}>
-                {c.source.downloadCta.label}
-              </BoundaryLink>
-              <BoundaryLink href={c.source.pricingCta.href}>
-                {c.source.pricingCta.label}
-              </BoundaryLink>
+              {INSTALL_PRESETS.map((preset) => {
+                const isActive = preset.id === currentPreset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`${styles.presetTab} ${
+                      isActive ? styles.presetTabActive : ""
+                    }`}
+                    onClick={() => setActivePreset(preset.id)}
+                  >
+                    {preset.label[locale]}
+                  </button>
+                );
+              })}
             </div>
+
+            <div className={styles.presetSummaryRow}>
+              <p>{currentPreset.summary[locale]}</p>
+              <button
+                type="button"
+                className={styles.primary}
+                onClick={() =>
+                  void handleCopy(`preset:${currentPreset.id}`, presetScript)
+                }
+              >
+                {copiedKey === `preset:${currentPreset.id}` ? (
+                  <Check size={16} aria-hidden />
+                ) : (
+                  <Copy size={16} aria-hidden />
+                )}
+                <span>
+                  {copiedKey === `preset:${currentPreset.id}`
+                    ? copy.presets.copiedAllLabel
+                    : copy.presets.copyAllLabel}
+                </span>
+              </button>
+            </div>
+
+            <pre className={styles.scriptPre}>
+              <code>{presetScript}</code>
+            </pre>
           </div>
         </section>
 
-        {/* 6. 企业团队支持 (Team / Enterprise) */}
-        {c.team ? (
-          <section className={styles.source} aria-label={c.team.title}>
-            <div>
-              <h2>{c.team.title}</h2>
-              <p>{c.team.description}</p>
-              <p>
-                {c.team.nodesLabel} / {c.team.membersLabel} / {c.team.validityLabel}
-              </p>
-            </div>
+        <section
+          className={styles.companionBanner}
+          aria-labelledby="companion-title"
+        >
+          <p className={styles.kicker}>{copy.companion.eyebrow}</p>
+          <h2 id="companion-title">{copy.companion.title}</h2>
+          <p>{copy.companion.description}</p>
+          <div className={styles.actions}>
             <BoundaryLink
-              className={styles.secondary}
-              href={c.team.contactHref}
+              className={styles.primary}
+              href={copy.companion.primaryCta.href}
             >
-              {c.team.contactLabel}
+              {copy.companion.primaryCta.label}
+              <ArrowRight size={17} aria-hidden />
             </BoundaryLink>
-          </section>
-        ) : null}
+            <a
+              className={styles.secondary}
+              href={copy.companion.secondaryCta.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {copy.companion.secondaryCta.label}
+              <ExternalLink size={16} aria-hidden />
+            </a>
+          </div>
+          <p className={styles.companionNote}>
+            <a href={GITHUB_ORG_URL} target="_blank" rel="noopener noreferrer">
+              {copy.companion.note}
+            </a>
+          </p>
+        </section>
       </main>
 
-      {/* 底部 Footer */}
       <footer className={styles.footer}>
-        <div>
-          <BoundaryLink href="/products/ai-workspace" className={styles.brand}>
-            <Image
-              src="/marketing/ai-workspace/brand-mark.png"
-              alt=""
-              width={32}
-              height={32}
-            />
-            {c.hero.title}
+        <span>{copy.navigation.copyright}</span>
+        {copy.footerLinks.map((link) => (
+          <BoundaryLink
+            key={link.href}
+            href={link.href}
+            target={link.external ? "_blank" : undefined}
+            rel={link.external ? "noopener noreferrer" : undefined}
+          >
+            {link.label}
           </BoundaryLink>
-          <p>{c.navigation.copyright}</p>
-        </div>
-        <nav aria-label={c.navigation.label}>
-          {c.navigation.links.map((link) => (
-            <BoundaryLink key={link.href} href={link.href}>
-              {link.label}
-            </BoundaryLink>
-          ))}
-        </nav>
-        <LanguageToggle size="sm" />
+        ))}
       </footer>
     </div>
   );
