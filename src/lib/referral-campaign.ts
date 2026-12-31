@@ -4,6 +4,7 @@ export type ReferralCampaign = {
   revision: number;
   enabled: boolean;
   active: boolean;
+  internalOnly?: boolean;
   startsAt: string | null;
   endsAt: string | null;
   cashbackBps: number;
@@ -17,6 +18,7 @@ export function isReferralCampaign(value: unknown): value is ReferralCampaign {
   return (
     typeof c?.enabled === "boolean" &&
     typeof c.active === "boolean" &&
+    (c.internalOnly === undefined || typeof c.internalOnly === "boolean") &&
     Number.isSafeInteger(c.revision) &&
     date(c.startsAt) &&
     date(c.endsAt) &&
@@ -27,11 +29,13 @@ export function isReferralCampaign(value: unknown): value is ReferralCampaign {
 export function campaignAcceptsRegistration(
   c: ReferralCampaign | null,
   now = Date.now(),
+  hasInvite = false,
 ): boolean {
   return (
     !!c &&
     c.enabled &&
     c.active &&
+    (!c.internalOnly || hasInvite) &&
     (c.startsAt === null || Date.parse(c.startsAt) <= now) &&
     (c.endsAt === null || now < Date.parse(c.endsAt))
   );

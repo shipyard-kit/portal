@@ -40,11 +40,15 @@ export default function ReferralLanding({
   const { language } = useLanguage();
   const campaign = useReferralCampaign();
   const displayContent = campaignDisplayContent(content, campaign);
-  const registrationActive = campaignAcceptsRegistration(campaign);
   const c = displayContent[language];
   const p = product[language];
   const user = useUserStore((s) => s.user);
   const referralCode = useReferralAttribution((s) => s.referralCode);
+  const registrationActive = campaignAcceptsRegistration(
+    campaign,
+    undefined,
+    Boolean(referralCode),
+  );
   const captureLocation = useReferralAttribution((s) => s.captureLocation);
   useEffect(() => {
     captureLocation();
