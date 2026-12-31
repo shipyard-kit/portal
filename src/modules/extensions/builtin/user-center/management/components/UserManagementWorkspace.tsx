@@ -275,7 +275,7 @@ export default function UserManagementWorkspace({
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--color-text-muted)]">
-            <label className="inline-flex items-center gap-1 2xl:hidden">
+            <label className="inline-flex items-center gap-1">
               <input aria-label="全选所有筛选结果中的可删除用户（跨页）" title="全选筛选结果（跨页）"
                     type="checkbox" disabled={!eligible.length} checked={allChecked}
                     ref={node => { if (node) node.indeterminate = checked.length > 0 && !allChecked; }}
@@ -306,10 +306,7 @@ export default function UserManagementWorkspace({
             <thead className="hidden 2xl:table-header-group bg-[var(--color-surface-muted)] text-xs font-medium text-[var(--color-text-muted)]">
               <tr>
                 <th className="w-9 rounded-l-md px-3 py-2.5">
-                  <input aria-label="全选所有筛选结果中的可删除用户（跨页）" title="全选筛选结果（跨页）"
-                    type="checkbox" disabled={!eligible.length} checked={allChecked}
-                    ref={node => { if (node) node.indeterminate = checked.length > 0 && !allChecked; }}
-                    onChange={() => setCheckedIds(allChecked ? new Set() : eligibleIds)} />
+                  <span className="sr-only">选择</span>
                 </th>
                 <th className="px-2 py-1.5 font-medium">用户信息</th>
                 <th className="px-2 py-1.5 font-medium">角色</th>
@@ -432,6 +429,7 @@ export default function UserManagementWorkspace({
                             </button>
                             <button
                               type="button"
+                              aria-label={`${active ? "停用" : "启用"}账号 ${user.email}`}
                               onClick={() => active ? onDeactivateUser?.(user.id) : onActivateUser?.(user.id)}
                               disabled={!canEditRoles || isRootRole(role) || pendingAccessIds?.has(user.id) ||
                                 (active ? !onDeactivateUser : !onActivateUser)}
@@ -441,6 +439,7 @@ export default function UserManagementWorkspace({
                             </button>
                             <button
                               type="button"
+                              aria-label={`${user.proxyAccessState === "paused" ? "恢复" : "暂停"} ${user.email} 流量`}
                               onClick={() => user.proxyAccessState === "paused" ? onResumeUser?.(user.id) : onPauseUser?.(user.id)}
                               disabled={!canEditRoles || isRootRole(role) || !active || !user.proxyAccessState ||
                                 pendingAccessIds?.has(user.id) ||
