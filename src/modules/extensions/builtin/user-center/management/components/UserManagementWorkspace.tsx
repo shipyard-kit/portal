@@ -336,7 +336,7 @@ export default function UserManagementWorkspace({
                       <tr
                         key={user.id}
                         onClick={() => selectUser(user)}
-                        className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center cursor-pointer 2xl:table-row border-b border-[color:var(--color-surface-border)] transition ${
+                        className={`grid grid-cols-[auto_minmax(0,1fr)_auto] sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] lg:grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] items-center cursor-pointer 2xl:table-row border-b border-[color:var(--color-surface-border)] transition ${
                           isSelected
                             ? "bg-[var(--color-primary-muted)]/70 outline outline-1 -outline-offset-1 outline-[var(--color-primary)]"
                             : "hover:bg-[var(--color-surface-hover)]"
@@ -361,14 +361,14 @@ export default function UserManagementWorkspace({
                         </td>
                         <td className="px-2 py-1.5">
                           <div className="flex items-center gap-2.5">
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-xs font-semibold text-white dark:bg-[var(--color-action)]">
+                            <span className="hidden sm:flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-xs font-semibold text-white dark:bg-[var(--color-action)]">
                               {initials(user)}
                             </span>
                             <span className="min-w-0">
                               <span className="block truncate font-medium text-[var(--color-heading)]">
                                 {user.email}
                               </span>
-                              <span className="block truncate text-xs text-[var(--color-text-subtle)]">
+                              <span className="hidden lg:block truncate text-xs text-[var(--color-text-subtle)]">
                                 {displayName(user)}
                               </span>
                             </span>
@@ -396,7 +396,7 @@ export default function UserManagementWorkspace({
                             ) : null}
                           </div>
                         </td>
-                        <td className="col-start-2 px-2 py-1.5">
+                        <td className="col-start-2 sm:col-start-auto px-2 py-1.5">
                           <StatusPill
                             active={active}
                             archived={Boolean(user.archivedAt)}
@@ -405,7 +405,7 @@ export default function UserManagementWorkspace({
                         <td className="hidden px-2 py-1.5 text-[var(--color-text-muted)] 2xl:table-cell">
                           {user.created_at ? formatDate(user.created_at) : "—"}
                         </td>
-                        <td className="col-span-2 px-2 py-1.5">
+                        <td className="col-span-2 sm:col-span-3 sm:col-start-2 lg:col-auto lg:col-start-auto px-2 py-1.5">
                           <div
                             className="flex flex-wrap items-center gap-1"
                             onClick={(event) => event.stopPropagation()}

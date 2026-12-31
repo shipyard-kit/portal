@@ -875,8 +875,8 @@ function UserGroupManagement({
 
   return (
     <Card>
-      <div className="space-y-5">
-        <header className="flex flex-col gap-4 border-b border-[color:var(--color-surface-border)] pb-5 lg:flex-row lg:items-start lg:justify-between">
+      <div className="space-y-3">
+        <header className="flex flex-col gap-2 border-b border-[color:var(--color-surface-border)] pb-3 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <h2 className="text-xl font-semibold text-[var(--color-heading)]">
               用户组标签
@@ -943,10 +943,15 @@ function UserGroupManagement({
             </button>
           </div>
         ) : null}
-        <GoogleSheetsSyncCard
-          onSubscriptionRecordsImport={onSubscriptionRecordsImport}
-          onShowImportPreview={showImportPreview}
-        />
+        <details className="rounded-md border border-[color:var(--color-surface-border)]">
+          <summary className="cursor-pointer px-3 py-2 text-sm font-medium">Google Sheets 同步</summary>
+          <GoogleSheetsSyncCard
+            onSubscriptionRecordsImport={onSubscriptionRecordsImport}
+            onShowImportPreview={showImportPreview}
+          />
+        </details>
+        <details className="rounded-md border border-[color:var(--color-surface-border)]">
+          <summary className="cursor-pointer px-3 py-2 text-sm font-medium">月度限流开关</summary>
         <section
           aria-label="月度限流开关"
           className="rounded-md border border-[color:var(--color-surface-border)] bg-[var(--color-surface-subtle)] p-4"
@@ -1126,7 +1131,8 @@ function UserGroupManagement({
             </p>
           ) : null}
         </section>
-        <div className="grid min-h-[620px] grid-cols-1 divide-y divide-[color:var(--color-surface-border)] lg:grid-cols-[220px_minmax(0,1fr)_290px] lg:divide-x lg:divide-y-0">
+        </details>
+        <div className="grid min-w-0 grid-cols-1 divide-y divide-[color:var(--color-surface-border)] xl:grid-cols-[180px_minmax(0,1fr)_280px] xl:divide-x xl:divide-y-0">
           <aside className="py-3 lg:pr-4">
             <div className="mb-3 flex items-center justify-between px-2">
               <span className="text-sm font-semibold text-[var(--color-heading)]">
@@ -1263,15 +1269,15 @@ function UserGroupManagement({
                 <ChevronDown className="pointer-events-none absolute right-2 top-2.5 h-4 w-4 text-slate-400" />
               </label>
             </div>
-            <div className="mt-4 overflow-x-auto rounded-md border border-[color:var(--color-surface-border)]">
-              <table className="min-w-full text-left text-sm">
+            <div className="mt-2 max-h-[420px] overflow-auto rounded-md border border-[color:var(--color-surface-border)]">
+              <table className="min-w-[620px] w-full text-left text-sm">
                 <thead className="bg-slate-50 text-xs text-[var(--color-text-muted)]">
                   <tr>
-                    <th className="px-3 py-3 font-medium">用户</th>
-                    <th className="px-3 py-3 font-medium">当前分组</th>
-                    <th className="px-3 py-3 font-medium">加入方式</th>
-                    <th className="px-3 py-3 font-medium">订阅有效期</th>
-                    <th className="px-3 py-3 font-medium">福利与特权</th>
+                    <th className="px-2 py-1.5 font-medium">用户</th>
+                    <th className="px-2 py-1.5 font-medium">当前分组</th>
+                    <th className="px-2 py-1.5 font-medium">加入方式</th>
+                    <th className="px-2 py-1.5 font-medium">订阅有效期</th>
+                    <th className="px-2 py-1.5 font-medium">福利与特权</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[color:var(--color-surface-border)]">
@@ -1293,7 +1299,7 @@ function UserGroupManagement({
                             onClick={() => setSelectedUserId(user.id)}
                             className={`cursor-pointer transition ${selectedUser?.id === user.id ? "bg-[color:color-mix(in_srgb,var(--color-primary)_7%,white)]" : "hover:bg-slate-50"}`}
                           >
-                            <td className="px-3 py-3">
+                            <td className="px-2 py-1.5">
                               <p className="font-medium text-[var(--color-heading)]">
                                 {nameOf(user)}
                               </p>
@@ -1301,10 +1307,10 @@ function UserGroupManagement({
                                 {user.email}
                               </p>
                             </td>
-                            <td className="px-3 py-3 text-[var(--color-primary)]">
+                            <td className="px-2 py-1.5 text-[var(--color-primary)]">
                               {primarySegment(user).label}
                             </td>
-                            <td className="px-3 py-3">
+                            <td className="px-2 py-1.5">
                               {user.subscriptionProvider ? (
                                 <span
                                   className={`rounded-full px-2 py-1 text-xs ${
@@ -1337,7 +1343,7 @@ function UserGroupManagement({
                                 </span>
                               )}
                             </td>
-                            <td className="px-3 py-3 text-xs text-[var(--color-text-muted)]">
+                            <td className="px-2 py-1.5 text-xs text-[var(--color-text-muted)]">
                               {user.subscriptionActive &&
                               user.subscriptionExpiresAt ? (
                                 <>
@@ -1367,7 +1373,7 @@ function UserGroupManagement({
                                 "未配置"
                               )}
                             </td>
-                            <td className="px-3 py-3 text-xs text-[var(--color-text-muted)]">
+                            <td className="px-2 py-1.5 text-xs text-[var(--color-text-muted)]">
                               {isManual ? "高级版套餐" : "标准版套餐"}
                             </td>
                           </tr>

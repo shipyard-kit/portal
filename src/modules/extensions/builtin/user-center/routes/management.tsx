@@ -1007,7 +1007,7 @@ export default function UserCenterManagementRoute({
             </p>
           ) : null}
           {user?.isRoot ? (
-            <NetworkTeamsPanel users={usersSWR.data ?? []} />
+            <details className="rounded-md border border-[color:var(--color-surface-border)]"><summary className="cursor-pointer px-3 py-2 text-sm font-medium">团队开通与成员授权</summary><NetworkTeamsPanel users={usersSWR.data ?? []} /></details>
           ) : null}
           <UserGroupManagement
             initialUserId={groupTargetId}
