@@ -862,15 +862,12 @@ export default function UserCenterManagementRoute({
 
   return (
     <div className="overflow-hidden rounded-md border border-[color:var(--color-surface-border)] bg-[var(--color-surface)]">
-      <header className="flex flex-col gap-4 border-b border-[color:var(--color-surface-border)] px-4 py-4 sm:px-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <header className="flex flex-col gap-2 border-b border-[color:var(--color-surface-border)] px-3 pt-3 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="text-xl font-semibold tracking-tight text-[var(--color-heading)]">
               用户管理
             </h1>
-            <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-              查看、管理和操作系统用户
-            </p>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -880,17 +877,17 @@ export default function UserCenterManagementRoute({
             >
               导出用户
             </button>
-            <button
+            {canCreateCustomUser && <button
               type="button"
               onClick={() => setActiveTab("groups")}
               className="inline-flex h-9 items-center rounded-md bg-[var(--color-primary)] px-3 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)] dark:bg-[var(--color-action)] dark:hover:bg-[var(--color-action-hover)]"
             >
               + 创建用户
-            </button>
+            </button>}
           </div>
         </div>
         <nav
-          className="-mb-4 flex gap-1 overflow-x-auto"
+          className="flex flex-wrap gap-1"
           aria-label="管理工作台模块"
         >
           {tabs.map(({ id, label, Icon }) => (
@@ -898,7 +895,7 @@ export default function UserCenterManagementRoute({
               key={id}
               type="button"
               onClick={() => setActiveTab(id)}
-              className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-medium transition ${
+              className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2 py-2 text-sm font-medium transition ${
                 activeTab === id
                   ? "border-[var(--color-primary)] text-[var(--color-primary)]"
                   : "border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-heading)]"
@@ -923,8 +920,10 @@ export default function UserCenterManagementRoute({
 
       {activeTab === "users" ? (
         <>
-          <MfaRecoveryReviews />
-          <div className="border-b border-[color:var(--color-surface-border)] px-4 py-4 sm:px-5">
+          <div className="flex flex-wrap items-start gap-x-4 border-b border-[color:var(--color-surface-border)] px-3 py-1.5 text-sm">
+            <details className="min-w-0 max-w-full open:w-full">
+              <summary className="cursor-pointer">用户统计</summary>
+              <div className="py-2">
             <OverviewCards
               overview={metricsSWR.data?.overview}
               isLoading={metricsLoading}
@@ -941,6 +940,14 @@ export default function UserCenterManagementRoute({
                 {lastUpdatedLabel ? <span>· {lastUpdatedLabel}</span> : null}
               </div>
             ) : null}
+              </div>
+            </details>
+            {user?.isRoot && (
+              <details className="min-w-0 max-w-full open:w-full">
+                <summary className="cursor-pointer">MFA 恢复审核</summary>
+                <MfaRecoveryReviews />
+              </details>
+            )}
           </div>
           {batchResult && <p role="status" className="py-2 text-sm">{batchResult}</p>}
           <UserManagementWorkspace

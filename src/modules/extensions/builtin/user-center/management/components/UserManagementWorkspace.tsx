@@ -8,7 +8,6 @@ import {
   Download,
   Eye,
   KeyRound,
-  MoreHorizontal,
   Pencil,
   RefreshCw,
   Search,
@@ -221,7 +220,7 @@ export default function UserManagementWorkspace({
   };
 
   return (
-    <div className="grid min-h-[640px] grid-cols-1 border-t border-[color:var(--color-surface-border)] xl:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] border-t border-[color:var(--color-surface-border)] 2xl:grid-cols-[minmax(0,1fr)_360px]">
       <section className="min-w-0 p-3 sm:p-4">
         <div className="flex flex-col gap-3 border-b border-[color:var(--color-surface-border)] pb-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -276,6 +275,13 @@ export default function UserManagementWorkspace({
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--color-text-muted)]">
+            <label className="inline-flex items-center gap-1">
+              <input aria-label="全选所有筛选结果中的可删除用户（跨页）" title="全选筛选结果（跨页）"
+                    type="checkbox" disabled={!eligible.length} checked={allChecked}
+                    ref={node => { if (node) node.indeterminate = checked.length > 0 && !allChecked; }}
+                    onChange={() => setCheckedIds(allChecked ? new Set() : eligibleIds)} />
+              全选筛选结果
+            </label>
             {canDeleteUsers && onBatchDelete && <>
               <span>已选 {checked.length} / {eligible.length} 个可删除账号{totalPages > 1 && "（跨页）"}</span>
               <button type="button" disabled={!checked.length}
@@ -295,22 +301,19 @@ export default function UserManagementWorkspace({
           </div>
         </div>
 
-        <div className="mt-3 overflow-x-auto" aria-busy={isLoading}>
-          <table className="min-w-[780px] w-full border-separate border-spacing-0 text-left text-sm">
-            <thead className="bg-[var(--color-surface-muted)] text-xs font-medium text-[var(--color-text-muted)]">
+        <div className="mt-2" aria-busy={isLoading}>
+          <table className="w-full table-fixed border-separate border-spacing-0 text-left text-sm">
+            <thead className="hidden 2xl:table-header-group bg-[var(--color-surface-muted)] text-xs font-medium text-[var(--color-text-muted)]">
               <tr>
-                <th className="w-10 rounded-l-md px-3 py-2.5">
-                  <input aria-label="全选所有筛选结果中的可删除用户（跨页）" title="全选筛选结果（跨页）"
-                    type="checkbox" disabled={!eligible.length} checked={allChecked}
-                    ref={node => { if (node) node.indeterminate = checked.length > 0 && !allChecked; }}
-                    onChange={() => setCheckedIds(allChecked ? new Set() : eligibleIds)} />
+                <th className="w-9 rounded-l-md px-3 py-2.5">
+                  <span className="sr-only">选择</span>
                 </th>
-                <th className="px-3 py-2.5 font-medium">用户信息</th>
-                <th className="px-3 py-2.5 font-medium">角色</th>
-                <th className="px-3 py-2.5 font-medium">用户组</th>
-                <th className="px-3 py-2.5 font-medium">状态</th>
-                <th className="px-3 py-2.5 font-medium">注册时间</th>
-                <th className="rounded-r-md px-3 py-2.5 font-medium">操作</th>
+                <th className="px-2 py-1.5 font-medium">用户信息</th>
+                <th className="px-2 py-1.5 font-medium">角色</th>
+                <th className="px-2 py-1.5 font-medium">用户组</th>
+                <th className="px-2 py-1.5 font-medium">状态</th>
+                <th className="px-2 py-1.5 font-medium">注册时间</th>
+                <th className="w-32 rounded-r-md px-3 py-2.5 font-medium">操作</th>
               </tr>
             </thead>
             <tbody>
@@ -333,14 +336,14 @@ export default function UserManagementWorkspace({
                       <tr
                         key={user.id}
                         onClick={() => selectUser(user)}
-                        className={`cursor-pointer border-b border-[color:var(--color-surface-border)] transition ${
+                        className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center cursor-pointer 2xl:table-row border-b border-[color:var(--color-surface-border)] transition ${
                           isSelected
                             ? "bg-[var(--color-primary-muted)]/70 outline outline-1 -outline-offset-1 outline-[var(--color-primary)]"
                             : "hover:bg-[var(--color-surface-hover)]"
                         }`}
                       >
                         <td
-                          className="px-3 py-2.5"
+                          className="px-2 py-1.5"
                           onClick={(event) => event.stopPropagation()}
                         >
                           <input
@@ -356,9 +359,9 @@ export default function UserManagementWorkspace({
                             type="checkbox"
                           />
                         </td>
-                        <td className="px-3 py-2.5">
+                        <td className="px-2 py-1.5">
                           <div className="flex items-center gap-2.5">
-                            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-primary)] text-xs font-semibold text-white dark:bg-[var(--color-action)]">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-xs font-semibold text-white dark:bg-[var(--color-action)]">
                               {initials(user)}
                             </span>
                             <span className="min-w-0">
@@ -371,12 +374,12 @@ export default function UserManagementWorkspace({
                             </span>
                           </div>
                         </td>
-                        <td className="px-3 py-2.5">
+                        <td className="px-2 py-1.5">
                           <span className="rounded-md border border-[var(--color-primary-border)] bg-white/70 px-2 py-1 text-xs font-medium text-[var(--color-primary)]">
                             {ROLE_LABELS[role] ?? role}
                           </span>
                         </td>
-                        <td className="px-3 py-2.5">
+                        <td className="hidden px-2 py-1.5 2xl:table-cell">
                           <div className="flex max-w-[180px] flex-wrap gap-1">
                             {(user.groups ?? []).slice(0, 2).map((group) => (
                               <span
@@ -393,18 +396,18 @@ export default function UserManagementWorkspace({
                             ) : null}
                           </div>
                         </td>
-                        <td className="px-3 py-2.5">
+                        <td className="col-start-2 px-2 py-1.5">
                           <StatusPill
                             active={active}
                             archived={Boolean(user.archivedAt)}
                           />
                         </td>
-                        <td className="px-3 py-2.5 text-[var(--color-text-muted)]">
+                        <td className="hidden px-2 py-1.5 text-[var(--color-text-muted)] 2xl:table-cell">
                           {user.created_at ? formatDate(user.created_at) : "—"}
                         </td>
-                        <td className="px-3 py-2.5">
+                        <td className="col-span-2 px-2 py-1.5">
                           <div
-                            className="flex items-center gap-1"
+                            className="flex flex-wrap items-center gap-1"
                             onClick={(event) => event.stopPropagation()}
                           >
                             <button
@@ -426,10 +429,24 @@ export default function UserManagementWorkspace({
                             </button>
                             <button
                               type="button"
-                              aria-label={`更多 ${user.email} 操作`}
-                              className="rounded-md border border-[color:var(--color-surface-border)] p-1.5 hover:bg-white"
+                              aria-label={`${active ? "停用" : "启用"}账号 ${user.email}`}
+                              onClick={() => active ? onDeactivateUser?.(user.id) : onActivateUser?.(user.id)}
+                              disabled={!canEditRoles || isRootRole(role) || pendingAccessIds?.has(user.id) ||
+                                (active ? !onDeactivateUser : !onActivateUser)}
+                              className="rounded-md border border-[color:var(--color-surface-border)] px-2 py-1 text-xs disabled:opacity-50"
                             >
-                              <MoreHorizontal className="h-4 w-4" />
+                              {active ? "停用账号" : "启用账号"}
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`${user.proxyAccessState === "paused" ? "恢复" : "暂停"} ${user.email} 流量`}
+                              onClick={() => user.proxyAccessState === "paused" ? onResumeUser?.(user.id) : onPauseUser?.(user.id)}
+                              disabled={!canEditRoles || isRootRole(role) || !active || !user.proxyAccessState ||
+                                pendingAccessIds?.has(user.id) ||
+                                (user.proxyAccessState === "paused" ? !onResumeUser : !onPauseUser)}
+                              className="rounded-md border border-[color:var(--color-surface-border)] px-2 py-1 text-xs disabled:opacity-50"
+                            >
+                              {user.proxyAccessState === "paused" ? "恢复流量" : "暂停流量"}
                             </button>
                           </div>
                         </td>
