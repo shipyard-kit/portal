@@ -18,7 +18,7 @@ const swr = vi.hoisted(() =>
   vi.fn((_key: unknown, _fetcher?: unknown) => ({
     data: queue,
     mutate: vi.fn(),
-    error: null,
+    error: null as Error | null,
   })),
 );
 vi.mock("swr", () => ({ default: swr }));
