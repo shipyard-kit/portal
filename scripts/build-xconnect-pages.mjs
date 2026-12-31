@@ -10,6 +10,12 @@ const routeRoot = path.join(exportRoot, routePath);
 const pagePath = path.join(routeRoot, "index.html");
 
 await stat(pagePath);
+const html = await readFile(pagePath, "utf8");
+const canonical = '<link rel="canonical" href="https://xconnect.svc.plus/"/>';
+const openGraphUrl = '<meta property="og:url" content="https://xconnect.svc.plus/"/>';
+if (!html.includes(canonical) || !html.includes(openGraphUrl)) {
+  throw new Error("XConnect Pages must publish self-referencing canonical and Open Graph URLs");
+}
 await rm(targetRoot, { recursive: true, force: true });
 await mkdir(targetRoot, { recursive: true });
 
@@ -21,7 +27,6 @@ await mkdir(path.join(targetRoot, "products"), { recursive: true });
 await copyFile(pagePath, path.join(targetRoot, `${routePath}.html`));
 await copyIfPresent(path.join(exportRoot, "_headers"), path.join(targetRoot, "_headers"));
 
-const html = await readFile(pagePath, "utf8");
 const pending = new Set(extractHtmlReferences(html));
 const copied = new Set();
 

@@ -48,7 +48,7 @@ import { COMPANY_SITE_URL } from "../../../../src/lib/company"
 import type { XConnectContent } from "../../../../src/lib/xconnectContent"
 
 const copy = content as XConnectContent
-const url = \`\${COMPANY_SITE_URL}/products/xconnect\`
+const url = process.env.XCONNECT_PAGES_EXPORT === "1" ? "https://xconnect.svc.plus/" : \`\${COMPANY_SITE_URL}/products/xconnect\`
 const imageUrl = \`\${COMPANY_SITE_URL}\${copy.zh.sharing.image}\`
 
 export const metadata: Metadata = {
