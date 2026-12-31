@@ -19,6 +19,7 @@ describe("public campaign BFF", () => {
               revision: 2,
               enabled: true,
               active: true,
+              internalOnly: true,
               startsAt: null,
               endsAt: null,
               cashbackBps: 1000,
@@ -36,7 +37,9 @@ describe("public campaign BFF", () => {
     );
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
-    expect((await response.json()).campaign).not.toHaveProperty("actor");
+    const campaign = (await response.json()).campaign;
+    expect(campaign.internalOnly).toBe(true);
+    expect(campaign).not.toHaveProperty("actor");
     expect(fetchMock.mock.calls[0][0]).toBe(
       "https://accounts.example/api/referrals/campaign",
     );
