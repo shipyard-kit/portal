@@ -21,7 +21,7 @@ async function loadReviews(): Promise<{ requests: RecoveryRequest[] }> {
     cache: "no-store",
     credentials: "include",
   });
-  if (!response.ok) throw new Error("recovery_queue_failed");
+  if (!response.ok) throw new Error(response.status === 503 ? "recovery_queue_unavailable" : "recovery_queue_failed");
   return response.json();
 }
 
@@ -83,7 +83,15 @@ export default function MfaRecoveryReviews() {
       <button type="button" onClick={() => void mutate()} disabled={busy}>
         {copy.refresh}
       </button>
-      {error ? <p role="alert">{copy.error}</p> : null}
+      {error ? (
+        <p role="alert">
+          {error.message === "recovery_queue_unavailable"
+            ? language === "zh"
+              ? "审核队列暂不可用，请稍后重试。"
+              : "The review queue is temporarily unavailable. Please try again later."
+            : copy.error}
+        </p>
+      ) : null}
       {data?.requests.length === 0 ? <p>{copy.empty}</p> : null}
       {data?.requests.map((r) => (
         <div key={r.id} className="rounded-lg border p-3 text-sm">
