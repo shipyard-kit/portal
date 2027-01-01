@@ -15,8 +15,11 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { ChevronDown, LogOut, Menu, Star, X } from "lucide-react";
 import { usePublicNavigation } from "@/lib/use-public-navigation";
 import {
+  AD_TIER_ALLOWED_HOST,
   AD_TIER_ALLOWED_ORIGIN,
   buildContentAccountBridgeUrl,
+  readAdTierCookie,
+  type AdTier,
 } from "@/lib/ads-config";
 import BoundaryLink from "@/components/common/BoundaryLink";
 import { Github } from "@/components/icons/brand";
@@ -130,8 +133,9 @@ export default function MarketingNav({
 }: {
   showGitHubOrganizations?: boolean;
 }) {
-  const { consoleOrigin } = usePublicNavigation();
+  const { host, consoleOrigin } = usePublicNavigation();
   const { language } = useLanguage();
+  const zh = language === "zh";
   const baseContent = homeMarketingContent[language] ?? homeMarketingContent.zh;
   const content = baseContent;
   const downloadCta =
@@ -139,7 +143,22 @@ export default function MarketingNav({
   const [openDropdown, setOpenDropdown] = useState<number | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [edgeAdTier, setEdgeAdTier] = useState<AdTier>("guest");
+  const [currentBrandHref, setCurrentBrandHref] = useState<string>(
+    `${AD_TIER_ALLOWED_ORIGIN}/`,
+  );
+  const [currentBrandPath, setCurrentBrandPath] = useState<string>("/");
   const navRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setEdgeAdTier(readAdTierCookie(document.cookie));
+    if (window.location.hostname.toLowerCase() === AD_TIER_ALLOWED_HOST) {
+      const normalizedPath = `${window.location.pathname || "/"}${window.location.search || ""}`;
+      setCurrentBrandPath(normalizedPath);
+      setCurrentBrandHref(`${AD_TIER_ALLOWED_ORIGIN}${normalizedPath}`);
+    }
+  }, []);
   // 触发器与下拉面板之间有 6px 空隙，鼠标斜着划过去时会先掠过空隙。
   // CSS 用 ::before 把空隙并进面板命中区，这里再给一个关闭延时兜底，
   // 避免指针路过相邻触发器或轻微抖动就把菜单收掉。
@@ -161,6 +180,22 @@ export default function MarketingNav({
   const isLoading = useUserStore((state) => state.isLoading);
   const logout = useUserStore((state) => state.logout);
   const isAuthenticated = Boolean(user);
+  const isBrandHost = host.toLowerCase() === AD_TIER_ALLOWED_HOST;
+  const isEdgeSignedIn =
+    !isAuthenticated && (edgeAdTier === "free" || edgeAdTier === "paid");
+  const edgeBadgeLabel =
+    edgeAdTier === "paid"
+      ? zh
+        ? "Pro · 无广告"
+        : "Pro · Ad-Free"
+      : zh
+        ? "已登录"
+        : "Signed in";
+  const edgeClearHref = `/docs/_api/ad-tier/clear?return_to=${encodeURIComponent(currentBrandPath)}`;
+  const loginHref =
+    isBrandHost && consoleOrigin
+      ? `${consoleOrigin}/api/auth/ad-tier-handoff?return_to=${encodeURIComponent(currentBrandHref)}&prompt=login`
+      : `${consoleOrigin ?? ""}/login`;
   const accountInitial =
     user?.username?.charAt(0)?.toUpperCase() ??
     user?.email?.charAt(0)?.toUpperCase() ??
@@ -242,13 +277,7 @@ export default function MarketingNav({
       return href;
     }
     const candidate =
-      !consoleOrigin &&
-      (href === "/docs" ||
-        href.startsWith("/docs/") ||
-        href === "/blogs" ||
-        href.startsWith("/blogs/") ||
-        href === "/ebooks" ||
-        href.startsWith("/ebooks/"))
+      !consoleOrigin && href.startsWith("/") && !href.startsWith("//")
         ? `${AD_TIER_ALLOWED_ORIGIN}${href}`
         : href;
     return buildContentAccountBridgeUrl(candidate, isAuthenticated);
@@ -454,14 +483,35 @@ export default function MarketingNav({
                 {content.nav.enterConsole}
               </BoundaryLink>
             </>
-          ) : (
+          ) : isEdgeSignedIn ? (
             <>
-              <BoundaryLink
-                href={(consoleOrigin ?? "") + "/login"}
+              <a
+                href={`${consoleOrigin ?? "https://console.svc.plus"}/panel`}
                 className="xds-btn xds-btn-ghost"
               >
-                {content.nav.login}
-              </BoundaryLink>
+                {edgeBadgeLabel}
+              </a>
+              <a href={edgeClearHref} className="xds-btn xds-btn-ghost">
+                {content.nav.logout}
+              </a>
+              <a
+                href={`${consoleOrigin ?? "https://console.svc.plus"}/panel`}
+                className="xds-btn xds-btn-primary"
+              >
+                {content.nav.enterConsole}
+              </a>
+            </>
+          ) : (
+            <>
+              {loginHref.includes("/api/auth/ad-tier-handoff") ? (
+                <a href={loginHref} className="xds-btn xds-btn-ghost">
+                  {content.nav.login}
+                </a>
+              ) : (
+                <BoundaryLink href={loginHref} className="xds-btn xds-btn-ghost">
+                  {content.nav.login}
+                </BoundaryLink>
+              )}
               {consoleOrigin && (
                 <BoundaryLink
                   href={consoleOrigin + "/register"}
@@ -576,15 +626,50 @@ export default function MarketingNav({
                     {content.nav.enterConsole}
                   </BoundaryLink>
                 </>
-              ) : (
+              ) : isEdgeSignedIn ? (
                 <>
-                  <BoundaryLink
-                    href={(consoleOrigin ?? "") + "/login"}
+                  <a
+                    href={`${consoleOrigin ?? "https://console.svc.plus"}/panel`}
+                    className="xds-btn xds-btn-ghost xds-btn-sm"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    {edgeBadgeLabel}
+                  </a>
+                  <a
+                    href={edgeClearHref}
                     className="xds-btn xds-btn-secondary xds-btn-sm"
                     onClick={() => setMobileOpen(false)}
                   >
-                    {content.nav.login}
-                  </BoundaryLink>
+                    <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                    {content.nav.logout}
+                  </a>
+                  <a
+                    href={`${consoleOrigin ?? "https://console.svc.plus"}/panel`}
+                    className="xds-btn xds-btn-primary xds-btn-sm"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    {content.nav.enterConsole}
+                  </a>
+                </>
+              ) : (
+                <>
+                  {loginHref.includes("/api/auth/ad-tier-handoff") ? (
+                    <a
+                      href={loginHref}
+                      className="xds-btn xds-btn-secondary xds-btn-sm"
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      {content.nav.login}
+                    </a>
+                  ) : (
+                    <BoundaryLink
+                      href={loginHref}
+                      className="xds-btn xds-btn-secondary xds-btn-sm"
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      {content.nav.login}
+                    </BoundaryLink>
+                  )}
                   {consoleOrigin && (
                     <BoundaryLink
                       href={consoleOrigin + "/register"}

@@ -699,17 +699,9 @@ export function validateAdTierReturnTo(
     return { ok: false, error: "disallowed_return_to_path" };
   }
 
-  let section: AdTierContentSection;
-  let normalizedPathname = parsed.pathname;
-  if (parsed.pathname === "/docs" || parsed.pathname.startsWith("/docs/")) {
-    section = "docs";
-    if (parsed.pathname === "/docs") {
-      normalizedPathname = "/docs/";
-    }
-  } else if (
-    parsed.pathname === "/blogs" ||
-    parsed.pathname.startsWith("/blogs/")
-  ) {
+  let section: AdTierContentSection = "docs";
+  let normalizedPathname = parsed.pathname || "/";
+  if (parsed.pathname === "/blogs" || parsed.pathname.startsWith("/blogs/")) {
     section = "blogs";
     if (parsed.pathname === "/blogs") {
       normalizedPathname = "/blogs/";
@@ -722,15 +714,13 @@ export function validateAdTierReturnTo(
     if (parsed.pathname === "/ebooks") {
       normalizedPathname = "/ebooks/";
     }
-  } else {
-    return { ok: false, error: "disallowed_return_to_path" };
+  } else if (parsed.pathname === "/docs") {
+    section = "docs";
+    normalizedPathname = "/docs/";
   }
 
   const relativePath = `${normalizedPathname}${parsed.search}`;
-  if (
-    !relativePath.startsWith(`/${section}/`) ||
-    relativePath.startsWith("//")
-  ) {
+  if (!relativePath.startsWith("/") || relativePath.startsWith("//")) {
     return { ok: false, error: "disallowed_return_to_path" };
   }
 
@@ -743,9 +733,48 @@ export function validateAdTierReturnTo(
 }
 
 /**
- * Wraps outbound links targeting `https://xworktech.com/(docs|blogs|ebooks)...`
- * through `/api/auth/ad-tier-handoff` when the user is already authenticated
- * on `console.svc.plus`, so their `xw_ad_tier` cookie syncs automatically.
+ * Parses the first-party zero-PII `xw_ad_tier` cookie (`<tier>.<expSec>.<sig>`)
+ * from a cookie string on `xworktech.com`. Returns `"free"` or `"paid"` only
+ * when non-expired and well-formed; otherwise returns `"guest"`.
+ */
+export function readAdTierCookie(
+  cookieHeader: string | null | undefined,
+  nowSec: number = Math.floor(Date.now() / 1000),
+): AdTier {
+  if (typeof cookieHeader !== "string" || !cookieHeader) {
+    return "guest";
+  }
+  const prefix = `${AD_TIER_COOKIE_NAME}=`;
+  for (const part of cookieHeader.split(";")) {
+    const trimmed = part.trim();
+    if (!trimmed.startsWith(prefix)) continue;
+    let rawVal = trimmed.slice(prefix.length);
+    try {
+      rawVal = decodeURIComponent(rawVal);
+    } catch {
+      return "guest";
+    }
+    const segments = rawVal.split(".");
+    if (segments.length !== 3) return "guest";
+    const [tierRaw, expRaw, sigRaw] = segments;
+    if (tierRaw !== "free" && tierRaw !== "paid") return "guest";
+    if (!/^\d+$/.test(expRaw) || !/^[0-9a-f]{64}$/i.test(sigRaw)) {
+      return "guest";
+    }
+    const expSec = Number.parseInt(expRaw, 10);
+    if (!Number.isSafeInteger(expSec) || expSec <= nowSec) {
+      return "guest";
+    }
+    return tierRaw;
+  }
+  return "guest";
+}
+
+/**
+ * Wraps outbound links targeting `https://xworktech.com/...` (root `/`,
+ * `/docs/`, `/blogs/`, `/ebooks/`, `/products/*`, etc.) through
+ * `/api/auth/ad-tier-handoff` when the user is already authenticated on
+ * `console.svc.plus`, so their `xw_ad_tier` cookie syncs site-wide.
  */
 export function buildContentAccountBridgeUrl(
   href: string,

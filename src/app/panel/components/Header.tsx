@@ -189,6 +189,7 @@ export default function Header({
     }
   };
 
+  const homeBridgeHref = buildContentAccountBridgeUrl(home, Boolean(user));
   const docsBridgeHref = buildContentAccountBridgeUrl(
     `${COMPANY_SITE_URL}/docs/`,
     Boolean(user),
@@ -258,7 +259,7 @@ export default function Header({
               <span>{zh ? "博客" : "Blogs"}</span>
             </a>
             <BoundaryLink
-              href={home}
+              href={homeBridgeHref}
               className="tactile-button tactile-button-soft inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--color-text-subtle)] hover:text-[var(--color-text)] transition-colors sm:px-3 sm:text-caption"
               aria-label={zh ? "返回主页" : "Back to homepage"}
             >

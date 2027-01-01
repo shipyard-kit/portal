@@ -9,6 +9,7 @@ import {
   DEFAULT_ADS_PROVIDER_CONFIG,
   getEffectiveAdProvider,
   isSafeAdUrl,
+  readAdTierCookie,
   validateAdsProviderConfig,
   validateAdTierReturnTo,
 } from "./ads-config";
@@ -114,7 +115,23 @@ describe("ads-config", () => {
     expect(buildAdsenseAdsTxtLine("invalid")).toBe("");
   });
 
-  it("strictly enforces xworktech.com /docs/, /blogs/, and /ebooks/ allowlist for return_to", () => {
+  it("strictly enforces https://xworktech.com origin for return_to and routes /blogs/, /ebooks/, and all other paths via /docs/", () => {
+    expect(validateAdTierReturnTo("https://xworktech.com/")).toEqual({
+      ok: true,
+      url: "https://xworktech.com/",
+      section: "docs",
+      relativePath: "/",
+    });
+
+    expect(
+      validateAdTierReturnTo("https://xworktech.com/products/xworkmate?tab=cli"),
+    ).toEqual({
+      ok: true,
+      url: "https://xworktech.com/products/xworkmate?tab=cli",
+      section: "docs",
+      relativePath: "/products/xworkmate?tab=cli",
+    });
+
     const docRes = validateAdTierReturnTo(
       "https://xworktech.com/docs/getting-started/?lang=zh",
     );
@@ -164,10 +181,7 @@ describe("ads-config", () => {
     for (const badUrl of [
       "",
       null,
-      "https://xworktech.com/",
-      "https://xworktech.com/docs-evil/page",
-      "https://xworktech.com/blogs-evil/post",
-      "https://xworktech.com/products/xworkmate",
+      "https://evil.com/",
       "https://evil.com/blogs/post",
       "https://evil.com/docs/post",
       "http://xworktech.com/blogs/post",
@@ -183,11 +197,45 @@ describe("ads-config", () => {
     }
   });
 
-  it("wraps authenticated outbound content links via buildContentAccountBridgeUrl", () => {
+  it("parses non-expired xw_ad_tier cookies and rejects expired or malformed values", () => {
+    const validHex = "a".repeat(64);
+    const futureSec = 2_000_000_000;
+    const nowSec = 1_900_000_000;
+
+    expect(
+      readAdTierCookie(
+        `theme=light; xw_ad_tier=paid.${futureSec}.${validHex}`,
+        nowSec,
+      ),
+    ).toBe("paid");
+    expect(
+      readAdTierCookie(`xw_ad_tier=free.${futureSec}.${validHex}`, nowSec),
+    ).toBe("free");
+    expect(
+      readAdTierCookie(`xw_ad_tier=paid.${nowSec - 10}.${validHex}`, nowSec),
+    ).toBe("guest");
+    expect(
+      readAdTierCookie(`xw_ad_tier=admin.${futureSec}.${validHex}`, nowSec),
+    ).toBe("guest");
+    expect(readAdTierCookie("xw_ad_tier=paid.bad.short", nowSec)).toBe("guest");
+    expect(readAdTierCookie("", nowSec)).toBe("guest");
+  });
+
+  it("wraps authenticated outbound xworktech.com links via buildContentAccountBridgeUrl", () => {
     const docsHref = "https://xworktech.com/docs/getting-started/";
     expect(buildContentAccountBridgeUrl(docsHref, false)).toBe(docsHref);
     expect(buildContentAccountBridgeUrl(docsHref, true)).toBe(
       `/api/auth/ad-tier-handoff?return_to=${encodeURIComponent(docsHref)}`,
+    );
+
+    expect(buildContentAccountBridgeUrl("https://xworktech.com/", true)).toBe(
+      `/api/auth/ad-tier-handoff?return_to=${encodeURIComponent("https://xworktech.com/")}`,
+    );
+
+    expect(
+      buildContentAccountBridgeUrl("https://xworktech.com/products/xworkmate", true),
+    ).toBe(
+      `/api/auth/ad-tier-handoff?return_to=${encodeURIComponent("https://xworktech.com/products/xworkmate")}`,
     );
 
     expect(
@@ -202,10 +250,7 @@ describe("ads-config", () => {
       `/api/auth/ad-tier-handoff?return_to=${encodeURIComponent("https://xworktech.com/ebooks/k8s/ch1/")}`,
     );
 
-    // Leaves non-content or external links untouched even when authenticated
-    expect(
-      buildContentAccountBridgeUrl("https://xworktech.com/products/xworkmate", true),
-    ).toBe("https://xworktech.com/products/xworkmate");
+    // Leaves non-xworktech or relative console links untouched even when authenticated
     expect(
       buildContentAccountBridgeUrl("https://evil.example/docs/secret", true),
     ).toBe("https://evil.example/docs/secret");

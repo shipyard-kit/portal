@@ -76,8 +76,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         error: returnToValidation.error,
-        message:
-          "return_to must be an https://xworktech.com/docs/..., /blogs/..., or /ebooks/... URL.",
+        message: "return_to must be a valid https://xworktech.com/... URL.",
       },
       { status: 400, headers: NO_STORE_HEADERS },
     );
