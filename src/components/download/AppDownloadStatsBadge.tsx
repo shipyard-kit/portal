@@ -112,8 +112,8 @@ export default function AppDownloadStatsBadge({
       <Download className="h-3 w-3 shrink-0 text-primary" aria-hidden />
       <span>
         {isChinese
-          ? `累计下载量：${fmt(item.total, true)} · 商店 ${fmt(item.store, true)} · 直装 ${fmt(item.direct, true)}`
-          : `Total downloads: ${fmt(item.total, false)} · Stores ${fmt(item.store, false)} · Direct ${fmt(item.direct, false)}`}
+          ? `累计下载量：${fmt(item.total, true)} · 商店 ${fmt(item.store, true)} · 安装量 —`
+          : `Total downloads: ${fmt(item.total, false)} · Stores ${fmt(item.store, false)} · Installs —`}
       </span>
     </span>
   );
