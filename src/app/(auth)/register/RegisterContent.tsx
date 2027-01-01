@@ -646,6 +646,11 @@ export default function RegisterContent({
 
       const target =
         postAuthDestination || safeAuthDestination(loginData?.redirectTo) || "/";
+      if (target.startsWith("/api/")) {
+        // API redirect endpoints (e.g. /api/auth/ad-tier-handoff) require full-page navigation.
+        window.location.assign(target);
+        return;
+      }
       if (target.startsWith("/")) {
         router.push(target);
         router.refresh();

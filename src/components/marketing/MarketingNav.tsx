@@ -14,6 +14,10 @@ import { useEffect, useRef, useState } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { ChevronDown, LogOut, Menu, Star, X } from "lucide-react";
 import { usePublicNavigation } from "@/lib/use-public-navigation";
+import {
+  AD_TIER_ALLOWED_ORIGIN,
+  buildContentAccountBridgeUrl,
+} from "@/lib/ads-config";
 import BoundaryLink from "@/components/common/BoundaryLink";
 import { Github } from "@/components/icons/brand";
 import { COMPANY_GITHUB_ORGANIZATIONS } from "@/lib/company";
@@ -233,6 +237,23 @@ export default function MarketingNav({
     await logout();
   }
 
+  const resolveNavHref = (href: string): string => {
+    if (!isAuthenticated) {
+      return href;
+    }
+    const candidate =
+      !consoleOrigin &&
+      (href === "/docs" ||
+        href.startsWith("/docs/") ||
+        href === "/blogs" ||
+        href.startsWith("/blogs/") ||
+        href === "/ebooks" ||
+        href.startsWith("/ebooks/"))
+        ? `${AD_TIER_ALLOWED_ORIGIN}${href}`
+        : href;
+    return buildContentAccountBridgeUrl(candidate, isAuthenticated);
+  };
+
   return (
     <header
       className={cn(
@@ -279,17 +300,41 @@ export default function MarketingNav({
 
               {openDropdown === index ? (
                 <div className="xds-mnav-menu">
-                  {dropdown.columns.map((item) => (
-                    <BoundaryLink
-                      key={item.href + item.label}
-                      href={item.href}
-                      className="xds-mnav-menu-item"
-                      onClick={() => setOpenDropdown(null)}
-                    >
-                      <span className="xds-mnav-menu-label">{item.label}</span>
-                      <span className="xds-t-caption">{item.description}</span>
-                    </BoundaryLink>
-                  ))}
+                  {dropdown.columns.map((item) => {
+                    const resolvedHref = resolveNavHref(item.href);
+                    if (resolvedHref.startsWith("/api/auth/ad-tier-handoff")) {
+                      return (
+                        <a
+                          key={item.href + item.label}
+                          href={resolvedHref}
+                          className="xds-mnav-menu-item"
+                          onClick={() => setOpenDropdown(null)}
+                        >
+                          <span className="xds-mnav-menu-label">
+                            {item.label}
+                          </span>
+                          <span className="xds-t-caption">
+                            {item.description}
+                          </span>
+                        </a>
+                      );
+                    }
+                    return (
+                      <BoundaryLink
+                        key={item.href + item.label}
+                        href={resolvedHref}
+                        className="xds-mnav-menu-item"
+                        onClick={() => setOpenDropdown(null)}
+                      >
+                        <span className="xds-mnav-menu-label">
+                          {item.label}
+                        </span>
+                        <span className="xds-t-caption">
+                          {item.description}
+                        </span>
+                      </BoundaryLink>
+                    );
+                  })}
                 </div>
               ) : null}
             </div>
@@ -460,15 +505,29 @@ export default function MarketingNav({
             {content.nav.dropdowns.map((dropdown) => (
               <div key={dropdown.label} className="xds-mnav-mobile-group">
                 <span className="xds-mnav-group-label">{dropdown.label}</span>
-                {dropdown.columns.map((item) => (
-                  <BoundaryLink
-                    key={item.href + item.label}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    {item.label}
-                  </BoundaryLink>
-                ))}
+                {dropdown.columns.map((item) => {
+                  const resolvedHref = resolveNavHref(item.href);
+                  if (resolvedHref.startsWith("/api/auth/ad-tier-handoff")) {
+                    return (
+                      <a
+                        key={item.href + item.label}
+                        href={resolvedHref}
+                        onClick={() => setMobileOpen(false)}
+                      >
+                        {item.label}
+                      </a>
+                    );
+                  }
+                  return (
+                    <BoundaryLink
+                      key={item.href + item.label}
+                      href={resolvedHref}
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      {item.label}
+                    </BoundaryLink>
+                  );
+                })}
               </div>
             ))}
 

@@ -6,6 +6,7 @@ import {
   AD_TIER_ALLOWED_ORIGIN,
   isAdTier,
   type AdTier,
+  type AdTierContentSection,
 } from "@/lib/ads-config";
 
 export const AD_TIER_HANDOFF_TTL_SECONDS = 60;
@@ -87,7 +88,7 @@ export function verifyAdTierToken(
 }
 
 export function buildAdTierSyncRedirectUrl(params: {
-  section: "blogs" | "ebooks";
+  section: AdTierContentSection;
   token: string;
   relativePath: string;
 }): string {

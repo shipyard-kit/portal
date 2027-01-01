@@ -4,6 +4,7 @@ import {
   AD_TIER_COOKIE_NAME,
   adsCopy,
   buildAdsenseAdsTxtLine,
+  buildContentAccountBridgeUrl,
   createDefaultAdsProviderConfig,
   DEFAULT_ADS_PROVIDER_CONFIG,
   getEffectiveAdProvider,
@@ -113,7 +114,25 @@ describe("ads-config", () => {
     expect(buildAdsenseAdsTxtLine("invalid")).toBe("");
   });
 
-  it("strictly enforces xworktech.com /blogs/ and /ebooks/ allowlist for return_to", () => {
+  it("strictly enforces xworktech.com /docs/, /blogs/, and /ebooks/ allowlist for return_to", () => {
+    const docRes = validateAdTierReturnTo(
+      "https://xworktech.com/docs/getting-started/?lang=zh",
+    );
+    expect(docRes).toEqual({
+      ok: true,
+      url: "https://xworktech.com/docs/getting-started/?lang=zh",
+      section: "docs",
+      relativePath: "/docs/getting-started/?lang=zh",
+    });
+
+    const bareDocsRes = validateAdTierReturnTo("https://xworktech.com/docs");
+    expect(bareDocsRes).toEqual({
+      ok: true,
+      url: "https://xworktech.com/docs/",
+      section: "docs",
+      relativePath: "/docs/",
+    });
+
     const blogRes = validateAdTierReturnTo(
       "https://xworktech.com/blogs/ai-native/deepseek-guide/?ref=toc",
     );
@@ -122,6 +141,14 @@ describe("ads-config", () => {
       url: "https://xworktech.com/blogs/ai-native/deepseek-guide/?ref=toc",
       section: "blogs",
       relativePath: "/blogs/ai-native/deepseek-guide/?ref=toc",
+    });
+
+    const bareBlogsRes = validateAdTierReturnTo("https://xworktech.com/blogs");
+    expect(bareBlogsRes).toEqual({
+      ok: true,
+      url: "https://xworktech.com/blogs/",
+      section: "blogs",
+      relativePath: "/blogs/",
     });
 
     const ebookRes = validateAdTierReturnTo(
@@ -138,13 +165,15 @@ describe("ads-config", () => {
       "",
       null,
       "https://xworktech.com/",
-      "https://xworktech.com/docs/getting-started/",
-      "https://xworktech.com/blogs",
+      "https://xworktech.com/docs-evil/page",
+      "https://xworktech.com/blogs-evil/post",
+      "https://xworktech.com/products/xworkmate",
       "https://evil.com/blogs/post",
+      "https://evil.com/docs/post",
       "http://xworktech.com/blogs/post",
       "https://xworktech.com:8443/blogs/post",
       "https://user:pass@xworktech.com/blogs/post",
-      "https://xworktech.com/blogs/../docs/secret",
+      "https://xworktech.com/blogs/../products/secret",
       "https://xworktech.com//evil.com/blogs/post",
       "https://xworktech.com/blogs//evil.com",
       "https://xworktech.com/blogs/\\evil",
@@ -152,6 +181,35 @@ describe("ads-config", () => {
     ]) {
       expect(validateAdTierReturnTo(badUrl).ok, String(badUrl)).toBe(false);
     }
+  });
+
+  it("wraps authenticated outbound content links via buildContentAccountBridgeUrl", () => {
+    const docsHref = "https://xworktech.com/docs/getting-started/";
+    expect(buildContentAccountBridgeUrl(docsHref, false)).toBe(docsHref);
+    expect(buildContentAccountBridgeUrl(docsHref, true)).toBe(
+      `/api/auth/ad-tier-handoff?return_to=${encodeURIComponent(docsHref)}`,
+    );
+
+    expect(
+      buildContentAccountBridgeUrl("https://xworktech.com/blogs", true),
+    ).toBe(
+      `/api/auth/ad-tier-handoff?return_to=${encodeURIComponent("https://xworktech.com/blogs/")}`,
+    );
+
+    expect(
+      buildContentAccountBridgeUrl("https://xworktech.com/ebooks/k8s/ch1/", true),
+    ).toBe(
+      `/api/auth/ad-tier-handoff?return_to=${encodeURIComponent("https://xworktech.com/ebooks/k8s/ch1/")}`,
+    );
+
+    // Leaves non-content or external links untouched even when authenticated
+    expect(
+      buildContentAccountBridgeUrl("https://xworktech.com/products/xworkmate", true),
+    ).toBe("https://xworktech.com/products/xworkmate");
+    expect(
+      buildContentAccountBridgeUrl("https://evil.example/docs/secret", true),
+    ).toBe("https://evil.example/docs/secret");
+    expect(buildContentAccountBridgeUrl("/panel", true)).toBe("/panel");
   });
 
   it("provides bilingual zh and en copy dictionaries", () => {

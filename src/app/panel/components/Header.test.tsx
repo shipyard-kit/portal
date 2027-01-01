@@ -145,4 +145,17 @@ describe("Panel Header account menu", () => {
     ).not.toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "退出登录" })).toBeInTheDocument();
   });
+
+  it("bridges authenticated Docs and Blogs links through /api/auth/ad-tier-handoff", () => {
+    render(<Header onMenu={vi.fn()} />);
+
+    expect(screen.getByRole("link", { name: "文档中心" })).toHaveAttribute(
+      "href",
+      `/api/auth/ad-tier-handoff?return_to=${encodeURIComponent("https://xworktech.com/docs/")}`,
+    );
+    expect(screen.getByRole("link", { name: "技术博客" })).toHaveAttribute(
+      "href",
+      `/api/auth/ad-tier-handoff?return_to=${encodeURIComponent("https://xworktech.com/blogs/")}`,
+    );
+  });
 });

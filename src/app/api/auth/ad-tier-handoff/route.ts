@@ -77,7 +77,7 @@ export async function GET(request: NextRequest) {
       {
         error: returnToValidation.error,
         message:
-          "return_to must be an https://xworktech.com/blogs/... or https://xworktech.com/ebooks/... URL.",
+          "return_to must be an https://xworktech.com/docs/..., /blogs/..., or /ebooks/... URL.",
       },
       { status: 400, headers: NO_STORE_HEADERS },
     );
@@ -94,9 +94,24 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  const promptParam = request.nextUrl.searchParams.get("prompt")?.trim();
   const session = await getAccountSession(request);
+  const isAuthenticated = Boolean(session.user && session.token);
+
+  if (!isAuthenticated && promptParam === "login") {
+    const handoffReturnPath = `/api/auth/ad-tier-handoff?return_to=${encodeURIComponent(returnToValidation.url)}`;
+    const loginPath = `/login?redirect=${encodeURIComponent(handoffReturnPath)}`;
+    return new NextResponse(null, {
+      status: 302,
+      headers: {
+        ...NO_STORE_HEADERS,
+        Location: loginPath,
+      },
+    });
+  }
+
   const tier: AdTier =
-    session.user && session.token
+    isAuthenticated && session.token
       ? await resolveAuthenticatedAdTier(request, session.token)
       : "guest";
 

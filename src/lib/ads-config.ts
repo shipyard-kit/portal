@@ -70,11 +70,13 @@ export type AdsConfigValidationResult =
   | { ok: true; value: AdsProviderConfig }
   | { ok: false; errors: string[] };
 
+export type AdTierContentSection = "docs" | "blogs" | "ebooks";
+
 export type AdTierReturnToValidationResult =
   | {
       ok: true;
       url: string;
-      section: "blogs" | "ebooks";
+      section: AdTierContentSection;
       relativePath: string;
     }
   | {
@@ -697,16 +699,34 @@ export function validateAdTierReturnTo(
     return { ok: false, error: "disallowed_return_to_path" };
   }
 
-  let section: "blogs" | "ebooks";
-  if (parsed.pathname.startsWith("/blogs/")) {
+  let section: AdTierContentSection;
+  let normalizedPathname = parsed.pathname;
+  if (parsed.pathname === "/docs" || parsed.pathname.startsWith("/docs/")) {
+    section = "docs";
+    if (parsed.pathname === "/docs") {
+      normalizedPathname = "/docs/";
+    }
+  } else if (
+    parsed.pathname === "/blogs" ||
+    parsed.pathname.startsWith("/blogs/")
+  ) {
     section = "blogs";
-  } else if (parsed.pathname.startsWith("/ebooks/")) {
+    if (parsed.pathname === "/blogs") {
+      normalizedPathname = "/blogs/";
+    }
+  } else if (
+    parsed.pathname === "/ebooks" ||
+    parsed.pathname.startsWith("/ebooks/")
+  ) {
     section = "ebooks";
+    if (parsed.pathname === "/ebooks") {
+      normalizedPathname = "/ebooks/";
+    }
   } else {
     return { ok: false, error: "disallowed_return_to_path" };
   }
 
-  const relativePath = `${parsed.pathname}${parsed.search}`;
+  const relativePath = `${normalizedPathname}${parsed.search}`;
   if (
     !relativePath.startsWith(`/${section}/`) ||
     relativePath.startsWith("//")
@@ -720,6 +740,29 @@ export function validateAdTierReturnTo(
     section,
     relativePath,
   };
+}
+
+/**
+ * Wraps outbound links targeting `https://xworktech.com/(docs|blogs|ebooks)...`
+ * through `/api/auth/ad-tier-handoff` when the user is already authenticated
+ * on `console.svc.plus`, so their `xw_ad_tier` cookie syncs automatically.
+ */
+export function buildContentAccountBridgeUrl(
+  href: string,
+  isAuthenticated: boolean,
+): string {
+  if (!isAuthenticated || typeof href !== "string") {
+    return href;
+  }
+  const trimmed = href.trim();
+  if (!trimmed) {
+    return href;
+  }
+  const validation = validateAdTierReturnTo(trimmed);
+  if (!validation.ok) {
+    return href;
+  }
+  return `/api/auth/ad-tier-handoff?return_to=${encodeURIComponent(validation.url)}`;
 }
 
 export type AdsCopyDictionary = {
