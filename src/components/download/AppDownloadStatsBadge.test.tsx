@@ -55,14 +55,14 @@ describe("AppDownloadStatsBadge", () => {
     await waitFor(() => {
       expect(
         screen.getByTestId("app-download-stats-xconnect"),
-      ).toHaveTextContent("累计下载量：12,480 · 商店 8,360 · 直装 4,120");
+      ).toHaveTextContent("累计下载量：12,480 · 商店 8,360 · 安装量 —");
     });
 
     rerender(<AppDownloadStatsBadge appId="xconnect-app" isChinese={false} />);
     await waitFor(() => {
       expect(
         screen.getByTestId("app-download-stats-xconnect"),
-      ).toHaveTextContent("Total downloads: 12,480 · Stores 8,360 · Direct 4,120");
+      ).toHaveTextContent("Total downloads: 12,480 · Stores 8,360 · Installs —");
     });
   });
 
