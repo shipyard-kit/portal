@@ -53,6 +53,23 @@ describe("referral authentication navigation", () => {
     );
   });
 
+  it("preserves relative /api/auth/ad-tier-handoff?return_to=... across login and register", () => {
+    const handoffPath =
+      "/api/auth/ad-tier-handoff?return_to=" +
+      encodeURIComponent("https://xworktech.com/docs/getting-started/?lang=zh");
+    expect(safeAuthDestination(handoffPath)).toBe(handoffPath);
+
+    const loginHref = buildAuthHref("/login", handoffPath);
+    const parsedLogin = new URL(loginHref, "https://console.svc.plus");
+    expect(parsedLogin.pathname).toBe("/login");
+    expect(parsedLogin.searchParams.get("redirect")).toBe(handoffPath);
+
+    const registerHref = buildAuthHref("/register", handoffPath);
+    const parsedRegister = new URL(registerHref, "https://console.svc.plus");
+    expect(parsedRegister.pathname).toBe("/register");
+    expect(parsedRegister.searchParams.get("returnTo")).toBe(handoffPath);
+  });
+
   it("builds OAuth hrefs for apple with safe destination and referral code", () => {
     const href = buildOAuthHref("apple", "/panel/subscription", "ab12cd34");
     const parsed = new URL(href, "https://console.svc.plus");

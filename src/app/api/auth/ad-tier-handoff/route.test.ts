@@ -45,9 +45,10 @@ describe("/api/auth/ad-tier-handoff route", () => {
     for (const candidate of [
       "",
       "https://evil.example/blogs/post",
-      "https://xworktech.com/docs/intro/",
+      "https://evil.example/products/xworkmate",
       "http://xworktech.com/blogs/post",
-      "https://xworktech.com/blogs/../docs/secret",
+      "https://xworktech.com:8443/products/xworkmate",
+      "https://xworktech.com/blogs/../products/secret",
     ]) {
       const url = candidate
         ? `https://console.svc.plus/api/auth/ad-tier-handoff?return_to=${encodeURIComponent(candidate)}`
@@ -165,5 +166,88 @@ describe("/api/auth/ad-tier-handoff route", () => {
     if (verified.ok) {
       expect(verified.tier).toBe("free");
     }
+  });
+
+  it("redirects guest with prompt=login to /login?redirect=/api/auth/ad-tier-handoff?return_to=...", async () => {
+    mocks.getAccountSession.mockResolvedValue({ user: null });
+    const docsTarget = "https://xworktech.com/docs/getting-started/?lang=zh";
+
+    const res = await GET(
+      new NextRequest(
+        `https://console.svc.plus/api/auth/ad-tier-handoff?return_to=${encodeURIComponent(docsTarget)}&prompt=login`,
+      ),
+    );
+    expect(res.status).toBe(302);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const location = res.headers.get("location");
+    expect(location).toBe(
+      `/login?redirect=${encodeURIComponent(`/api/auth/ad-tier-handoff?return_to=${encodeURIComponent(docsTarget)}`)}`,
+    );
+  });
+
+  it("ignores prompt=login for already authenticated users and immediately syncs /docs/_api/ad-tier/sync", async () => {
+    mocks.getAccountSession.mockResolvedValue({
+      user: { id: "u-docs-paid", role: "user" },
+      token: "session-token-" + "0".repeat(8),
+    });
+    fetchMock.mockResolvedValue(
+      Response.json({
+        authenticated: true,
+        hasActivePaidSubscription: true,
+        tier: "paid",
+      }),
+    );
+
+    const docsTarget = "https://xworktech.com/docs/xworkmate/quickstart/";
+    const res = await GET(
+      new NextRequest(
+        `https://console.svc.plus/api/auth/ad-tier-handoff?return_to=${encodeURIComponent(docsTarget)}&prompt=login`,
+      ),
+    );
+    expect(res.status).toBe(302);
+    const redirectUrl = new URL(res.headers.get("location")!);
+    expect(redirectUrl.origin).toBe("https://xworktech.com");
+    expect(redirectUrl.pathname).toBe("/docs/_api/ad-tier/sync");
+    expect(redirectUrl.searchParams.get("return_to")).toBe(
+      "/docs/xworkmate/quickstart/",
+    );
+
+    const verified = verifyAdTierToken(
+      redirectUrl.searchParams.get("token")!,
+      process.env.AD_TIER_SIGNING_SECRET!,
+    );
+    expect(verified.ok).toBe(true);
+    if (verified.ok) {
+      expect(verified.tier).toBe("paid");
+    }
+  });
+
+  it("routes homepage '/' and '/products/*' sync through /docs/_api/ad-tier/sync with full-site Path=/ cookie", async () => {
+    mocks.getAccountSession.mockResolvedValue({
+      user: { id: "u-home-paid", role: "user" },
+      token: "session-token-" + "1".repeat(8),
+    });
+    fetchMock.mockResolvedValue(
+      Response.json({
+        authenticated: true,
+        hasActivePaidSubscription: true,
+        tier: "paid",
+      }),
+    );
+
+    const homeTarget = "https://xworktech.com/products/xworkmate";
+    const res = await GET(
+      new NextRequest(
+        `https://console.svc.plus/api/auth/ad-tier-handoff?return_to=${encodeURIComponent(homeTarget)}`,
+      ),
+    );
+    expect(res.status).toBe(302);
+    const redirectUrl = new URL(res.headers.get("location")!);
+    expect(redirectUrl.origin).toBe("https://xworktech.com");
+    expect(redirectUrl.pathname).toBe("/docs/_api/ad-tier/sync");
+    expect(redirectUrl.searchParams.get("return_to")).toBe(
+      "/products/xworkmate",
+    );
   });
 });

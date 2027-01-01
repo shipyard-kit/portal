@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import BoundaryLink from "@/components/common/BoundaryLink";
 import {
+  BookOpen,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -13,6 +14,8 @@ import {
   UserRoundX,
 } from "lucide-react";
 
+import { buildContentAccountBridgeUrl } from "@/lib/ads-config";
+import { COMPANY_SITE_URL } from "@/lib/company";
 import { usePublicNavigation } from "@/lib/use-public-navigation";
 import { hasPublicUserEmail } from "@lib/publicUserIdentity";
 import { useUserStore } from "@lib/userStore";
@@ -186,6 +189,16 @@ export default function Header({
     }
   };
 
+  const homeBridgeHref = buildContentAccountBridgeUrl(home, Boolean(user));
+  const docsBridgeHref = buildContentAccountBridgeUrl(
+    `${COMPANY_SITE_URL}/docs/`,
+    Boolean(user),
+  );
+  const blogsBridgeHref = buildContentAccountBridgeUrl(
+    `${COMPANY_SITE_URL}/blogs/`,
+    Boolean(user),
+  );
+
   return (
     <header className="sticky top-0 z-30 overflow-visible border-b border-[color:var(--color-surface-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text)] shadow-[var(--shadow-soft)] backdrop-blur-xl transition-colors">
       <div className="flex items-center justify-between px-3 py-2.5 sm:px-4 md:px-5">
@@ -230,8 +243,23 @@ export default function Header({
 
         <div className="flex shrink-0 items-center justify-end gap-3 pl-3">
           <div className="flex items-center gap-2 sm:gap-3">
+            <a
+              href={docsBridgeHref}
+              className="tactile-button tactile-button-soft hidden items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--color-text-subtle)] hover:text-[var(--color-text)] transition-colors lg:inline-flex sm:px-3 sm:text-caption"
+              aria-label={zh ? "文档中心" : "Docs"}
+            >
+              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{zh ? "文档" : "Docs"}</span>
+            </a>
+            <a
+              href={blogsBridgeHref}
+              className="tactile-button tactile-button-soft hidden items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--color-text-subtle)] hover:text-[var(--color-text)] transition-colors lg:inline-flex sm:px-3 sm:text-caption"
+              aria-label={zh ? "技术博客" : "Blogs"}
+            >
+              <span>{zh ? "博客" : "Blogs"}</span>
+            </a>
             <BoundaryLink
-              href={home}
+              href={homeBridgeHref}
               className="tactile-button tactile-button-soft inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--color-text-subtle)] hover:text-[var(--color-text)] transition-colors sm:px-3 sm:text-caption"
               aria-label={zh ? "返回主页" : "Back to homepage"}
             >
