@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-const DOCS_MANIFEST_URL = 'https://dl.svc.plus/dl-index/docs-manifest.json'
+const DOCS_MANIFEST_URL = 'https://dl.xworktech.com/dl-index/docs-manifest.json'
 
 export async function GET() {
   try {

@@ -94,7 +94,7 @@ async function fetchLatestRelease(
     };
   } catch (error) {
     // A single repository being unavailable must not hide the other products
-    // or the existing dl.svc.plus fallback catalog.
+    // or the existing dl.xworktech.com fallback catalog.
     console.warn(
       `Unable to read GitHub Release for ${target.productId}:`,
       error,

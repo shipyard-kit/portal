@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-const ARTIFACTS_MANIFEST_URL = 'https://dl.svc.plus/dl-index/artifacts-manifest.json'
+const ARTIFACTS_MANIFEST_URL = 'https://dl.xworktech.com/dl-index/artifacts-manifest.json'
 
 export async function GET() {
   try {

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import AppDownloadStatsBadge from "@/components/download/AppDownloadStatsBadge";
 import CopyButton from "@/components/download/CopyButton";
 import { Github } from "@/components/icons/brand";
 import { useLanguage } from "@i18n/LanguageProvider";
@@ -136,11 +137,11 @@ function mirrorBadgeText(
   const baseLabel =
     sourceRegion === "cn"
       ? isChinese
-        ? "阿里云 OSS 镜像 (cn-dl.svc.plus)"
-        : "Aliyun OSS Mirror (cn-dl.svc.plus)"
+        ? "阿里云 OSS 镜像 (cn-dl.xworktech.com)"
+        : "Aliyun OSS Mirror (cn-dl.xworktech.com)"
       : isChinese
-        ? "Cloudflare R2 镜像 (dl.svc.plus)"
-        : "Cloudflare R2 Mirror (dl.svc.plus)";
+        ? "Cloudflare R2 镜像 (dl.xworktech.com)"
+        : "Cloudflare R2 Mirror (dl.xworktech.com)";
   const custom = isChinese
     ? mirrors[sourceRegion]?.labelZh
     : mirrors[sourceRegion]?.label;
@@ -935,6 +936,11 @@ export default function DownloadCatalog({
                   <h3 className="mt-4 text-xl font-semibold tracking-[-0.03em] text-heading">
                     {productName}
                   </h3>
+                  <AppDownloadStatsBadge
+                    appId={product.id}
+                    isChinese={isChinese}
+                    className="mt-2"
+                  />
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {product.docsUrl ? (

@@ -1,7 +1,7 @@
 import type { DirListing } from './types'
 import fallbackOfflinePackage from '../../../public/_build/offline-package.json'
 
-const OFFLINE_PACKAGE_URL = 'https://dl.svc.plus/dl-index/offline-package-manifest.json'
+const OFFLINE_PACKAGE_URL = 'https://dl.xworktech.com/dl-index/offline-package-manifest.json'
 
 /**
  * Fetch the offline-package download listings
@@ -9,7 +9,7 @@ const OFFLINE_PACKAGE_URL = 'https://dl.svc.plus/dl-index/offline-package-manife
 async function fetchOfflinePackageListings(options?: { useCache?: boolean }): Promise<DirListing[]> {
   try {
     const response = await fetch(OFFLINE_PACKAGE_URL, {
-      // 同 artifacts 清单：默认缓存一小时，避免每次渲染都回源 dl.svc.plus。
+      // 同 artifacts 清单：默认缓存一小时，避免每次渲染都回源 dl.xworktech.com。
       next: { revalidate: options?.useCache === false ? 0 : 3600 },
     })
 
