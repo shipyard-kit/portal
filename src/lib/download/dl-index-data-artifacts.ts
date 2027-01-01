@@ -3,8 +3,8 @@ import 'server-only'
 import type { DirListing } from '@lib/download/types'
 import fallbackArtifacts from '../../../public/_build/artifacts-manifest.json'
 
-const ARTIFACTS_MANIFEST_URL = 'https://dl.svc.plus/dl-index/artifacts-manifest.json'
-const FALLBACK_LISTINGS_URL = 'https://dl.svc.plus/dl-index/offline-package-manifest.json'
+const ARTIFACTS_MANIFEST_URL = 'https://dl.xworktech.com/dl-index/artifacts-manifest.json'
+const FALLBACK_LISTINGS_URL = 'https://dl.xworktech.com/dl-index/offline-package-manifest.json'
 const REMOTE_ARTIFACTS_ENABLED = process.env.ALLOW_REMOTE_DL_FETCH === 'true'
 const LOCAL_FALLBACK_ARTIFACTS = Array.isArray(fallbackArtifacts)
   ? (fallbackArtifacts as DirListing[])

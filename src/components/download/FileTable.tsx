@@ -93,7 +93,7 @@ export default function FileTable({
             {filtered.map((item) => {
               const downloadUrl = item.href.startsWith("http")
                 ? item.href
-                : `https://dl.svc.plus${item.href}`;
+                : `https://dl.xworktech.com${item.href}`;
 
               return (
                 <tr

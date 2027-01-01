@@ -59,7 +59,7 @@ describe("download channels config & resolution", () => {
         { cn: { synced: true }, global: { synced: true } },
       ),
     ).toMatchObject({
-      href: "https://cn-dl.svc.plus/releases/xconnect/v1.0.0/xconnect-windows.msi",
+      href: "https://cn-dl.xworktech.com/releases/xconnect/v1.0.0/xconnect-windows.msi",
       sourceRegion: "cn",
       fallback: false,
     });
@@ -72,7 +72,7 @@ describe("download channels config & resolution", () => {
         { cn: { synced: false }, global: { synced: true } },
       ),
     ).toMatchObject({
-      href: "https://dl.svc.plus/releases/xconnect/v1.0.0/xconnect-windows.msi",
+      href: "https://dl.xworktech.com/releases/xconnect/v1.0.0/xconnect-windows.msi",
       sourceRegion: "global",
       fallback: true,
     });
@@ -106,8 +106,8 @@ describe("download channels config & resolution", () => {
       JSON.stringify({
         schemaVersion: 1,
         mirrors: {
-          cn: { baseUrl: "https://cn-dl.svc.plus/", enabled: true },
-          global: { baseUrl: "https://dl.svc.plus/", enabled: true },
+          cn: { baseUrl: "https://cn-dl.xworktech.com/", enabled: true },
+          global: { baseUrl: "https://dl.xworktech.com/", enabled: true },
         },
         products: {
           xconnect: {
@@ -131,7 +131,7 @@ describe("download channels config & resolution", () => {
 
     process.env.DOWNLOAD_CHANNELS_CONFIG_PATH = configPath;
     const loaded = await loadDownloadChannelsConfig();
-    expect(loaded.mirrors.cn.baseUrl).toBe("https://cn-dl.svc.plus");
+    expect(loaded.mirrors.cn.baseUrl).toBe("https://cn-dl.xworktech.com");
     expect(loaded.products.xconnect.matrixPath).toBe(
       "/releases/xconnect/release-matrix.json",
     );
@@ -142,9 +142,9 @@ describe("download channels config & resolution", () => {
 
     expect(
       signMirrorUrl(
-        "https://cn-dl.svc.plus/releases/xconnect/v1/x.dmg",
+        "https://cn-dl.xworktech.com/releases/xconnect/v1/x.dmg",
         loaded.mirrors.cn,
       ),
-    ).toBe("https://cn-dl.svc.plus/releases/xconnect/v1/x.dmg");
+    ).toBe("https://cn-dl.xworktech.com/releases/xconnect/v1/x.dmg");
   });
 });

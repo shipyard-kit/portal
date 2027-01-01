@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Apple, ArrowUpRight } from "lucide-react";
 
+import AppDownloadStatsBadge from "./AppDownloadStatsBadge";
 import CopyButton from "./CopyButton";
 
 import { useLanguage } from "@i18n/LanguageProvider";
@@ -201,6 +202,11 @@ export default function XConnectDownloads({
               {entry.tag}
             </p>
           )}
+          <AppDownloadStatsBadge
+            appId={product.id}
+            isChinese={zh}
+            className="mt-2"
+          />
         </div>
         <a
           href={product.releaseUrl}

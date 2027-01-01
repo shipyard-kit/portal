@@ -178,7 +178,7 @@ describe("DownloadCatalog pure-presentation UI", () => {
     });
     expect(primaryDownload).toHaveAttribute(
       "href",
-      "https://cn-dl.svc.plus/releases/xconnect/latest-43702841981-33947f3/xconnect.dmg",
+      "https://cn-dl.xworktech.com/releases/xconnect/latest-43702841981-33947f3/xconnect.dmg",
     );
 
     // Switch Windows format from .msi to .zip
@@ -186,14 +186,14 @@ describe("DownloadCatalog pure-presentation UI", () => {
     const windowsLinks = screen.getAllByRole("link", { name: "下载" });
     expect(windowsLinks[0]).toHaveAttribute(
       "href",
-      "https://cn-dl.svc.plus/releases/xconnect/latest-43702841981-33947f3/xconnect-windows.zip",
+      "https://cn-dl.xworktech.com/releases/xconnect/latest-43702841981-33947f3/xconnect-windows.zip",
     );
 
     // Switch to Global R2 mirror
     fireEvent.click(screen.getByRole("button", { name: /全球 \/ 海外 · R2/ }));
     expect(primaryDownload).toHaveAttribute(
       "href",
-      "https://dl.svc.plus/releases/xconnect/latest-43702841981-33947f3/xconnect.dmg",
+      "https://dl.xworktech.com/releases/xconnect/latest-43702841981-33947f3/xconnect.dmg",
     );
 
     // Switch to App Store channel -> shows coming_soon slots without removing mirror fallback
@@ -206,7 +206,7 @@ describe("DownloadCatalog pure-presentation UI", () => {
     fireEvent.click(screen.getByRole("button", { name: "稳定版" }));
     expect(screen.getByRole("link", { name: /先用镜像直装/ })).toHaveAttribute(
       "href",
-      "https://dl.svc.plus/releases/xconnect/v1.0.0/xconnect.dmg",
+      "https://dl.xworktech.com/releases/xconnect/v1.0.0/xconnect.dmg",
     );
 
     // Back to Latest track and verify iOS .ipa is folded into advanced sideload section
@@ -238,7 +238,7 @@ describe("XConnect APP downloads", () => {
     expect(screen.getByLabelText("复制 DMG SHA-256")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "DMG" })).toHaveAttribute(
       "href",
-      "https://dl.svc.plus/releases/xconnect/v1.0.0/xconnect.dmg",
+      "https://dl.xworktech.com/releases/xconnect/v1.0.0/xconnect.dmg",
     );
 
     expect(screen.getByRole("link", { name: /CN ·/ })).toHaveAttribute(
@@ -273,7 +273,7 @@ describe("XConnect APP downloads", () => {
     expect(screen.queryByRole("link", { name: "IPA" })).toBeNull();
     expect(screen.getByRole("link", { name: "DMG" })).toHaveAttribute(
       "href",
-      "https://cn-dl.svc.plus/releases/xconnect/v1.0.0/xconnect.dmg",
+      "https://cn-dl.xworktech.com/releases/xconnect/v1.0.0/xconnect.dmg",
     );
   });
 

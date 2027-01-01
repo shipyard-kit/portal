@@ -358,7 +358,7 @@ function toDownloadUrl(href: string, mirrorBaseUrl: string): string {
 
 function flattenFiles(
   listings: DirListing[],
-  mirrorBaseUrl = "https://dl.svc.plus",
+  mirrorBaseUrl = "https://dl.xworktech.com",
 ): DownloadAsset[] {
   const files: Array<DownloadAsset & { sourcePath: string }> = [];
 
@@ -411,7 +411,7 @@ function getLatestAsset(
   });
 
   // Prefer the direct GitHub Release asset when both the release and the
-  // dl.svc.plus mirror contain the same product. The mirror remains the
+  // dl.xworktech.com mirror contain the same product. The mirror remains the
   // fallback for offline bundles and for releases that have not been fetched.
   return (
     matchingAssets.find((asset) => asset.source === "github-release") ??
@@ -429,7 +429,7 @@ export function buildDownloadCatalog(
   options?: BuildDownloadCatalogOptions,
 ): DownloadCatalogProduct[] {
   const mirrorBaseUrl =
-    options?.channelsConfig?.mirrors.global.baseUrl || "https://dl.svc.plus";
+    options?.channelsConfig?.mirrors.global.baseUrl || "https://dl.xworktech.com";
   const files = flattenFiles(listings, mirrorBaseUrl);
 
   return PRODUCT_DEFINITIONS.map(

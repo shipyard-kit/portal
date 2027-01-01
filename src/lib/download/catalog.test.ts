@@ -49,7 +49,7 @@ describe("buildDownloadCatalog", () => {
         .find((product) => product.id === "xconnect-app")
         ?.platforms.find((platform) => platform.id === "windows")?.asset?.href,
     ).toBe(
-      "https://dl.svc.plus/releases/xconnect/windows/xconnect-windows-x64.msi",
+      "https://dl.xworktech.com/releases/xconnect/windows/xconnect-windows-x64.msi",
     );
     expect(
       catalog

@@ -123,7 +123,7 @@ export default async function DownloadListing({
   const latestModified = getLatestModified(listing);
   const displayTitle = formatSegmentLabel(segments[segments.length - 1] ?? "");
   const relativePath = segments.join("/");
-  const remotePath = `https://dl.svc.plus/${listing.path}`;
+  const remotePath = `https://dl.xworktech.com/${listing.path}`;
 
   return (
     <PublicPageShell>

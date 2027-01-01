@@ -72,7 +72,7 @@ describe("release-matrix loader", () => {
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockRejectedValueOnce(new Error("cn catalog timeout"))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ schemaVersion: 1, products: { xconnect: { releaseMatrixUrl: "https://dl.svc.plus/releases/xconnect/release-matrix.json" } } }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ schemaVersion: 1, products: { xconnect: { releaseMatrixUrl: "https://dl.xworktech.com/releases/xconnect/release-matrix.json" } } }), { status: 200 }))
       .mockResolvedValueOnce(
         new Response(JSON.stringify(SAMPLE_MATRIX), {
           status: 200,
@@ -94,7 +94,7 @@ describe("release-matrix loader", () => {
     );
     expect(fetchMock).toHaveBeenNthCalledWith(
       3,
-      "https://dl.svc.plus/releases/xconnect/release-matrix.json",
+      "https://dl.xworktech.com/releases/xconnect/release-matrix.json",
       expect.any(Object),
     );
     expect(result?.fetchedFrom).toBe("global");
@@ -106,12 +106,12 @@ describe("release-matrix loader", () => {
   it("uses the distribution catalog and rejects matrix URLs outside the configured mirror", async () => {
     const fetchMock = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(new Response(JSON.stringify({ schemaVersion: 1, products: { xconnect: { releaseMatrixUrl: "https://evil.example/matrix.json" } } }), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ schemaVersion: 1, products: { xconnect: { releaseMatrixUrl: "https://cn-dl.svc.plus/releases/xconnect/release-matrix.json" } } }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ schemaVersion: 1, products: { xconnect: { releaseMatrixUrl: "https://cn-dl.xworktech.com/releases/xconnect/release-matrix.json" } } }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify(SAMPLE_MATRIX), { status: 200 }));
     const result = await fetchProductReleaseMatrix("xconnect", DEFAULT_DOWNLOAD_CHANNELS_CONFIG, "global", fetchMock);
     expect(fetchMock).toHaveBeenNthCalledWith(1, "https://repo.svc.plus/repo-index.json", expect.any(Object));
     expect(fetchMock).toHaveBeenNthCalledWith(2, "https://cn-repo.svc.plus/repo-index.json", expect.any(Object));
-    expect(fetchMock).toHaveBeenNthCalledWith(3, "https://cn-dl.svc.plus/releases/xconnect/release-matrix.json", expect.any(Object));
+    expect(fetchMock).toHaveBeenNthCalledWith(3, "https://cn-dl.xworktech.com/releases/xconnect/release-matrix.json", expect.any(Object));
     expect(result?.matrix.product).toBe("xconnect");
   });
 
@@ -119,18 +119,18 @@ describe("release-matrix loader", () => {
     const published = { ...SAMPLE_MATRIX.channels.latest, tag: "build-promoted" };
     const matrix = { ...SAMPLE_MATRIX, history: [{ tag: "build-promoted", version: "1.0.0", channel: "latest", matrixPath: "/releases/xconnect/build-promoted/matrix.json" }] };
     const fetchMock = vi.fn<typeof fetch>()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ schemaVersion: 1, products: { xconnect: { latest: { tag: "build-promoted" }, releaseMatrixUrl: "https://dl.svc.plus/releases/xconnect/release-matrix.json" } } }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ schemaVersion: 1, products: { xconnect: { latest: { tag: "build-promoted" }, releaseMatrixUrl: "https://dl.xworktech.com/releases/xconnect/release-matrix.json" } } }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify(matrix), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify(published), { status: 200 }));
     const result = await fetchProductReleaseMatrix("xconnect", DEFAULT_DOWNLOAD_CHANNELS_CONFIG, "global", fetchMock);
     expect(result?.matrix.channels.latest?.tag).toBe("build-promoted");
-    expect(fetchMock).toHaveBeenNthCalledWith(3, "https://dl.svc.plus/releases/xconnect/build-promoted/matrix.json", expect.any(Object));
+    expect(fetchMock).toHaveBeenNthCalledWith(3, "https://dl.xworktech.com/releases/xconnect/build-promoted/matrix.json", expect.any(Object));
   });
 
   it("hides stable until distribution promotes one", async () => {
     const matrix = { ...SAMPLE_MATRIX, channels: { ...SAMPLE_MATRIX.channels, stable: { ...SAMPLE_MATRIX.channels.latest, tag: "stable-not-promoted", channel: "stable" } } };
     const fetchMock = vi.fn<typeof fetch>()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ schemaVersion: 1, products: { xconnect: { stable: null, releaseMatrixUrl: "https://dl.svc.plus/releases/xconnect/release-matrix.json" } } }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ schemaVersion: 1, products: { xconnect: { stable: null, releaseMatrixUrl: "https://dl.xworktech.com/releases/xconnect/release-matrix.json" } } }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify(matrix), { status: 200 }));
     const result = await fetchProductReleaseMatrix("xconnect", DEFAULT_DOWNLOAD_CHANNELS_CONFIG, "global", fetchMock);
     expect(result?.matrix.channels.stable).toBeNull();

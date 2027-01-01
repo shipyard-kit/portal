@@ -136,7 +136,7 @@ export const DEFAULT_DOWNLOAD_CHANNELS_CONFIG: DownloadChannelsConfig = {
     cn: {
       id: "cn-oss",
       provider: "aliyun-oss",
-      baseUrl: "https://cn-dl.svc.plus",
+      baseUrl: "https://cn-dl.xworktech.com",
       label: "China Mainland (Aliyun OSS)",
       labelZh: "中国大陆镜像（阿里云 OSS）",
       authMode: "public-cdn-capped",
@@ -145,7 +145,7 @@ export const DEFAULT_DOWNLOAD_CHANNELS_CONFIG: DownloadChannelsConfig = {
     global: {
       id: "global-r2",
       provider: "cloudflare-r2",
-      baseUrl: "https://dl.svc.plus",
+      baseUrl: "https://dl.xworktech.com",
       label: "Global (Cloudflare R2)",
       labelZh: "全球镜像（Cloudflare R2）",
       authMode: "public",
