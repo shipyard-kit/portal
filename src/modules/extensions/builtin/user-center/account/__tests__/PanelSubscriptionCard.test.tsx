@@ -76,7 +76,7 @@ describe("PanelSubscriptionCard", () => {
         usageSummary={{
           accountUuid: "wl-1",
           totalBytes: 0,
-          periodEnd: "2027-01-01T00:00:00.000Z",
+          periodEnd: future,
           planAssignmentStatus: "assigned",
           isWhitelistFree: true,
           networkAccessState: "active",
@@ -106,7 +106,7 @@ describe("PanelSubscriptionCard", () => {
         usageSummary={{
           accountUuid: "wl-2",
           totalBytes: 0,
-          periodEnd: "2027-01-01T00:00:00.000Z",
+          periodEnd: future,
           currentPlan: {
             displayName: "白名单免费体验组",
           },
