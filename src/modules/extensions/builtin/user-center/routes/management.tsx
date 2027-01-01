@@ -7,13 +7,16 @@ import useSWR from "swr";
 import {
   BarChart3,
   Mail,
+  Megaphone,
   Server,
   ShieldCheck,
   UsersRound,
 } from "lucide-react";
 
 import Card from "../components/Card";
+import AdsManagementPanel from "../management/components/AdsManagementPanel";
 import EmailManagementPanel from "../management/components/EmailManagementPanel";
+import { adsCopy } from "@/lib/ads-config";
 import { emailCopy } from "@/lib/email-preferences";
 import TrendChart, {
   type MetricsSeries,
@@ -108,7 +111,7 @@ const accessOperations = {
   resume: ["恢复流量", "恢复节点授权，仍受套餐、配额及其他访问规则约束。"],
 } as const;
 
-type ManagementTab = "users" | "permissions" | "groups" | "email";
+type ManagementTab = "users" | "permissions" | "groups" | "email" | "ads";
 
 function createDeleteRequestId(): string {
   if (
@@ -251,11 +254,18 @@ export default function UserCenterManagementRoute({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
+    const requestedTab = params.get("tab");
     if (
       params.get("connected") === "google-drive" ||
-      params.get("tab") === "groups"
+      requestedTab === "groups"
     ) {
       setManagementTab("groups");
+    } else if (requestedTab === "ads") {
+      setManagementTab("ads");
+    } else if (requestedTab === "email") {
+      setManagementTab("email");
+    } else if (requestedTab === "permissions") {
+      setManagementTab("permissions");
     }
   }, []);
 
@@ -858,6 +868,9 @@ export default function UserCenterManagementRoute({
     ...(user?.isRoot
       ? [{ id: "email" as const, label: emailCopy(language).tab, Icon: Mail }]
       : []),
+    ...(isEffectiveAdmin
+      ? [{ id: "ads" as const, label: adsCopy(language).tab, Icon: Megaphone }]
+      : []),
   ];
 
   return (
@@ -1044,6 +1057,12 @@ export default function UserCenterManagementRoute({
       {activeTab === "email" && user?.isRoot ? (
         <div className="p-4 sm:p-5">
           <EmailManagementPanel />
+        </div>
+      ) : null}
+
+      {activeTab === "ads" && isEffectiveAdmin ? (
+        <div className="p-4 sm:p-5">
+          <AdsManagementPanel />
         </div>
       ) : null}
 

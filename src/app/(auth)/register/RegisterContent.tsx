@@ -24,6 +24,7 @@ import {
   markXConnectReturnNoticePending,
   USER_CENTER_PATH,
 } from "@/lib/xconnect-return-notice";
+import { emitClgSignUpEvent } from "@/lib/clg-attribution";
 import { useReferralAttribution } from "@/state/referral-attribution";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -579,6 +580,7 @@ export default function RegisterContent({
       }
 
       useReferralAttribution.getState().clear();
+      emitClgSignUpEvent("email");
 
       const postAuthDestination = fromXConnectApp ? USER_CENTER_PATH : returnTo;
 
