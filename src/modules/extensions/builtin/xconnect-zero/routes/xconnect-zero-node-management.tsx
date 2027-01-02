@@ -1452,6 +1452,206 @@ export default function XConnectZeroNodeManagement(): JSX.Element {
             {zh ? "重新检测" : "Check again"}
           </Button>
         </div>
+
+      </header>
+
+      <div className="grid gap-4 xl:grid-cols-2">
+        <section aria-label={zh ? "加入进度" : "Join progress"} className="xl:col-span-2 flex flex-wrap gap-6 rounded border border-[color:var(--color-surface-border)] p-3 text-sm">
+          <span className="font-semibold">{zh ? "接入流程" : "Join process"}</span>
+          <span>{zh ? "One 提交申请" : "One submits request"}</span>
+          <span>→ {zh ? "等待确认" : "Awaiting approval"}</span>
+          <span>→ {zh ? "等待设备应用" : "Awaiting device application"}</span>
+        </section>
+        <div>          <Frame title={zh ? "待确认 One 注册" : "Pending One registrations"}>
+            <div className="p-5">
+              <p className="text-sm text-[var(--color-text-muted)]">
+                {zh
+                  ? "待确认的 One 尚无网络访问权限。以下是设备声明信息，不是硬件认证。批准后，在线 One 将获取所选网络的配置并启动 WireGuard/Xray 连接；不会跨网络迁移。"
+                  : "Pending One requests have no network access. These are device declarations, not hardware attestation. After approval, an online One retrieves the selected network's configuration and starts WireGuard/Xray; it cannot migrate to another network."}
+              </p>
+              {registrationMessage ? (
+                <p className="mt-4 text-sm text-[var(--color-text-muted)]">
+                  {registrationMessage}
+                </p>
+              ) : (
+                <div className="mt-4 space-y-3">
+                  {registrationsHasMore ? (
+                    <p className="text-xs text-[var(--color-text-muted)]">
+                      {zh
+                        ? "仅显示最近 100 条注册记录；更早记录未展示。"
+                        : "Only the latest 100 registration records are shown; older records are not displayed."}
+                    </p>
+                  ) : null}
+                  {pendingRegistrations.map((registration) => {
+                    const authorizedNetwork = networks.find(
+                      (network) => network.id === registration.network_id,
+                    );
+                    const selectedRegistrationNetwork =
+                      registrationNetworks[registration.registration_id] ?? "";
+                    const canAct =
+                      writeReady &&
+                      registrationState === "ready" &&
+                      !registrationExpired(registration) &&
+                      Boolean(authorizedNetwork) &&
+                      selectedRegistrationNetwork === registration.network_id;
+                    return (
+                      <div
+                        key={registration.registration_id}
+                        className="rounded border border-[color:var(--color-surface-border)] p-4"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <b className="block text-sm text-[var(--color-heading)]">
+                              {registration.name || registration.device_id}
+                            </b>
+                            <p className="mt-1 text-xs text-[var(--color-text-subtle)]">
+                              {registration.device_id} · {registration.platform}{" "}
+                              · {registration.hostname || "—"}
+                            </p>
+                            <p className="mt-2 break-all text-xs text-[var(--color-text-muted)]">
+                              {zh ? "WG 公钥指纹" : "WG public-key fingerprint"}
+                              :{" "}
+                              {registration.wireguard_public_key_fingerprint ||
+                                "—"}
+                            </p>
+                            <p className="mt-1 text-xs text-[var(--color-text-muted)]">
+                              {zh ? "到期时间" : "Expires at"}:{" "}
+                              {new Date(registration.expires_at).toLocaleString(
+                                zh ? "zh-CN" : "en-US",
+                              )}
+                              {registrationExpired(registration)
+                                ? zh
+                                  ? " · 已过期"
+                                  : " · Expired"
+                                : ""}
+                            </p>
+                            <p className="mt-1 text-xs text-[var(--color-text-muted)]">
+                              {zh
+                                ? "声明字段，仅用于人工核对；不代表硬件可信认证。"
+                                : "Declared fields for human review only; not hardware attestation."}
+                            </p>
+                          </div>
+                          <span className="rounded-full bg-[var(--color-warning-muted)] px-2 py-1 text-xs text-[var(--color-warning-foreground)]">
+                            {zh ? "待确认" : "Pending"}
+                          </span>
+                        </div>
+                        <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                          <div>
+                            <label
+                              htmlFor={`xconnect-registration-network-${registration.registration_id}`}
+                              className="text-xs font-semibold text-[var(--color-heading)]"
+                            >
+                              {zh ? "确认所属网络" : "Confirm network"}
+                            </label>
+                            <select
+                              id={`xconnect-registration-network-${registration.registration_id}`}
+                              aria-label={`${zh ? "确认所属网络" : "Confirm network"} ${registration.device_id}`}
+                              value={selectedRegistrationNetwork}
+                              onChange={(event) =>
+                                selectRegistrationNetwork(
+                                  registration,
+                                  event.target.value,
+                                )
+                              }
+                              disabled={mutationPending || !authorizedNetwork}
+                              className="mt-1 w-full rounded border border-[color:var(--color-surface-border)] bg-[var(--color-surface)] px-2 py-2 text-sm disabled:opacity-50"
+                            >
+                              <option value="">
+                                {authorizedNetwork
+                                  ? zh
+                                    ? "请选择该申请所属网络"
+                                    : "Select this registration's network"
+                                  : zh
+                                    ? "所属网络不可用"
+                                    : "Registration network unavailable"}
+                              </option>
+                              {authorizedNetwork ? (
+                                <option value={authorizedNetwork.id}>
+                                  {authorizedNetwork.display_name} ·{" "}
+                                  {authorizedNetwork.id}
+                                </option>
+                              ) : null}
+                            </select>
+                            <p className="mt-1 text-xs text-[var(--color-text-muted)]">
+                              {zh
+                                ? `策略归属：${authorizedNetwork?.display_name ?? "无法验证"} · ${registration.network_id}；仅可确认该网络。`
+                                : `Policy owner: ${authorizedNetwork?.display_name ?? "unverified"} · ${registration.network_id}; only this network can be confirmed.`}
+                            </p>
+                          </div>
+                          <div className="flex items-end gap-2">
+                            <Button
+                              primary
+                              onClick={() =>
+                                openRegistrationAction(registration, "approve")
+                              }
+                              disabled={!canAct}
+                            >
+                              {mutationPending &&
+                              registrationAction === "approve" &&
+                              registrationTarget?.registration_id ===
+                                registration.registration_id ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : null}
+                              {zh ? "批准" : "Approve"}
+                            </Button>
+                            <Button
+                              onClick={() =>
+                                openRegistrationAction(registration, "reject")
+                              }
+                              disabled={!canAct}
+                            >
+                              {mutationPending &&
+                              registrationAction === "reject" &&
+                              registrationTarget?.registration_id ===
+                                registration.registration_id ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : null}
+                              {zh ? "拒绝" : "Reject"}
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              {registrationError ? (
+                <p
+                  role="alert"
+                  className="mt-4 rounded border border-[color:var(--color-warning-muted)] p-3 text-sm"
+                >
+                  {registrationError}
+                </p>
+              ) : null}
+            </div>
+          </Frame>
+</div>
+        <div><XConnectZeroPolicyPanel
+              zh={zh}
+              writeReady={writeReady}
+              activeNetwork={activeNetwork}
+              networks={networks}
+              devices={devices}
+              onSelectNetwork={changeNetwork}
+              onPolicySaved={handlePolicySaved}
+            /></div>
+        <section className="xl:col-span-2 rounded border border-[color:var(--color-surface-border)] p-4">
+          <h2 className="font-semibold">{zh ? "Gateway 状态" : "Gateway status"}</h2>
+          <div className="mt-3 space-y-2">
+            {networks.map((network) => {
+              const gateway = devices.find((device) => device.network_id === network.id && device.id === network.gateway_id && device.role === "gateway");
+              return <div key={network.id} className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                <span>{network.display_name}</span><code>{network.gateway_id}</code>
+                <span>{network.gateway_endpoint_host}:{network.gateway_endpoint_port}</span>
+                <span>{gateway?.connection_status === "recent_ack" && gateway.runtime_healthy === true ? (zh ? "健康" : "Healthy") : (zh ? "未确认健康" : "Health unconfirmed")}</span>
+                <span>{gateway?.last_seen_at ? new Date(gateway.last_seen_at).toLocaleString() : "—"}</span>
+              </div>;
+            })}
+          </div>
+        </section>
+      </div>
+      <details className="rounded border border-[color:var(--color-surface-border)] p-4">
+        <summary className="cursor-pointer font-semibold">{zh ? "高级管理" : "Advanced management"}</summary>
         <nav className="-mb-px flex gap-7">
           {(
             [
@@ -1470,8 +1670,6 @@ export default function XConnectZeroNodeManagement(): JSX.Element {
             </button>
           ))}
         </nav>
-      </header>
-
       {page === "overview" ? (
         <div className="space-y-5">
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -2076,169 +2274,6 @@ export default function XConnectZeroNodeManagement(): JSX.Element {
               </div>
             </Frame>
           ) : null}
-          <Frame title={zh ? "待确认 One 注册" : "Pending One registrations"}>
-            <div className="p-5">
-              <p className="text-sm text-[var(--color-text-muted)]">
-                {zh
-                  ? "待确认的 One 尚无网络访问权限。以下是设备声明信息，不是硬件认证。批准后，在线 One 将获取所选网络的配置并启动 WireGuard/Xray 连接；不会跨网络迁移。"
-                  : "Pending One requests have no network access. These are device declarations, not hardware attestation. After approval, an online One retrieves the selected network's configuration and starts WireGuard/Xray; it cannot migrate to another network."}
-              </p>
-              {registrationMessage ? (
-                <p className="mt-4 text-sm text-[var(--color-text-muted)]">
-                  {registrationMessage}
-                </p>
-              ) : (
-                <div className="mt-4 space-y-3">
-                  {registrationsHasMore ? (
-                    <p className="text-xs text-[var(--color-text-muted)]">
-                      {zh
-                        ? "仅显示最近 100 条注册记录；更早记录未展示。"
-                        : "Only the latest 100 registration records are shown; older records are not displayed."}
-                    </p>
-                  ) : null}
-                  {pendingRegistrations.map((registration) => {
-                    const authorizedNetwork = networks.find(
-                      (network) => network.id === registration.network_id,
-                    );
-                    const selectedRegistrationNetwork =
-                      registrationNetworks[registration.registration_id] ?? "";
-                    const canAct =
-                      writeReady &&
-                      registrationState === "ready" &&
-                      !registrationExpired(registration) &&
-                      Boolean(authorizedNetwork) &&
-                      selectedRegistrationNetwork === registration.network_id;
-                    return (
-                      <div
-                        key={registration.registration_id}
-                        className="rounded border border-[color:var(--color-surface-border)] p-4"
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <b className="block text-sm text-[var(--color-heading)]">
-                              {registration.name || registration.device_id}
-                            </b>
-                            <p className="mt-1 text-xs text-[var(--color-text-subtle)]">
-                              {registration.device_id} · {registration.platform}{" "}
-                              · {registration.hostname || "—"}
-                            </p>
-                            <p className="mt-2 break-all text-xs text-[var(--color-text-muted)]">
-                              {zh ? "WG 公钥指纹" : "WG public-key fingerprint"}
-                              :{" "}
-                              {registration.wireguard_public_key_fingerprint ||
-                                "—"}
-                            </p>
-                            <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                              {zh ? "到期时间" : "Expires at"}:{" "}
-                              {new Date(registration.expires_at).toLocaleString(
-                                zh ? "zh-CN" : "en-US",
-                              )}
-                              {registrationExpired(registration)
-                                ? zh
-                                  ? " · 已过期"
-                                  : " · Expired"
-                                : ""}
-                            </p>
-                            <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                              {zh
-                                ? "声明字段，仅用于人工核对；不代表硬件可信认证。"
-                                : "Declared fields for human review only; not hardware attestation."}
-                            </p>
-                          </div>
-                          <span className="rounded-full bg-[var(--color-warning-muted)] px-2 py-1 text-xs text-[var(--color-warning-foreground)]">
-                            {zh ? "待确认" : "Pending"}
-                          </span>
-                        </div>
-                        <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                          <div>
-                            <label
-                              htmlFor={`xconnect-registration-network-${registration.registration_id}`}
-                              className="text-xs font-semibold text-[var(--color-heading)]"
-                            >
-                              {zh ? "确认所属网络" : "Confirm network"}
-                            </label>
-                            <select
-                              id={`xconnect-registration-network-${registration.registration_id}`}
-                              aria-label={`${zh ? "确认所属网络" : "Confirm network"} ${registration.device_id}`}
-                              value={selectedRegistrationNetwork}
-                              onChange={(event) =>
-                                selectRegistrationNetwork(
-                                  registration,
-                                  event.target.value,
-                                )
-                              }
-                              disabled={mutationPending || !authorizedNetwork}
-                              className="mt-1 w-full rounded border border-[color:var(--color-surface-border)] bg-[var(--color-surface)] px-2 py-2 text-sm disabled:opacity-50"
-                            >
-                              <option value="">
-                                {authorizedNetwork
-                                  ? zh
-                                    ? "请选择该申请所属网络"
-                                    : "Select this registration's network"
-                                  : zh
-                                    ? "所属网络不可用"
-                                    : "Registration network unavailable"}
-                              </option>
-                              {authorizedNetwork ? (
-                                <option value={authorizedNetwork.id}>
-                                  {authorizedNetwork.display_name} ·{" "}
-                                  {authorizedNetwork.id}
-                                </option>
-                              ) : null}
-                            </select>
-                            <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-                              {zh
-                                ? `策略归属：${authorizedNetwork?.display_name ?? "无法验证"} · ${registration.network_id}；仅可确认该网络。`
-                                : `Policy owner: ${authorizedNetwork?.display_name ?? "unverified"} · ${registration.network_id}; only this network can be confirmed.`}
-                            </p>
-                          </div>
-                          <div className="flex items-end gap-2">
-                            <Button
-                              primary
-                              onClick={() =>
-                                openRegistrationAction(registration, "approve")
-                              }
-                              disabled={!canAct}
-                            >
-                              {mutationPending &&
-                              registrationAction === "approve" &&
-                              registrationTarget?.registration_id ===
-                                registration.registration_id ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : null}
-                              {zh ? "批准" : "Approve"}
-                            </Button>
-                            <Button
-                              onClick={() =>
-                                openRegistrationAction(registration, "reject")
-                              }
-                              disabled={!canAct}
-                            >
-                              {mutationPending &&
-                              registrationAction === "reject" &&
-                              registrationTarget?.registration_id ===
-                                registration.registration_id ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : null}
-                              {zh ? "拒绝" : "Reject"}
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-              {registrationError ? (
-                <p
-                  role="alert"
-                  className="mt-4 rounded border border-[color:var(--color-warning-muted)] p-3 text-sm"
-                >
-                  {registrationError}
-                </p>
-              ) : null}
-            </div>
-          </Frame>
           <Frame title={zh ? "已加入节点" : "Joined nodes"}>
             <div className="grid gap-3 border-b border-[color:var(--color-divider)] p-5 md:grid-cols-3">
               <label className="text-xs font-semibold text-[var(--color-text-muted)]">
@@ -2454,17 +2489,6 @@ export default function XConnectZeroNodeManagement(): JSX.Element {
                 </div>
               </div>
             </Frame>
-          </div>
-          <div className="lg:col-span-2">
-            <XConnectZeroPolicyPanel
-              zh={zh}
-              writeReady={writeReady}
-              activeNetwork={activeNetwork}
-              networks={networks}
-              devices={devices}
-              onSelectNetwork={changeNetwork}
-              onPolicySaved={handlePolicySaved}
-            />
           </div>
           <div className="lg:col-span-2">
             <Frame title={zh ? "账号授权绑定" : "Authorized Accounts"}>
@@ -2794,6 +2818,8 @@ export default function XConnectZeroNodeManagement(): JSX.Element {
           {error}
         </p>
       ) : null}
+      </details>
+
       <AlertDialog.Root
         open={registrationTarget !== null}
         onOpenChange={(open) => {
