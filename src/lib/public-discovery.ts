@@ -65,7 +65,27 @@ export type PublicDiscovery = {
     | "footerTagline"
     | "productCta",
     LocalizedText
-  >;
+  > &
+    Partial<
+      Record<
+        | "directoryTitle"
+        | "directoryIntro"
+        | "compareTitle"
+        | "compareLink"
+        | "all"
+        | "collaboration"
+        | "connectivity"
+        | "workspace"
+        | "deployment"
+        | "position"
+        | "openWorkspace"
+        | "deploymentResources"
+        | "zeroName"
+        | "zeroTitle"
+        | "zeroDescription",
+        LocalizedText
+      >
+    >;
 };
 
 export function validateDiscovery(
