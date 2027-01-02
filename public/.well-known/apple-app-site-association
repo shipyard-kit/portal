@@ -1,0 +1,32 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "N3G9T67W78.plus.svc.xworkmate",
+        "appIDs": [
+          "N3G9T67W78.plus.svc.xworkmate"
+        ],
+        "components": [
+          {
+            "/": "/app/xworkmate/oauth/callback",
+            "comment": "XWorkmate iOS OAuth PKCE callback Universal Link"
+          },
+          {
+            "/": "/app/import/*",
+            "comment": "XWorkmate iOS configuration and invite import Universal Links"
+          }
+        ],
+        "paths": [
+          "/app/xworkmate/oauth/callback",
+          "/app/import/*"
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": [
+      "N3G9T67W78.plus.svc.xworkmate"
+    ]
+  }
+}

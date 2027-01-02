@@ -7,6 +7,10 @@ const navigation = vi.hoisted(() => ({
   params: new URLSearchParams(),
 }));
 
+vi.mock("qrcode", () => ({
+  toDataURL: vi.fn().mockResolvedValue("data:image/png;base64,fakeqr"),
+}));
+
 vi.mock("next/navigation", () => ({
   useRouter: () => navigation,
   usePathname: () => "/login",
@@ -142,5 +146,40 @@ describe("LoginContent & LoginForm UE", () => {
       expect(screen.getByDisplayValue("oauth@example.com")).toBeInTheDocument(),
     );
     expect(screen.queryByRole("button", { name: "高级选项" })).toBeNull();
+  });
+
+  it("switches to QR sign-in panel and back to password form", async () => {
+    const qrTxId = "a".repeat(64);
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          txId: qrTxId,
+          qrUrl: `https://accounts.svc.plus/app/qr-auth?tx=${qrTxId}`,
+          confirmCode: "135790",
+          expiresAt: new Date(Date.now() + 90_000).toISOString(),
+        }),
+        { status: 201 },
+      ),
+    );
+
+    render(
+      <LoginContent accountServiceBaseUrl="https://accounts.example">
+        <LoginForm />
+      </LoginContent>,
+    );
+
+    expect(screen.getByTestId("login-mode-password")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    fireEvent.click(screen.getByTestId("login-mode-qr"));
+
+    expect(await screen.findByTestId("qr-login-confirm-code")).toHaveTextContent(
+      "135 790",
+    );
+
+    fireEvent.click(screen.getByTestId("login-mode-password"));
+    expect(screen.queryByTestId("qr-login-panel")).toBeNull();
+    expect(document.getElementById("login-identifier")).toBeInTheDocument();
   });
 });

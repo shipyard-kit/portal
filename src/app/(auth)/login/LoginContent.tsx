@@ -20,6 +20,7 @@ import OAuthEmailBinding, {
   exchangeBrowserOAuth,
   type OAuthEmailBindingInfo,
 } from "@/components/auth/OAuthEmailBinding";
+import QrLoginPanel from "@/components/auth/QrLoginPanel";
 import BoundaryLink from "@/components/common/BoundaryLink";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Apple, Github, Google, Microsoft } from "@/components/icons/brand";
@@ -269,6 +270,7 @@ export default function LoginContent({
   const [reactivationCode, setReactivationCode] = useState("");
   const [isReactivating, setIsReactivating] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [loginMethod, setLoginMethod] = useState<"password" | "qr">("password");
 
   useEffect(() => {
     setAlert(initialAlert);
@@ -681,6 +683,43 @@ export default function LoginContent({
       </AuthLayout>
     );
   }
+  const modeSwitcher = (
+    <div
+      role="tablist"
+      aria-label={language === "en" ? "Sign-in method" : "登录方式"}
+      className="mb-3 grid grid-cols-2 rounded-full border border-[#e3e7ee] bg-[#f2f5f8] p-1 text-xs font-semibold dark:border-[#414e62] dark:bg-[#1e2430]"
+    >
+      <button
+        type="button"
+        role="tab"
+        aria-selected={loginMethod === "password"}
+        data-testid="login-mode-password"
+        onClick={() => setLoginMethod("password")}
+        className={`h-8 rounded-full transition ${
+          loginMethod === "password"
+            ? "bg-white text-[#141920] shadow-sm dark:bg-[#2c3544] dark:text-[#e1e6ef]"
+            : "text-[#525c6e] hover:text-[#141920] dark:text-[#bac4d3] dark:hover:text-[#e1e6ef]"
+        }`}
+      >
+        {language === "en" ? "Password" : "密码登录"}
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={loginMethod === "qr"}
+        data-testid="login-mode-qr"
+        onClick={() => setLoginMethod("qr")}
+        className={`h-8 rounded-full transition ${
+          loginMethod === "qr"
+            ? "bg-white text-[#141920] shadow-sm dark:bg-[#2c3544] dark:text-[#e1e6ef]"
+            : "text-[#525c6e] hover:text-[#141920] dark:text-[#bac4d3] dark:hover:text-[#e1e6ef]"
+        }`}
+      >
+        {language === "en" ? "QR Sign In" : "手机扫码登录"}
+      </button>
+    </div>
+  );
+
   return (
     <AuthLayout
       mode="login"
@@ -706,7 +745,12 @@ export default function LoginContent({
       }}
       bottomNote={fromXConnectApp ? undefined : t.bottomNote}
     >
-      {formContent}
+      {modeSwitcher}
+      {loginMethod === "qr" ? (
+        <QrLoginPanel redirectTo={redirectParam} />
+      ) : (
+        formContent
+      )}
     </AuthLayout>
   );
 }
