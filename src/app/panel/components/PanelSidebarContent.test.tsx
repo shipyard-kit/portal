@@ -451,6 +451,30 @@ describe("Host-aware sidebar branding and filtering", () => {
     expect(within(nav).queryByRole("link", { name: "部署管理" })).not.toBeInTheDocument();
   });
 
+  it("renders external zitadel 管理页面 link for admin/operator and hides it from regular users", () => {
+    state.host = "console.svc.plus";
+    state.pathname = "/panel";
+    state.language = "zh";
+    state.user = { role: "admin", groups: [], permissions: ["*"] };
+
+    const view = render(<PanelSidebarContent />);
+    const adminLink = screen.getByRole("link", { name: "zitadel 管理页面" });
+    expect(adminLink).toHaveAttribute("href", "https://iam.svc.plus/ui/console");
+    expect(adminLink).toHaveAttribute("target", "_blank");
+    expect(adminLink).toHaveAttribute("rel", "noopener noreferrer");
+
+    state.user = { role: "operator", groups: [], permissions: [] };
+    view.rerender(<PanelSidebarContent />);
+    expect(screen.getByRole("link", { name: "zitadel 管理页面" })).toHaveAttribute(
+      "href",
+      "https://iam.svc.plus/ui/console",
+    );
+
+    state.user = { role: "user", groups: [], permissions: [] };
+    view.rerender(<PanelSidebarContent />);
+    expect(screen.queryByRole("link", { name: "zitadel 管理页面" })).not.toBeInTheDocument();
+  });
+
   it("applies exact activeMatch for dashboard and hides subscription sub-tree when collapsed", () => {
     state.host = "console.svc.plus";
     state.pathname = "/panel/finops";
