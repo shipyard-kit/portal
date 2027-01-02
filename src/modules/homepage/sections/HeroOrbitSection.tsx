@@ -1,8 +1,13 @@
 "use client";
 
+import { publicDiscovery } from "@/data/content/public-discovery";
 import BoundaryLink from "@/components/common/BoundaryLink";
 import { defineHomepageSection } from "../registry";
-import type { HomepageLocale, LocalizedText, ValidationResult } from "../schema";
+import type {
+  HomepageLocale,
+  LocalizedText,
+  ValidationResult,
+} from "../schema";
 import {
   isNonEmptyString,
   isRecord,
@@ -100,7 +105,9 @@ function validateHeroOrbitProps(
         `${path}.attribution.srOnlySuffix`,
       ),
     );
-    errors.push(...validateHref(raw.attribution.href, `${path}.attribution.href`));
+    errors.push(
+      ...validateHref(raw.attribution.href, `${path}.attribution.href`),
+    );
   }
 
   if (!isRecord(raw.title)) {
@@ -116,9 +123,14 @@ function validateHeroOrbitProps(
     errors.push(`${path}.primaryCta: expected object`);
   } else {
     errors.push(
-      ...validateLocalizedText(raw.primaryCta.label, `${path}.primaryCta.label`),
+      ...validateLocalizedText(
+        raw.primaryCta.label,
+        `${path}.primaryCta.label`,
+      ),
     );
-    errors.push(...validateHref(raw.primaryCta.href, `${path}.primaryCta.href`));
+    errors.push(
+      ...validateHref(raw.primaryCta.href, `${path}.primaryCta.href`),
+    );
   }
 
   if (raw.secondaryCta !== undefined) {
@@ -254,6 +266,15 @@ export const heroOrbitSection = defineHomepageSection<HeroOrbitProps>({
                   </a>
                 ) : null}
               </div>
+              {props.secondaryCta?.href === "#products" &&
+                publicDiscovery.overview.compareLink && (
+                  <BoundaryLink
+                    href="/products#compare"
+                    className="mt-3 inline-flex min-h-11 items-center font-semibold text-indigo-700 underline underline-offset-4"
+                  >
+                    {publicDiscovery.overview.compareLink[locale]}
+                  </BoundaryLink>
+                )}
               {slots?.afterCta ?? null}
             </div>
             <div className="relative overflow-hidden rounded-2xl bg-[#eef2ff] md:absolute md:inset-0 md:rounded-none">

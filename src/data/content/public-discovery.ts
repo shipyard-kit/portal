@@ -386,6 +386,66 @@ export const publicDiscovery: PublicDiscovery = {
     "catalogLabel": {
       "zh": "产品与解决方案",
       "en": "Products and solutions"
+    },
+    "directoryTitle": {
+      "zh": "产品目录",
+      "en": "Product directory"
+    },
+    "directoryIntro": {
+      "zh": "面向 AI 工作的协作、连接与工作空间产品，以及可自托管的开放平台。",
+      "en": "Explore AI collaboration, connectivity, browser workspaces, and an open platform you can host yourself."
+    },
+    "compareTitle": {
+      "zh": "产品对比一览",
+      "en": "Compare products"
+    },
+    "compareLink": {
+      "zh": "查看产品目录与对比",
+      "en": "Browse and compare products"
+    },
+    "all": {
+      "zh": "全部产品",
+      "en": "All products"
+    },
+    "collaboration": {
+      "zh": "协作与办公",
+      "en": "Collaboration"
+    },
+    "connectivity": {
+      "zh": "连接与访问",
+      "en": "Connectivity"
+    },
+    "workspace": {
+      "zh": "工作空间",
+      "en": "Workspace"
+    },
+    "deployment": {
+      "zh": "开放与部署",
+      "en": "Deployment"
+    },
+    "position": {
+      "zh": "主要定位",
+      "en": "Primary use"
+    },
+    "openWorkspace": {
+      "zh": "进入工作空间",
+      "en": "Open workspace"
+    },
+    "deploymentResources": {
+      "zh": "部署资源",
+      "en": "Deployment resources"
+    },
+    "zeroName": {
+      "zh": "XConnect Zero",
+      "en": "XConnect Zero"
+    },
+    "zeroTitle": {
+      "zh": "私有内网互联",
+      "en": "Private network connectivity"
+    },
+    "zeroDescription": {
+      "zh": "将设备接入私有网络，连接内网服务和私有算力。",
+      "en": "Connect devices to private networks, internal services, and private compute."
     }
   }
 };
