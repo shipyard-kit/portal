@@ -188,7 +188,12 @@ const nextConfig = {
     return [
       {
         source: "/docs/ebooks",
-        destination: "/ebooks",
+        destination: "/ebooks/",
+        permanent: true,
+      },
+      {
+        source: "/mcp",
+        destination: "/.well-known/mcp/server-card.json",
         permanent: true,
       },
       {

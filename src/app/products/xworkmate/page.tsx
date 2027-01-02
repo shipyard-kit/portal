@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import landing from "@/data/content/xworkmate-landing.json";
 import XWorkmateProductView from "@/components/products/XWorkmateProductView";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { buildProductPageJsonLd } from "@/lib/seoJsonLd";
 import {
   BRAND_ORIGIN,
   SVC_PLUS_ORIGIN,
@@ -23,13 +25,20 @@ export async function generateMetadata(): Promise<Metadata> {
         ? SVC_PLUS_ORIGIN
         : BRAND_ORIGIN;
   const url =
-    profile === "xworkmate" ? origin : `${origin}/products/xworkmate`;
+    profile === "xworkmate" ? origin : `${origin}/products/xworkmate/`;
   const imageUrl = `${origin}/marketing/xworkmate/desktop-overview.webp`;
 
   return {
     title,
     description: landing.zh.intro,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      languages: {
+        "zh-CN": url,
+        en: url,
+        "x-default": url,
+      },
+    },
     openGraph: {
       type: "website",
       url,
@@ -52,5 +61,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function XworkmatePage() {
-  return <XWorkmateProductView />;
+  return (
+    <>
+      <JsonLdScript data={buildProductPageJsonLd("xworkmate")} />
+      <XWorkmateProductView />
+    </>
+  );
 }

@@ -120,3 +120,20 @@ export function isCrossBoundaryHref(href: string): boolean {
   const target = resolveBoundary(href);
   return target !== undefined && target !== CURRENT_BOUNDARY;
 }
+
+const EXTERNAL_STATIC_CONTENT_PREFIXES = ["/docs", "/blogs", "/ebooks"] as const;
+
+/**
+ * Hugo / Cloudflare Pages 独立内容子站（/docs、/blogs、/ebooks）不在 Next.js 路由树内。
+ * 无论单体构建还是 static-dashboard 静态导出，都必须使用原生 <a> 跳转，
+ * 避免 Next.js App Router 发起 /docs/__next._tree.txt、/blogs/__next._tree.txt 等预取 404。
+ */
+export function isExternalStaticContentHref(href: string): boolean {
+  if (!href || isExternalHref(href)) {
+    return false;
+  }
+  const pathname = href.split(/[?#]/, 1)[0] || "/";
+  return EXTERNAL_STATIC_CONTENT_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}

@@ -35,6 +35,7 @@ export const ANTHROPIC_BLOCKED_AGENTS = [
   "Claude-SearchBot",
   "Claude-User",
   "Claude-Agent",
+  "anthropic-ai",
 ] as const;
 
 export const VISIBLE_SEARCH_AND_AI_AGENTS = [

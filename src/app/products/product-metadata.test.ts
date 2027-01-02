@@ -21,7 +21,7 @@ import { generateMetadata as generateSlugProductMetadata } from "./[slug]/page";
 import { generateMetadata as generateOpenPlatformMetadata } from "./open-platform/page";
 import { generateMetadata as generateXWorkmateMetadata } from "./xworkmate/page";
 import { publicProductRoutes } from "@/data/content/public-discovery";
-import { buildJsonLdGraph } from "@/lib/seoJsonLd";
+import { buildJsonLdGraph, buildPricesPageJsonLd, buildProductPageJsonLd, type CoreProductSchemaSlug } from "@/lib/seoJsonLd";
 import type { SiteHostProfile } from "@/lib/seoHostPolicy";
 
 function mockRequestHeaders(values: Record<string, string>) {
@@ -159,10 +159,10 @@ describe("product subdomain metadata and dynamic product SEO", () => {
       params: Promise.resolve({ slug: "xconnect-zero" }),
     });
     expect(brandMeta.alternates?.canonical).toBe(
-      "https://xworktech.com/products/xconnect-zero",
+      "https://xworktech.com/products/xconnect-zero/",
     );
     expect(brandMeta.openGraph?.url).toBe(
-      "https://xworktech.com/products/xconnect-zero",
+      "https://xworktech.com/products/xconnect-zero/",
     );
 
     const missingMeta = await generateSlugProductMetadata({
@@ -184,7 +184,7 @@ describe("product subdomain metadata and dynamic product SEO", () => {
     mockRequestHeaders({ host: "xworktech.com" });
     const xworkmateBrand = await generateXWorkmateMetadata();
     expect(xworkmateBrand.alternates?.canonical).toBe(
-      "https://xworktech.com/products/xworkmate",
+      "https://xworktech.com/products/xworkmate/",
     );
 
     mockRequestHeaders({ host: "openplatform.svc.plus" });
@@ -199,7 +199,42 @@ describe("product subdomain metadata and dynamic product SEO", () => {
     mockRequestHeaders({ host: "xworktech.com" });
     const openPlatformBrand = await generateOpenPlatformMetadata();
     expect(openPlatformBrand.alternates?.canonical).toBe(
-      "https://xworktech.com/products/open-platform",
+      "https://xworktech.com/products/open-platform/",
     );
+  });
+
+  it.each<CoreProductSchemaSlug>([
+    "xworkmate",
+    "xconnect",
+    "xconnect-zero",
+    "ai-workspace",
+    "open-platform",
+  ])("builds SoftwareApplication + BreadcrumbList + FAQPage JSON-LD for %s", (slug) => {
+    const schema = buildProductPageJsonLd(slug) as {
+      "@context": string;
+      "@graph": Array<Record<string, unknown>>;
+    };
+    expect(schema["@context"]).toBe("https://schema.org");
+    const types = schema["@graph"].map((node) => node["@type"]);
+    expect(types).toEqual(["SoftwareApplication", "BreadcrumbList", "FAQPage"]);
+    const app = schema["@graph"][0];
+    expect(app.url).toBe(`https://xworktech.com/products/${slug}/`);
+    expect(app.operatingSystem).toBeTruthy();
+    expect(app.description).toBeTruthy();
+    expect(app.offers).toBeTruthy();
+  });
+
+  it("builds OfferCatalog + BreadcrumbList + FAQPage JSON-LD for /prices/", () => {
+    const schema = buildPricesPageJsonLd() as {
+      "@context": string;
+      "@graph": Array<Record<string, unknown>>;
+    };
+    expect(schema["@context"]).toBe("https://schema.org");
+    const types = schema["@graph"].map((node) => node["@type"]);
+    expect(types).toEqual(["OfferCatalog", "BreadcrumbList", "FAQPage"]);
+    const catalog = schema["@graph"][0];
+    expect(catalog.url).toBe("https://xworktech.com/prices/");
+    expect(Array.isArray(catalog.itemListElement)).toBe(true);
+    expect((catalog.itemListElement as unknown[]).length).toBeGreaterThanOrEqual(4);
   });
 });

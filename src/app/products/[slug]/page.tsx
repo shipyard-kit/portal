@@ -12,6 +12,8 @@ import {
 import ProductPageTemplate from "@/components/products/ProductPageTemplate";
 import AiWorkspaceProductView from "@/components/products/AiWorkspaceProductView";
 import XWorkmateProductView from "@/components/products/XWorkmateProductView";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { buildProductPageJsonLd } from "@/lib/seoJsonLd";
 import {
   BRAND_ORIGIN,
   OPEN_PLATFORM_ORIGIN,
@@ -106,7 +108,7 @@ export async function generateMetadata({
     : profile === "svc-plus"
       ? SVC_PLUS_ORIGIN
       : BRAND_ORIGIN;
-  const url = isSelfSubdomain ? origin : `${origin}/products/${slug}`;
+  const url = isSelfSubdomain ? origin : `${origin}/products/${slug}/`;
   const title = product.hero?.title?.trim() || slug;
   const description =
     product.hero?.subtitle?.trim() || `${title} — XWork Technologies`;
@@ -114,7 +116,14 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      languages: {
+        "zh-CN": url,
+        en: url,
+        "x-default": url,
+      },
+    },
     openGraph: {
       type: "website",
       url,
@@ -149,9 +158,14 @@ export default async function ProductDynamicPage({
   }
 
   return (
-    <ProductPageTemplate
-      product={product}
-      language={product.language || "zh"}
-    />
+    <>
+      {slug === "xconnect-zero" ? (
+        <JsonLdScript data={buildProductPageJsonLd("xconnect-zero")} />
+      ) : null}
+      <ProductPageTemplate
+        product={product}
+        language={product.language || "zh"}
+      />
+    </>
   );
 }

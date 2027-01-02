@@ -22,7 +22,7 @@ describe("Open Platform solution route metadata", () => {
     });
     const brandMeta = await generateMetadata();
     expect(brandMeta.alternates?.canonical).toBe(
-      "https://xworktech.com/products/open-platform",
+      "https://xworktech.com/products/open-platform/",
     );
 
     headersMock.mockResolvedValue({
