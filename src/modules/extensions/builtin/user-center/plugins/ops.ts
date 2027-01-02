@@ -246,6 +246,29 @@ export const opsPlugin: UserCenterFeaturePlugin = {
       sidebar: { section: "admin", order: 21 },
     },
   ],
+  sidebarItems: [
+    {
+      id: "ops-zitadel-console",
+      href: "https://iam.svc.plus/ui/console",
+      label: "zitadel 管理页面",
+      labels: {
+        zh: "zitadel 管理页面",
+        en: "zitadel 管理页面",
+      },
+      description: "打开 ZITADEL 身份与访问管理控制台",
+      descriptions: {
+        zh: "打开 ZITADEL 身份与访问管理控制台",
+        en: "Open ZITADEL Identity & Access Management Console",
+      },
+      icon: ShieldCheck,
+      section: "admin",
+      order: 22,
+      guard: {
+        requireLogin: true,
+        roles: ["admin", "operator"],
+      },
+    },
+  ],
   sidebarFooterActions: [
     {
       id: "footer-account-triage",

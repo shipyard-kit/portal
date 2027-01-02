@@ -154,6 +154,24 @@ export function PanelSidebarContent({
       );
     }
 
+    const isExternal = /^https?:\/\//i.test(item.href);
+    if (isExternal) {
+      return (
+        <div key={item.href}>
+          <a
+            href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => onNavigate?.()}
+            title={tooltip}
+            className="xds-nav-item"
+          >
+            {inner}
+          </a>
+        </div>
+      );
+    }
+
     const active = isSidebarItemActive(pathname, item.href, item.activeMatch);
     const subNav = item.subNav;
     const showSubNav = Boolean(subNav && !(subNav.hideWhenCollapsed && collapsed));
