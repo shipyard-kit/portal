@@ -1,7 +1,11 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
-import { isCrossBoundaryHref, isExternalHref } from "@/lib/ssrBoundaries";
+import {
+  isCrossBoundaryHref,
+  isExternalHref,
+  isExternalStaticContentHref,
+} from "@/lib/ssrBoundaries";
 import { toConsoleHref } from "@/lib/consoleNavigation";
 
 type LinkProps = ComponentProps<typeof Link>;
@@ -28,7 +32,11 @@ export default function BoundaryLink({
 }: BoundaryLinkProps) {
   const resolvedHref = toConsoleHref(href);
 
-  if (isExternalHref(resolvedHref) || isCrossBoundaryHref(href)) {
+  if (
+    isExternalHref(resolvedHref) ||
+    isExternalStaticContentHref(resolvedHref) ||
+    isCrossBoundaryHref(href)
+  ) {
     const {
       prefetch: _prefetch,
       replace: _replace,
@@ -45,8 +53,9 @@ export default function BoundaryLink({
     );
   }
 
+  const { prefetch = false, ...linkRest } = rest;
   return (
-    <Link href={resolvedHref} {...rest}>
+    <Link href={resolvedHref} prefetch={prefetch} {...linkRest}>
       {children}
     </Link>
   );

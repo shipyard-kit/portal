@@ -173,7 +173,7 @@ export function productMarkdown(
   product: DiscoveryProduct,
   locale: "zh" | "en",
 ): string {
-  const href = `${COMPANY_SITE_URL}/products/${product.slug}`;
+  const href = `${COMPANY_SITE_URL}/products/${product.slug}/`;
   const sources = PRODUCT_SOURCES[product.sourceSlug ?? product.slug];
   const sections = [
     [data.sections.what[locale], product.description[locale]],
@@ -181,11 +181,11 @@ export function productMarkdown(
     [data.sections.how[locale], product.how[locale]],
     [
       data.sections.availability[locale],
-      `${data.availability[locale]}\n\n[${data.labels.downloads[locale]}](${COMPANY_SITE_URL}/download)`,
+      `${data.availability[locale]}\n\n[${data.labels.downloads[locale]}](${COMPANY_SITE_URL}/download/)`,
     ],
     [
       data.sections.pricing[locale],
-      `${data.pricing[locale]}\n\n[${data.sections.pricing[locale]}](${COMPANY_SITE_URL}/prices)`,
+      `${data.pricing[locale]}\n\n[${data.sections.pricing[locale]}](${COMPANY_SITE_URL}/prices/)`,
     ],
     [
       data.sections.sources[locale],
@@ -199,13 +199,14 @@ export function productMarkdown(
 
 export function llmsIndex(data: PublicDiscovery): string {
   const resources = data.resources.map(({ href, label }) => {
-    const url = `${COMPANY_SITE_URL}${href}`;
-    const link = `- [${label.en}](${url})`;
+    const base = `${COMPANY_SITE_URL}${href}`;
+    const canonicalUrl = `${base}/`;
+    const link = `- [${label.en}](${canonicalUrl})`;
     if (href === "/docs" || href === "/blogs") {
-      return `${link} · [Markdown index](${url}/llms.txt)`;
+      return `${link} · [Markdown index](${base}/llms.txt)`;
     }
     return link;
   });
-  resources.push(`- [E-books](${COMPANY_SITE_URL}/ebooks)`);
-  return `# ${COMPANY_LEGAL_NAME}\n\n> ${data.companyDescription}\n\n${data.labels.website.en}: ${COMPANY_SITE_URL}\n${data.labels.support.en}: ${COMPANY_SUPPORT_EMAIL}\n\n## ${data.labels.products.en}\n\n${data.products.map((product) => `- [${product.name.en}](${COMPANY_SITE_URL}/products/${product.slug}.en.md): ${product.description.en}\n  - [${data.labels.officialPage.en}](${COMPANY_SITE_URL}/products/${product.slug}) · [中文](${COMPANY_SITE_URL}/products/${product.slug}.md)`).join("\n")}\n\n## ${data.labels.publicResources.en}\n\n${resources.join("\n")}\n\n## ${data.labels.availabilityPricing.en}\n\n${data.availability.en}\n\n${data.pricing.en}\n`;
+  resources.push(`- [E-books](${COMPANY_SITE_URL}/ebooks/)`);
+  return `# ${COMPANY_LEGAL_NAME}\n\n> ${data.companyDescription}\n\n${data.labels.website.en}: ${COMPANY_SITE_URL}/\n${data.labels.support.en}: ${COMPANY_SUPPORT_EMAIL}\n\n## ${data.labels.products.en}\n\n${data.products.map((product) => `- [${product.name.en}](${COMPANY_SITE_URL}/products/${product.slug}.en.md): ${product.description.en}\n  - [${data.labels.officialPage.en}](${COMPANY_SITE_URL}/products/${product.slug}/) · [中文](${COMPANY_SITE_URL}/products/${product.slug}.md)`).join("\n")}\n\n## ${data.labels.publicResources.en}\n\n${resources.join("\n")}\n\n## ${data.labels.availabilityPricing.en}\n\n${data.availability.en}\n\n${data.pricing.en}\n`;
 }

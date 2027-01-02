@@ -38,6 +38,7 @@ describe("ai-bot-policy baseline parsers", () => {
       "Claude-SearchBot",
       "Claude-User",
       "Claude-Agent",
+      "anthropic-ai",
     ]);
     expect(parsed.allowedVisibleAgents).toContain("Googlebot");
     expect(parsed.allowedVisibleAgents).toContain("OAI-SearchBot");
@@ -53,6 +54,8 @@ describe("ai-bot-policy baseline parsers", () => {
       "User-agent: Claude-User",
       "Disallow: /",
       "User-agent: Claude-Agent",
+      "Disallow: /",
+      "User-agent: anthropic-ai",
       "Disallow: /",
       "",
       "User-agent: *",
@@ -207,6 +210,8 @@ describe("GET /api/ops/ai-bot-policy/baseline", () => {
             "User-agent: Claude-User",
             "Disallow: /",
             "User-agent: Claude-Agent",
+            "Disallow: /",
+            "User-agent: anthropic-ai",
             "Disallow: /",
             "User-agent: *",
             "Allow: /",

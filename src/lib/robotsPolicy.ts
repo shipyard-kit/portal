@@ -31,10 +31,18 @@ export function hasRobotsContentSignal(profile: SiteHostProfile): boolean {
   return CONTENT_SIGNAL_PROFILES.has(profile);
 }
 
+export const UNWANTED_SCRAPER_AGENTS = [
+  "FireCrawl",
+  "FirecrawlAgent",
+] as const;
+
 const BRAND_ALLOWED_AGENTS = [
   "Googlebot",
   "AdsBot-Google",
   "AdsBot-Google-Mobile",
+  "Google-Agent",
+  "Google-NotebookLM",
+  "Google-GeminiNotebook",
   "Bingbot",
   "OAI-SearchBot",
   "OAI-AdsBot",
@@ -52,6 +60,9 @@ const PUBLIC_PLATFORM_ALLOWED_AGENTS = [
   "Googlebot",
   "AdsBot-Google",
   "AdsBot-Google-Mobile",
+  "Google-Agent",
+  "Google-NotebookLM",
+  "Google-GeminiNotebook",
   "Bingbot",
   "OAI-SearchBot",
   "OAI-AdsBot",
@@ -88,6 +99,7 @@ const BRAND_DISALLOW_PATHS = [
   "/internal/",
   "/panel/",
   "/_next/data/",
+  "/docs/_print/",
 ];
 
 const SVC_PLUS_ALLOW_PATHS = ["/", "/_next/static/", "/_next/image"];
@@ -136,7 +148,8 @@ export function buildRobotsConfig(
       }));
       return {
         rules: [
-          { userAgent: [...ANTHROPIC_BLOCKED_AGENTS], disallow: "/*" },
+          { userAgent: [...ANTHROPIC_BLOCKED_AGENTS], disallow: "/" },
+          { userAgent: [...UNWANTED_SCRAPER_AGENTS], disallow: "/" },
           {
             // Chinese search/AI crawlers get the same public content access as
             // the other allowed crawlers on the brand site.
@@ -158,7 +171,8 @@ export function buildRobotsConfig(
     case "svc-plus":
       return {
         rules: [
-          { userAgent: [...ANTHROPIC_BLOCKED_AGENTS], disallow: "/*" },
+          { userAgent: [...ANTHROPIC_BLOCKED_AGENTS], disallow: "/" },
+          { userAgent: [...UNWANTED_SCRAPER_AGENTS], disallow: "/" },
           ...PUBLIC_PLATFORM_ALLOWED_AGENTS.map((userAgent) => ({
             userAgent,
             allow: SVC_PLUS_ALLOW_PATHS,
@@ -171,7 +185,8 @@ export function buildRobotsConfig(
     case "xconnect":
       return {
         rules: [
-          { userAgent: [...ANTHROPIC_BLOCKED_AGENTS], disallow: "/*" },
+          { userAgent: [...ANTHROPIC_BLOCKED_AGENTS], disallow: "/" },
+          { userAgent: [...UNWANTED_SCRAPER_AGENTS], disallow: "/" },
           ...PUBLIC_PLATFORM_ALLOWED_AGENTS.map((userAgent) => ({
             userAgent,
             allow: XCONNECT_ALLOW_PATHS,
@@ -184,7 +199,8 @@ export function buildRobotsConfig(
     case "xworkmate":
       return {
         rules: [
-          { userAgent: [...ANTHROPIC_BLOCKED_AGENTS], disallow: "/*" },
+          { userAgent: [...ANTHROPIC_BLOCKED_AGENTS], disallow: "/" },
+          { userAgent: [...UNWANTED_SCRAPER_AGENTS], disallow: "/" },
           ...PUBLIC_PLATFORM_ALLOWED_AGENTS.map((userAgent) => ({
             userAgent,
             allow: PRODUCT_LANDING_ALLOW_PATHS,
@@ -197,7 +213,8 @@ export function buildRobotsConfig(
     case "xconnect-zero":
       return {
         rules: [
-          { userAgent: [...ANTHROPIC_BLOCKED_AGENTS], disallow: "/*" },
+          { userAgent: [...ANTHROPIC_BLOCKED_AGENTS], disallow: "/" },
+          { userAgent: [...UNWANTED_SCRAPER_AGENTS], disallow: "/" },
           ...PUBLIC_PLATFORM_ALLOWED_AGENTS.map((userAgent) => ({
             userAgent,
             allow: PRODUCT_LANDING_ALLOW_PATHS,
@@ -210,7 +227,8 @@ export function buildRobotsConfig(
     case "open-platform":
       return {
         rules: [
-          { userAgent: [...ANTHROPIC_BLOCKED_AGENTS], disallow: "/*" },
+          { userAgent: [...ANTHROPIC_BLOCKED_AGENTS], disallow: "/" },
+          { userAgent: [...UNWANTED_SCRAPER_AGENTS], disallow: "/" },
           ...PUBLIC_PLATFORM_ALLOWED_AGENTS.map((userAgent) => ({
             userAgent,
             allow: PRODUCT_LANDING_ALLOW_PATHS,
@@ -226,6 +244,7 @@ export function buildRobotsConfig(
           {
             userAgent: [
               ...ANTHROPIC_BLOCKED_AGENTS,
+              ...UNWANTED_SCRAPER_AGENTS,
               ...RESTRICTED_CONTENT_AGENTS,
             ],
             disallow: "/",

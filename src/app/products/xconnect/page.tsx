@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import content from "@/data/content/xconnect.json";
 import XConnectProductView from "@/components/products/XConnectProductView";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { buildProductPageJsonLd } from "@/lib/seoJsonLd";
 import type { XConnectContent } from "@/lib/xconnectContent";
 import referralContent from "@/data/content/referral.json";
 import type { ReferralContent } from "@/lib/referral-content";
@@ -25,13 +27,20 @@ export async function generateMetadata(): Promise<Metadata> {
       : profile === "svc-plus"
         ? SVC_PLUS_ORIGIN
         : BRAND_ORIGIN;
-  const url = profile === "xconnect" ? origin : `${origin}/products/xconnect`;
+  const url = profile === "xconnect" ? origin : `${origin}/products/xconnect/`;
   const imageUrl = `${origin}${copy.zh.sharing.image}`;
 
   return {
     title: copy.zh.sharing.title,
     description: copy.zh.sharing.description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      languages: {
+        "zh-CN": url,
+        en: url,
+        "x-default": url,
+      },
+    },
     openGraph: {
       type: "website",
       url,
@@ -54,5 +63,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function XConnectPage() {
-  return <XConnectProductView content={copy} referralContent={referralContent as ReferralContent} />;
+  return (
+    <>
+      <JsonLdScript data={buildProductPageJsonLd("xconnect")} />
+      <XConnectProductView content={copy} referralContent={referralContent as ReferralContent} />
+    </>
+  );
 }

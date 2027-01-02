@@ -4,7 +4,7 @@ import { COMPANY_SITE_URL } from "../../../src/lib/company"
 const EN_TITLE =
   "XWorkmate, XConnect, XConnect Zero & Open Platform — Open-Source AI Workspace and Zero-Trust Networking | XWork Technologies"
 const EN_DESCRIPTION =
-  "XWork Technologies LLC builds three open-source products and one open platform solution: XWorkmate (DeepSeek Harness AI workspace), XConnect (cross-platform AI connectivity and diagnostics), XConnect Zero (self-hostable zero-trust overlay network), and Open Platform (open infrastructure and multi-cloud governance)."
+  "XWork Technologies builds open-source XWorkmate AI workspace, XConnect accelerator, XConnect Zero overlay network, and Open Platform infrastructure."
 const DEFAULT_OG_IMAGE = "/marketing/xworkmate-suite-hero.png"
 const enUrl = `${COMPANY_SITE_URL}/en/`
 
@@ -16,9 +16,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: enUrl,
     languages: {
-      "zh-CN": COMPANY_SITE_URL,
+      "zh-CN": `${COMPANY_SITE_URL}/`,
       en: enUrl,
-      "x-default": COMPANY_SITE_URL,
+      "x-default": `${COMPANY_SITE_URL}/`,
     },
   },
   openGraph: {

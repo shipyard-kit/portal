@@ -15,6 +15,8 @@ import CheckoutStatusBanner from "@components/billing/CheckoutStatusBanner";
 import { startStripeCheckout } from "@components/billing/stripe-client";
 import Footer from "../../components/Footer";
 import MarketingNav from "@/components/marketing/MarketingNav";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { buildPricesPageJsonLd } from "@/lib/seoJsonLd";
 import DeviceSupportNotice from "@/modules/compliance/DeviceSupportNotice";
 import { useLanguage } from "../../i18n/LanguageProvider";
 import {
@@ -267,6 +269,8 @@ export default function PricesPage() {
     </div>
   );
 
+  const pricesJsonLd = useMemo(() => buildPricesPageJsonLd(), []);
+
   const selected =
     cards.find((c) => c.key === choice) ??
     cards.find((c) => c.highlight && c.billingPlan?.stripePriceId) ??
@@ -278,10 +282,11 @@ export default function PricesPage() {
   if (!selected)
     return (
       <>
+        <JsonLdScript data={pricesJsonLd} />
         <MarketingNav />
-        <main className="mx-auto min-h-screen max-w-xl px-5 pt-24 text-center">
+        <main className="mx-auto min-h-screen max-w-3xl px-5 pt-24 text-center">
           <h1 className="text-2xl font-bold">
-            {isChinese ? "选择套餐" : "Choose a plan"}
+            {isChinese ? "定价方案" : "Pricing"}
           </h1>
           <Suspense fallback={null}>
             <CheckoutStatusBanner />
@@ -303,6 +308,44 @@ export default function PricesPage() {
               {isChinese ? "刷新" : "Refresh"}
             </button>
           )}
+          <div className="mt-10 space-y-6 text-left">
+            <section className="rounded-xl border border-primary/20 bg-primary/5 p-5">
+              <h2 className="text-base font-semibold text-heading">
+                {isChinese
+                  ? "新用户如何体验 5 GB 公共节点流量？"
+                  : "How does the one-time 5 GB public-node trial work?"}
+              </h2>
+              <p className="mt-1 text-xs leading-5 text-text-muted">
+                {isChinese
+                  ? "新注册账号即获一次性 5 GB 体验流量，支持全部公共节点（Media-Pool + Pro-EC2-Pool，不含私有独享节点）。体验流量用尽或订阅到期后将进入「暂停流量」模式（控制台登录不受影响）。"
+                  : "New registrations receive a one-time 5 GB allowance across all public pools (Media-Pool + Pro-EC2-Pool, excluding private dedicated nodes). Traffic pauses on exhaustion while console sign-in remains active."}
+              </p>
+            </section>
+            <section>
+              <h2 className="text-lg font-semibold text-heading">
+                {isChinese
+                  ? "Plus、Pro 与定制（Custom）套餐对比与适用场景"
+                  : "Compare Plus, Pro, and Custom plans"}
+              </h2>
+              <p className="mt-1 text-xs leading-5 text-text-muted">
+                {isChinese
+                  ? "提供 Plus（共享 Media-Pool 月付）、Pro（高速流量池 + VPS 流量池，支持月付/年付）与 Custom（独享节点与开源咨询）三个商业系列，实时同步套餐目录。"
+                  : "Three commercial plan families — Plus, Pro, and Custom — synced live from the billing catalog."}
+              </p>
+            </section>
+            <section>
+              <h2 className="text-lg font-semibold text-heading">
+                {isChinese
+                  ? "计费周期、欠费宽限期与支持平台说明"
+                  : "Billing, grace period, and supported platforms"}
+              </h2>
+              <p className="mt-1 text-xs leading-5 text-text-muted">
+                {isChinese
+                  ? `所有支付由 Stripe 安全处理，订阅欠费享有 ${effectiveGraceDays} 天宽限期；客户端支持 macOS、Windows、Linux、iOS 与 Android。`
+                  : `Payments are secured by Stripe with a ${effectiveGraceDays}-day grace period; clients support macOS, Windows, Linux, iOS, and Android.`}
+              </p>
+            </section>
+          </div>
         </main>
         <Footer />
       </>
@@ -310,6 +353,7 @@ export default function PricesPage() {
   if (mobile && selected)
     return (
       <>
+        <JsonLdScript data={pricesJsonLd} />
         <MarketingNav />
         <main className="bg-surface-muted px-4 pb-24 pt-4">
           <h1 className="mb-3 text-2xl font-bold">
@@ -387,6 +431,7 @@ export default function PricesPage() {
     );
   return (
     <div className="min-h-screen bg-background text-text transition-colors duration-150 flex flex-col">
+      <JsonLdScript data={pricesJsonLd} />
       <MarketingNav />
 
       <main className="flex-1 relative overflow-hidden pt-24 pb-20">
@@ -407,18 +452,18 @@ export default function PricesPage() {
             </p>
           </div>
 
-          <div className="mx-auto mb-8 max-w-4xl rounded-xl border border-primary/20 bg-primary/5 px-5 py-4 text-sm text-text">
-            <p className="font-semibold text-heading">
+          <section aria-labelledby="pricing-trial-heading" className="mx-auto mb-8 max-w-4xl rounded-xl border border-primary/20 bg-primary/5 px-5 py-4 text-sm text-text">
+            <h2 id="pricing-trial-heading" className="text-base font-semibold text-heading">
               {isChinese
-                ? "新用户一次性 5 GB 公共节点体验 · 无永久免费降级"
-                : "One-Time 5 GB Public-Node Trial · Paused Mode on Exhaustion"}
-            </p>
+                ? "新用户如何体验 5 GB 公共节点流量？"
+                : "How does the one-time 5 GB public-node trial work?"}
+            </h2>
             <p className="mt-1 text-xs leading-5 text-text-muted">
               {isChinese
                 ? "新注册账号即获一次性 5 GB 体验流量，支持全部公共节点（Media-Pool + Pro-EC2-Pool，不含私有独享节点）。体验流量用尽或订阅到期后将进入「暂停流量」模式（控制台登录不受影响），订阅任意付费方案后立即恢复节点流量。"
                 : "New registrations receive a one-time 5 GB allowance across all public pools (Media-Pool + Pro-EC2-Pool, excluding private dedicated nodes). When exhausted or when a subscription ends, traffic pauses while console sign-in remains active until you subscribe."}
             </p>
-          </div>
+          </section>
 
           <Suspense fallback={null}>
             <CheckoutStatusBanner className="mx-auto mb-6 max-w-3xl" />
@@ -429,14 +474,26 @@ export default function PricesPage() {
             </p>
           ) : null}
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {cards.map(renderPricingCard)}
-          </div>
+          <section aria-labelledby="pricing-plans-heading">
+            <h2 id="pricing-plans-heading" className="mb-6 text-center text-xl font-semibold text-heading sm:text-2xl">
+              {isChinese
+                ? "Plus、Pro 与定制（Custom）套餐对比与适用场景"
+                : "Compare Plus, Pro, and Custom plans"}
+            </h2>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+              {cards.map(renderPricingCard)}
+            </div>
+          </section>
           <DailyPriceNote zh={isChinese} />
 
-          <div className="mx-auto mt-10 max-w-4xl">
+          <section aria-labelledby="pricing-billing-heading" className="mx-auto mt-10 max-w-4xl space-y-4">
+            <h2 id="pricing-billing-heading" className="text-lg font-semibold text-heading">
+              {isChinese
+                ? "计费周期、欠费宽限期与支持平台说明"
+                : "Billing, grace period, and supported platforms"}
+            </h2>
             <DeviceSupportNotice lang={isChinese ? "zh" : "en"} />
-          </div>
+          </section>
 
           <div className="mt-20 max-w-4xl mx-auto text-center space-y-8">
             <div className="inline-flex items-center gap-2 rounded-full border border-surface-border bg-surface px-4 py-2 text-xs font-medium text-text-muted">

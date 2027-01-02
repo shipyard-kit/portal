@@ -1,0 +1,21 @@
+{
+  "name": "XWork Technologies",
+  "short_name": "XWork",
+  "description": "XWork Technologies LLC builds AI workspace software, secure connectivity, and open infrastructure.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6366f1",
+  "icons": [
+    {
+      "src": "/icons/xwork-logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/xwork-logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

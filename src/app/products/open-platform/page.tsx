@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import OpenPlatformSolutionView from "@/components/products/OpenPlatformSolutionView";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { buildProductPageJsonLd } from "@/lib/seoJsonLd";
 import openPlatformData from "@/data/content/open-platform.json";
 import {
   BRAND_ORIGIN,
@@ -24,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
         ? SVC_PLUS_ORIGIN
         : BRAND_ORIGIN;
   const url =
-    profile === "open-platform" ? origin : `${origin}/products/open-platform`;
+    profile === "open-platform" ? origin : `${origin}/products/open-platform/`;
 
   return {
     title,
@@ -33,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
       canonical: url,
       languages: {
         "zh-CN": url,
-        en: `${BRAND_ORIGIN}/en/products/open-platform`,
+        en: `${BRAND_ORIGIN}/en/products/open-platform/`,
         "x-default": url,
       },
     },
@@ -52,5 +54,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function OpenPlatformPage() {
-  return <OpenPlatformSolutionView />;
+  return (
+    <>
+      <JsonLdScript data={buildProductPageJsonLd("open-platform")} />
+      <OpenPlatformSolutionView />
+    </>
+  );
 }

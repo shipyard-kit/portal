@@ -273,6 +273,7 @@ describe("WAF crawler policy guardrails", () => {
       "Claude-SearchBot",
       "Claude-User",
       "Claude-Agent",
+      "anthropic-ai",
       "Baiduspider",
     ]);
     expect(result.rejectedProtected).toEqual([

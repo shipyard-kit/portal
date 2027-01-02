@@ -28,6 +28,11 @@ const anthropicAgents = [
   "Claude-SearchBot",
   "Claude-User",
   "Claude-Agent",
+  "anthropic-ai",
+];
+const unwantedScraperAgents = [
+  "FireCrawl",
+  "FirecrawlAgent",
 ];
 const restrictedContentAgents = [
   "Baiduspider",
@@ -56,6 +61,9 @@ describe("dynamic robots.txt policy and route", () => {
       "Googlebot",
       "AdsBot-Google",
       "AdsBot-Google-Mobile",
+      "Google-Agent",
+      "Google-NotebookLM",
+      "Google-GeminiNotebook",
       "Bingbot",
       "OAI-SearchBot",
       "OAI-AdsBot",
@@ -82,14 +90,19 @@ describe("dynamic robots.txt policy and route", () => {
         "/internal/",
         "/panel/",
         "/_next/data/",
+        "/docs/_print/",
       ]);
     }
 
     expect(rules[0]).toEqual({
       userAgent: anthropicAgents,
-      disallow: "/*",
+      disallow: "/",
     });
     expect(rules[1]).toEqual({
+      userAgent: unwantedScraperAgents,
+      disallow: "/",
+    });
+    expect(rules[2]).toEqual({
       userAgent: restrictedContentAgents,
       allow: ["/", "/_next/static/", "/_next/image", ...brandContentPaths],
       disallow: [
@@ -98,6 +111,7 @@ describe("dynamic robots.txt policy and route", () => {
         "/internal/",
         "/panel/",
         "/_next/data/",
+        "/docs/_print/",
       ],
     });
     expect(result.sitemap).toEqual([
@@ -116,7 +130,7 @@ describe("dynamic robots.txt policy and route", () => {
 
       expect(rules[0]).toEqual({
         userAgent: anthropicAgents,
-        disallow: "/*",
+        disallow: "/",
       });
 
       for (const agent of [
@@ -155,7 +169,7 @@ describe("dynamic robots.txt policy and route", () => {
 
     expect(rules[0]).toEqual({
       userAgent: anthropicAgents,
-      disallow: "/*",
+      disallow: "/",
     });
 
     for (const agent of [
@@ -214,7 +228,7 @@ describe("dynamic robots.txt policy and route", () => {
 
       expect(rules[0]).toEqual({
         userAgent: anthropicAgents,
-        disallow: "/*",
+        disallow: "/",
       });
 
       for (const agent of [
@@ -253,7 +267,7 @@ describe("dynamic robots.txt policy and route", () => {
 
     expect(result.rules).toEqual([
       {
-        userAgent: [...anthropicAgents, ...restrictedContentAgents],
+        userAgent: [...anthropicAgents, ...unwantedScraperAgents, ...restrictedContentAgents],
         disallow: "/",
       },
       {
@@ -362,6 +376,22 @@ describe("dynamic robots.txt policy and route", () => {
         expect(await headResponse.text()).toBe("");
       },
     );
+
+    it("emits no duplicate User-agent entries and a single Content-Signal on brand host", () => {
+      const text = renderRobotsTxt("xworktech.com");
+      const uaLines = text
+        .split("\n")
+        .filter((line) => line.startsWith("User-agent: "))
+        .map((line) => line.slice("User-agent: ".length).trim().toLowerCase());
+      expect(new Set(uaLines).size).toBe(uaLines.length);
+      const signalLines = text
+        .split("\n")
+        .filter((line) => line.startsWith("Content-Signal:"));
+      expect(signalLines).toEqual([`Content-Signal: ${ROBOTS_CONTENT_SIGNAL}`]);
+      for (const blocked of [...anthropicAgents, ...unwantedScraperAgents]) {
+        expect(text).toContain(`User-agent: ${blocked}`);
+      }
+    });
 
     it("includes Content-Signal on console via x-forwarded-host and omits it on internal hosts", async () => {
       const consoleResponse = await robotsRoute.GET(
