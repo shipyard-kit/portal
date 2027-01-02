@@ -133,7 +133,7 @@ async function copyTree(source, destination) {
     const to = path.join(destination, entry.name);
     if (entry.isDirectory()) {
       await copyTree(from, to);
-    } else if (entry.isFile() && from !== pagePath) {
+    } else if (entry.isFile()) {
       await copyFile(from, to);
     }
   }
