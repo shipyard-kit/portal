@@ -111,7 +111,7 @@
   font-weight: 650;
 }
 
-.cover {
+.cover img {
   width: clamp(4rem, 8vw, 6.75rem);
   height: auto;
   border-radius: 0.35rem;
@@ -194,7 +194,7 @@
   flex: 0 0 auto;
 }
 
-.feature .cover {
+.feature .cover img {
   display: block;
   box-shadow: 0 6px 16px #27235626;
 }

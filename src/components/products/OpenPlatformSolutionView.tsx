@@ -18,7 +18,7 @@ import { publicDiscovery } from "@/data/content/public-discovery";
 import collectionsData from "@/data/content/open-platform-collections.json";
 import OpenPlatformCollections from "./OpenPlatformCollections";
 import openPlatformData from "@/data/content/open-platform.json";
-import Image from "next/image";
+import OpenPlatformBookCover from "./OpenPlatformBookCover";
 import guide from "./OpenPlatformGuide.module.css";
 import styles from "./ProductCatalog.module.css";
 
@@ -224,20 +224,10 @@ export default function OpenPlatformSolutionView() {
                       className={guide.feature}
                     >
                       {href === "/ebooks/" && (
-                        <picture>
-                          <source
-                            media="(prefers-color-scheme: dark)"
-                            srcSet="/marketing/open-platform-guide/platform-engineering-dark.webp"
-                          />
-                          <Image
-                            src="/marketing/open-platform-guide/platform-engineering-light.webp"
-                            alt=""
-                            width={480}
-                            height={640}
-                            unoptimized
-                            className={guide.cover}
-                          />
-                        </picture>
+                        <OpenPlatformBookCover
+                          slug="platform-engineering"
+                          className={guide.cover}
+                        />
                       )}
                       <span>
                         <strong>{featured.title}</strong>
