@@ -3,7 +3,6 @@
 import {
   Activity,
   ArrowRight,
-  BookOpen,
   Brain,
   FileText,
   GitBranch,
@@ -15,6 +14,7 @@ import {
 } from "lucide-react";
 import BoundaryLink from "@/components/common/BoundaryLink";
 import collectionsData from "@/data/content/open-platform-collections.json";
+import OpenPlatformBookCover from "./OpenPlatformBookCover";
 import styles from "./OpenPlatformCollections.module.css";
 
 type Locale = "zh" | "en";
@@ -125,9 +125,7 @@ export default function OpenPlatformCollections({
             eyebrow={sections.topics.eyebrow}
             title={sections.topics.title}
             description={sections.topics.description}
-            badges={[
-              { count: counts.topics, unit: sections.topics.unit },
-            ]}
+            badges={[{ count: counts.topics, unit: sections.topics.unit }]}
           />
           <div className={styles.topicGrid}>
             {copy.topics.map((topic) => {
@@ -172,9 +170,7 @@ export default function OpenPlatformCollections({
             eyebrow={sections.columns.eyebrow}
             title={sections.columns.title}
             description={sections.columns.description}
-            badges={[
-              { count: counts.columns, unit: sections.columns.unit },
-            ]}
+            badges={[{ count: counts.columns, unit: sections.columns.unit }]}
           />
           <ol className={styles.columnGrid}>
             {copy.columns.map((column) => (
@@ -224,23 +220,19 @@ export default function OpenPlatformCollections({
               <div className={styles.groupHeader}>
                 <h3>{group.title}</h3>
                 <span className={styles.groupMeta}>
-                  {group.subtitle} · {group.books.length}{" "}
-                  {sections.ebooks.unit}
+                  {group.subtitle} · {group.books.length} {sections.ebooks.unit}
                 </span>
               </div>
               <ul className={styles.bookGrid}>
                 {group.books.map((book) => (
                   <li key={book.slug}>
                     <BoundaryLink href={book.href} className={styles.bookCard}>
-                      <span className={styles.bookCover} aria-hidden="true">
-                        <BookOpen size={20} />
-                        <span>{book.version}</span>
-                      </span>
+                      <OpenPlatformBookCover
+                        slug={book.slug}
+                        className={styles.bookCover}
+                      />
                       <span className={styles.bookBody}>
                         <span className={styles.bookTitle}>{book.title}</span>
-                        <span className={styles.bookDescription}>
-                          {book.description}
-                        </span>
                         <span className={styles.columnCta}>
                           {labels.readBook}
                           <ArrowRight size={16} aria-hidden="true" />
