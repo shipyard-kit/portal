@@ -175,6 +175,20 @@ const nextConfig = {
         ],
       },
       {
+        source: "/.well-known/apple-app-site-association",
+        headers: [
+          { key: "Content-Type", value: "application/json; charset=utf-8" },
+          { key: "Cache-Control", value: crawlerFile },
+        ],
+      },
+      {
+        source: "/.well-known/assetlinks.json",
+        headers: [
+          { key: "Content-Type", value: "application/json; charset=utf-8" },
+          { key: "Cache-Control", value: crawlerFile },
+        ],
+      },
+      {
         source: "/products/:file(.*\\.md)",
         headers: [
           { key: "Content-Type", value: "text/markdown; charset=utf-8" },
